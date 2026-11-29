@@ -408,3 +408,62 @@ def test_agent_commands_refuse_a_layer_id_that_does_not_exist(service, context):
     assert after["result"]["layers"] == before["result"]["layers"]
     assert after["result"]["active_layer"] == before["result"]["active_layer"]
     page.close()
+
+
+DISCARD = ".cv-dialog:has(.cv-dialog-title:text-is('Discard Changes'))"
+
+
+def agent(base, command, args=None):
+    return call(base, "POST", "/api/agent", {"command": command, "args": args or {}, "timeout": STEP_S})
+
+
+def open_in_background(base, args):
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(agent, base, "open_project", args)
+    pool.shutdown(wait=False)
+    return future
+
+
+def layer_names(base):
+    return [layer["name"] for layer in agent(base, "status")[1]["result"]["layers"]]
+
+
+def test_an_agent_opening_a_project_over_unsaved_painting_waits_for_the_person(service, context):
+    base = service["base"]
+    page = open_window(context, base, START + "&agent=1")
+    wait_for(lambda: call(base, "GET", HEALTH_PATH)[1]["editor_linked"], "the window turned Agent link on")
+    code, body = agent(base, "save_project")
+    assert code == 200, body
+    pid = wait_for(lambda: [p["id"] for p in library(service) if p["saved"]], "the agent's save made a project")[0]
+    saved = layer_names(base)
+
+    assert agent(base, "add_layer", {"name": "Unsaved"})[0] == 200
+    waiting = open_in_background(base, {"name": pid})
+    page.locator(DISCARD).wait_for(timeout=STEP_S * 1000)
+    assert pid in page.text_content(DISCARD + " .cv-dialog-body")
+    assert not waiting.done(), "the agent call returned before the person answered"
+    page.click(DISCARD + " .cv-dialog-foot .btn:not(.primary)")
+    code, body = waiting.result(timeout=STEP_S)
+    assert code == 422 and "kept" in body["detail"], (code, body)
+    assert "Unsaved" in layer_names(base), "Cancel kept the unsaved layer"
+
+    waiting = open_in_background(base, {"name": pid, "answer_within": 5})
+    page.locator(DISCARD).wait_for(timeout=STEP_S * 1000)
+    code, body = waiting.result(timeout=STEP_S)
+    assert code == 422 and "No answer" in body["detail"], (code, body)
+    page.locator(DISCARD).wait_for(state="detached", timeout=STEP_S * 1000)
+    assert "Unsaved" in layer_names(base), "a question with no answer changed nothing"
+
+    waiting = open_in_background(base, {"name": pid})
+    page.locator(DISCARD).wait_for(timeout=STEP_S * 1000)
+    page.click(DISCARD + " .cv-dialog-foot .btn.primary")
+    code, body = waiting.result(timeout=STEP_S)
+    assert code == 200, (code, body)
+    assert layer_names(base) == saved, "Discard Changes opened the saved project"
+
+    code, body = agent(base, "open_project", {"name": pid})
+    assert code == 200, (code, body)
+    assert page.locator(DISCARD).count() == 0, "a saved document opens without asking"
+    page.close()

@@ -15,5 +15,6 @@
   "Memory {0}": "Bộ nhớ {0}",
   "Reply {0} tokens": "Phản hồi {0} token",
   "Chat {0} tokens": "Trò chuyện {0} token",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Tile UV bật: các tile UDIM của mỗi vật liệu dùng chung stack layer của tile đang dùng và nét vẽ vẽ xuyên qua chúng; mỗi tile giữ nét vẽ của riêng nó"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Tile UV bật: các tile UDIM của mỗi vật liệu dùng chung stack layer của tile đang dùng và nét vẽ vẽ xuyên qua chúng; mỗi tile giữ nét vẽ của riêng nó",
+  "An agent asks to open {0}.": "Một tác nhân yêu cầu mở {0}."
 }

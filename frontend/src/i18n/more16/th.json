@@ -15,5 +15,6 @@
   "Memory {0}": "หน่วยความจำ {0}",
   "Reply {0} tokens": "การตอบกลับ {0} โทเคน",
   "Chat {0} tokens": "แชต {0} โทเคน",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "เปิดไทล์ UV: ไทล์ UDIM ของแต่ละแมทีเรียลใช้สแต็กเลเยอร์ของไทล์ที่ใช้งานอยู่ร่วมกัน และการลากพู่กันวาดข้ามไทล์ แต่ละไทล์เก็บงานวาดของตัวเองไว้"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "เปิดไทล์ UV: ไทล์ UDIM ของแต่ละแมทีเรียลใช้สแต็กเลเยอร์ของไทล์ที่ใช้งานอยู่ร่วมกัน และการลากพู่กันวาดข้ามไทล์ แต่ละไทล์เก็บงานวาดของตัวเองไว้",
+  "An agent asks to open {0}.": "เอเจนต์ขอเปิด {0}"
 }

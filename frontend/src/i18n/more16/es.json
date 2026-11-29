@@ -15,5 +15,6 @@
   "Memory {0}": "Memoria {0}",
   "Reply {0} tokens": "Respuesta {0} tokens",
   "Chat {0} tokens": "Chat {0} tokens",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Teselas UV activadas: las teselas UDIM de cada material comparten la pila de capas de la tesela activa y los trazos pintan a través de ellas; cada tesela conserva su propia pintura"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Teselas UV activadas: las teselas UDIM de cada material comparten la pila de capas de la tesela activa y los trazos pintan a través de ellas; cada tesela conserva su propia pintura",
+  "An agent asks to open {0}.": "Un agente pide abrir {0}."
 }

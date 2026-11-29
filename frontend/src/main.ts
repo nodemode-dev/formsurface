@@ -3157,14 +3157,52 @@ function askDiscard(): Promise<boolean> {
     return Promise.resolve(false);
   }
   if (!changed()) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const d = new Dialog('Discard Changes');
-    d.body.appendChild(el('<div class="fs-form"><p>Painting that is not saved is lost.</p></div>'));
+  return discardDialog().answer;
+}
+
+// One Discard Changes dialog; `note` is a line above the warning, `close` answers Cancel.
+function discardDialog(note = ''): { answer: Promise<boolean>; close: () => void } {
+  const d = new Dialog('Discard Changes');
+  const form = el('<div class="fs-form"><p>Painting that is not saved is lost.</p></div>');
+  if (note) {
+    const line = document.createElement('p');
+    line.textContent = note;
+    form.prepend(line);
+  }
+  d.body.appendChild(form);
+  const answer = new Promise<boolean>((resolve) => {
     d.onClose = () => resolve(false);
     d.action('Cancel', () => d.close(), false);
     d.action('Discard Changes', () => { resolve(true); d.close(); }, true);
-    d.open();
   });
+  d.open();
+  return { answer, close: () => d.close() };
+}
+
+const AGENT_ANSWER_S = { least: 5, most: 600, usual: 120 };
+let agentAsking = false;
+
+// An agent that would replace unsaved painting waits for the person's answer; Cancel or no answer refuses the call.
+async function agentMayDiscard(name: string, within: unknown): Promise<void> {
+  refuseWhileBusy();
+  if (!changed()) return;
+  if (agentAsking) throw new Error('The window is already asking the person about unsaved changes');
+  const raw = within === undefined || within === null ? AGENT_ANSWER_S.usual : Number(within);
+  if (!Number.isFinite(raw)) throw new Error(`answer_within is a number of seconds from ${AGENT_ANSWER_S.least} to ${AGENT_ANSWER_S.most}`);
+  const seconds = Math.min(AGENT_ANSWER_S.most, Math.max(AGENT_ANSWER_S.least, raw));
+  agentAsking = true;
+  const ask = discardDialog(`An agent asks to open ${name}.`);
+  let late = false;
+  const timer = setTimeout(() => { late = true; ask.close(); }, seconds * 1000);
+  try {
+    if (await ask.answer) return;
+  } finally {
+    clearTimeout(timer);
+    agentAsking = false;
+  }
+  throw new Error(late
+    ? `No answer within ${seconds} s: the document has unsaved changes and was kept. Ask the person to save or discard them, then try again`
+    : 'The person kept the unsaved changes; the project was not opened');
 }
 
 type Busy = 'export' | 'bake' | 'render' | 'save' | 'open';
@@ -3301,7 +3339,10 @@ const agentLink = new AgentLink({
     return hit ? { selected: hit } : { selected: null, note: 'No visible layer paints this point' };
   },
   save_project: async ({ name }) => saveProjectFile(name === undefined || name === null || name === '' ? await projectIdForSave() : String(name)),
-  open_project: async ({ name }) => ({ ...(await exclusive('open', () => openProjectFile(String(name)))), ...snapshotState() }),
+  open_project: async ({ name, answer_within }) => {
+    await agentMayDiscard(String(name), answer_within);
+    return { ...(await exclusive('open', () => openProjectFile(String(name)))), ...snapshotState() };
+  },
   load_mesh: async ({ file, reproject }) => {
     const name = String(file);
     if (reproject !== undefined && reproject !== null) setControl('m-reproject', Boolean(reproject), 'change');
