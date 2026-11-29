@@ -70,7 +70,7 @@ def formsurface_load_mesh(file: str, reproject: bool | None = None) -> dict:
 
 @server.tool()
 def formsurface_save_project(name: str | None = None) -> dict:
-    """Save the whole document as a project in the workspace projects folder (default name: the mesh's): every texture set's size, channel roles and full layer stack (paint, fill, filter and folder layers with their settings, masks, mask generators and effects, the base material) with every layer's pixels. Save often during long work: the document otherwise lives only in the open editor. Reopen with formsurface_open_project."""
+    """Save the whole document as a project in the workspace projects folder (with no name: the open project, or a new project named after the mesh): every texture set's size, channel roles and full layer stack (paint, fill, filter and folder layers with their settings, masks, mask generators and effects, the base material) with every layer's pixels. Save often during long work: the document otherwise lives only in the open editor. Reopen with formsurface_open_project."""
     return call("save_project", drop_none(name=name), timeout=900)
 
 

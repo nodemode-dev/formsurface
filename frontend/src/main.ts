@@ -3300,7 +3300,7 @@ const agentLink = new AgentLink({
     const hit = await pickLayerAt(Number(x) * canvas.width, Number(y) * canvas.height);
     return hit ? { selected: hit } : { selected: null, note: 'No visible layer paints this point' };
   },
-  save_project: async ({ name }) => saveProjectFile(String(name ?? safeStem(meshName.replace(/\.[^.]+$/, '')))),
+  save_project: async ({ name }) => saveProjectFile(name === undefined || name === null || name === '' ? await projectIdForSave() : String(name)),
   open_project: async ({ name }) => ({ ...(await exclusive('open', () => openProjectFile(String(name)))), ...snapshotState() }),
   load_mesh: async ({ file, reproject }) => {
     const name = String(file);
