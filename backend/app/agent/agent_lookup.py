@@ -372,7 +372,7 @@ def shim_target(path: str | os.PathLike, env: dict | None = None) -> list[str] |
     if not hits:
         return None
     target = Path(os.path.normpath(shim.parent.joinpath(*[p for p in re.split(r"[\\/]", hits[-1]) if p])))
-    if not target.is_file():
+    if not target.is_file() or target.suffix.lower() in (".cmd", ".bat"):
         return None
     if target.suffix.lower() == ".exe":
         return [str(target)]
@@ -383,15 +383,19 @@ def shim_target(path: str | os.PathLike, env: dict | None = None) -> list[str] |
 
 def cmd_line_checked(words: list[str]) -> list[str]:
     """Refuses words the command interpreter would read as more than text once Python has joined them into one line."""
+    line = subprocess.list2cmdline(words)
+    if line.startswith('"'):
+        last = line.rfind('"')
+        line = line[1:last] + line[last + 1:]
     quoted = False
-    for ch in subprocess.list2cmdline(words):
+    for ch in line:
         if ch == '"':
             quoted = not quoted
         elif ord(ch) < 32 or ord(ch) == 127:
             raise ValueError("A program started through the Windows command interpreter cannot be given a line break or control character")
-        elif ch == "%":
-            raise ValueError("A program started through the Windows command interpreter cannot be given a % sign")
-        elif not quoted and ch in "&|<>^()!":
+        elif ch in "%!":
+            raise ValueError(f"A program started through the Windows command interpreter cannot be given a {ch} sign")
+        elif not quoted and ch in "&|<>^()":
             raise ValueError(f"A program started through the Windows command interpreter cannot be given {ch} outside quotes")
     return words
 
@@ -403,9 +407,10 @@ def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) 
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        if not words[0].lower().endswith((".cmd", ".bat")):
+        program = words[0].lower().rstrip(" .")
+        if not program.endswith((".cmd", ".bat")):
             return words
-        direct = shim_target(words[0], env) if words[0].lower().endswith(".cmd") else None
+        direct = shim_target(words[0], env) if program.endswith(".cmd") else None
         if direct:
             return [*direct, *words[1:]]
         return [env.get("COMSPEC") or "cmd.exe", "/c", *cmd_line_checked(words)]
