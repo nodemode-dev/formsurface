@@ -22,7 +22,7 @@ mimetypes.add_type("text/css", ".css")
 
 VERSION = "0.68.0"
 ROOT = Path(__file__).resolve().parents[2]
-DATA = Path(os.environ.get("FORMSURFACE_DATA", ROOT / "workspace"))
+DATA = Path(os.environ.get("FORMSURFACE_DATA") or ROOT / "workspace").expanduser()
 SAFE = re.compile(r"^[A-Za-z0-9 _.-]{1,80}\Z")
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
 
@@ -463,7 +463,7 @@ def ocio_lut(name: str, display: str, view: str, look: str = "", source: str = "
     return Response(array("f", data).tobytes(), media_type="application/octet-stream", headers={"X-Lut": json.dumps(meta)})
 
 
-STATIC = Path(os.environ.get("FORMSURFACE_STATIC", ROOT / "frontend" / "dist"))
+STATIC = Path(os.environ.get("FORMSURFACE_STATIC") or ROOT / "frontend" / "dist").expanduser()
 
 
 @app.get("/{path:path}", include_in_schema=False)

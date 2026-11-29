@@ -158,12 +158,12 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
         found = _located(kind, fresh=True)
     if found.state != "runs":
         raise LookupError(agent_lookup.sentence(found, agent_lookup.install(kind)))
+    argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []))
     own = tab_folder(kind, secrets.token_hex(6)) if kind == "antigravity" else None
     folder = own or claude_code.workdir()
     if kind == "cursor":
         cursor_config(folder)
     token = issue()
-    argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []))
     try:
         if own:
             write_tab_entry(own, token)
