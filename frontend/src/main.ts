@@ -3183,9 +3183,12 @@ const AGENT_ANSWER_S = { least: 5, most: 600, usual: 120 };
 let agentAsking = false;
 
 // An agent that would replace unsaved painting waits for the person's answer; Cancel or no answer refuses the call.
+// A project that is not saved in the library is refused before the person is asked.
 async function agentMayDiscard(name: string, within: unknown): Promise<void> {
   refuseWhileBusy();
   if (!changed()) return;
+  const listed = await projects.projects().catch(() => null);
+  if (!listed?.projects.some((p) => p.id === name && p.saved)) throw new Error(`No saved project ${name} (save one with File > Save project or formsurface_save_project)`);
   if (agentAsking) throw new Error('The window is already asking the person about unsaved changes');
   const raw = within === undefined || within === null ? AGENT_ANSWER_S.usual : Number(within);
   if (!Number.isFinite(raw)) throw new Error(`answer_within is a number of seconds from ${AGENT_ANSWER_S.least} to ${AGENT_ANSWER_S.most}`);

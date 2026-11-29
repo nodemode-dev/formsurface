@@ -440,6 +440,10 @@ def test_an_agent_opening_a_project_over_unsaved_painting_waits_for_the_person(s
     saved = layer_names(base)
 
     assert agent(base, "add_layer", {"name": "Unsaved"})[0] == 200
+    code, body = agent(base, "open_project", {"name": "no-such-project"})
+    assert code == 422 and "No saved project" in body["detail"], (code, body)
+    assert page.locator(DISCARD).count() == 0, "a project that cannot open is refused without asking"
+
     waiting = open_in_background(base, {"name": pid})
     page.locator(DISCARD).wait_for(timeout=STEP_S * 1000)
     assert pid in page.text_content(DISCARD + " .cv-dialog-body")
