@@ -138,7 +138,7 @@ def open_(prompt: str | None = None, cols: int | None = None, rows: int | None =
     except BaseException as exc:
         agent_programs.revoke(token)
         file.unlink(missing_ok=True)
-        if isinstance(exc, ValueError):
+        if isinstance(exc, (ValueError, agent_lookup.CommandLineRefused)):
             raise CommandError(str(exc), 400) from None
         raise
     session.on_close.append(lambda: agent_programs.revoke(token))

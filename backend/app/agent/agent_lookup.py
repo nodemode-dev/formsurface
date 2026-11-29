@@ -26,7 +26,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 PROGRAMS: dict = {
     "claude": {"title": "Claude Code", "names": ("claude",), "setting": "claudeBin",
                "install": "curl -fsSL https://claude.ai/install.sh | bash", "install_windows": "irm https://claude.ai/install.ps1 | iex",
@@ -359,72 +359,114 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
-def shim_target(path: str | os.PathLike, env: dict | None = None) -> list[str] | None:
-    """What a package manager's .cmd launcher runs: the program it names, with node in front of a script, or None when
-    the launcher is not one this can read."""
+class CommandLineRefused(OSError):
+    """A word the Windows command interpreter would not pass through to the program as it is."""
+
+
+BATCH_ENDINGS = (".cmd", ".bat")
+RUNNERS = ("node", "bun")
+_STREAM = re.compile(r"(?:::\$data)?[ .]*$", re.I)
+_DP0 = r'"%(?:~dp0|dp0%)\\?([^"%\r\n]+?\.{ext})"'
+_RUNNER = r'(?:"%_prog%"|(node|bun)(?:\.exe)?|"%(?:~dp0|dp0%)\\?(node|bun)\.exe")'
+_SHIM_SCRIPT = re.compile(r'(?:^|&)[ \t]*@?' + _RUNNER + r'[ \t]+' + _DP0.format(ext="(?:js|cjs|mjs)") + r'[ \t]+%\*[ \t\r]*$', re.I | re.M)
+_SHIM_EXE = re.compile(r'(?:^|&)[ \t]*@?' + _DP0.format(ext="exe") + r'[ \t]+%\*[ \t\r]*$', re.I | re.M)
+_SHIM_SETS = re.compile(r'\bset[ \t]+"?([A-Za-z_]\w*)=', re.I)
+_SHIM_PROG = re.compile(r'\bset[ \t]+"?_prog=([^"\r\n]*)', re.I)
+_PROG_VALUE = re.compile(r'(?:%(?:~dp0|dp0%)\\?)?(node|bun)(?:\.exe)?', re.I)
+_SHIM_OWN_VARS = frozenset({"dp0", "_prog", "pathext", "node_path"})
+_CMD_REFUSED = re.compile(r'[&|<>^()!%"\x00-\x1f\x7f]')
+_CMD_QUOTED = re.compile(r'[ \t]')
+REFUSAL = ("Windows starts this program through the command interpreter (cmd.exe), which would change or act on the text, so it "
+           "was not started. Pass long or special text through standard input or a file if the program supports it, or point "
+           "the setting at the program's .exe or node script so it starts without the command interpreter.")
+
+
+def plain_name(path: str | os.PathLike) -> str:
+    """The file name as Windows opens it: lower case, without trailing dots or spaces or a ::$DATA stream name."""
+    return _STREAM.sub("", Path(str(path)).name).lower()
+
+
+def batch_file(path: str | os.PathLike) -> bool:
+    """Whether Windows would start this file through the command interpreter (.cmd or .bat in any letter case)."""
+    return plain_name(path).endswith(BATCH_ENDINGS)
+
+
+def _beside(folder: Path, rel: str) -> Path:
+    return folder.joinpath(*[part for part in rel.replace("\\", "/").split("/") if part])
+
+
+def _runner(text: str, named: list[str]) -> str | None:
+    """The one runner (node or bun) every script line of a shim uses, or None when they disagree or one is unknown."""
+    progs = _SHIM_PROG.findall(text)
+    stems = {word.lower() for word in named if word}
+    if any(not word for word in named):
+        for value in progs:
+            match = _PROG_VALUE.fullmatch(value.strip())
+            if not match:
+                return None
+            stems.add(match.group(1).lower())
+    return stems.pop() if len(stems) == 1 else None
+
+
+def shim_target(shim: str, env: dict | None = None) -> list[str] | None:
+    """The program an npm, pnpm or bun .cmd shim runs (its script with node or bun, or its .exe), so it can be started
+    without the command interpreter; None when the file is not such a shim (it sets anything of its own other than
+    NODE_PATH, or hands %* to anything else) or its target is missing. pnpm's NODE_PATH is not carried over: node finds a
+    package's own dependencies from the script's folder."""
     env = os.environ if env is None else env
-    shim = Path(path)
+    folder = Path(shim).parent
     try:
-        text = shim.read_text(encoding="utf-8", errors="replace")
+        text = Path(shim).read_text(encoding="utf-8", errors="replace")[:65536]
     except OSError:
         return None
-    hits = re.findall(r'"%~?dp0%?[\\/]([^"%\r\n]+)"\s+%\*', text)
-    if not hits:
+    if any(name.lower() not in _SHIM_OWN_VARS for name in _SHIM_SETS.findall(text)):
         return None
-    target = Path(os.path.normpath(shim.parent.joinpath(*[p for p in re.split(r"[\\/]", hits[-1]) if p])))
-    if not target.is_file() or target.suffix.lower() in (".cmd", ".bat"):
-        return None
-    if target.suffix.lower() == ".exe":
-        return [str(target)]
-    beside = shim.parent / "node.exe"
-    node = str(beside) if beside.is_file() else shutil.which("node", path=env.get("PATH", "")) or shutil.which("node.exe", path=env.get("PATH", ""))
-    return [node, str(target)] if node else None
-
-
-CMD_REFUSED = frozenset('&|<>^()!%"')
-CMD_ADVICE = "Pass long or free text through standard input or a file instead, if the program takes one."
-
-
-def _cmd_refusal(word: str) -> str | None:
-    for ch in word:
-        if ord(ch) < 32 or ord(ch) == 127:
-            return "a line break or control character"
-        if ch in CMD_REFUSED:
-            return f"the character {ch}"
+    lines = _SHIM_SCRIPT.findall(text)
+    scripts = [_beside(folder, rel) for _bare, _dp0, rel in lines]
+    exes = [_beside(folder, rel) for rel in _SHIM_EXE.findall(text)]
+    if scripts and not exes and len(set(scripts)) == 1 and scripts[0].is_file():
+        runner = _runner(text, [bare or dp0 for bare, dp0, _rel in lines])
+        if runner is None:
+            return None
+        beside = folder / f"{runner}.exe"
+        found = str(beside) if beside.is_file() else shutil.which(runner, path=env.get("PATH", ""))
+        return [found, str(scripts[0])] if found else None
+    if exes and not scripts and len(set(exes)) == 1 and plain_name(exes[0]) not in ("node.exe", "bun.exe") and exes[0].is_file():
+        return [str(exes[0])]
     return None
 
 
-def cmd_line_checked(words: list[str]) -> list[str]:
-    """Refuses any word the command interpreter, or a .cmd or .bat file re-reading its arguments, could read as more than
-    text. Quotes protect nothing there, so the same characters are refused in every word, quoted or not, with or without
-    spaces. A line that starts with a quoted program name may hold no other quoted word, since the interpreter would
-    then drop its first and last quote and start another program."""
+def cmd_safe(words: list[str]) -> None:
+    """Raises CommandLineRefused unless cmd.exe /c would pass every word, the program's path included, unchanged. No word
+    may hold & | < > ^ ( ) ! % " or a control character: quotes do not protect a word there, so no word is let through
+    because it is quoted or has no spaces. A program path that needs quotes (a space or tab) keeps them only when it is
+    the line's one quoted word and holds no @, so such a path may not be followed by a word that needs quotes."""
+    words = [str(word) for word in words]
     for index, word in enumerate(words):
-        found = _cmd_refusal(word)
-        if found:
-            what = "its program path" if index == 0 else "an argument"
-            raise ValueError(f"A program started through the Windows command interpreter cannot have {found} in {what}. {CMD_ADVICE}")
-    spaced = [bool(re.search(r"[ \t]", w)) or not w for w in words]
-    if spaced and spaced[0] and (any(spaced[1:]) or "@" in words[0]):
-        raise ValueError("A program in a folder whose name has a space, started through the Windows command interpreter, cannot be given "
-                         f"an argument with a space or an empty argument. {CMD_ADVICE}")
-    return words
+        if _CMD_REFUSED.search(word):
+            what = "The path of this program" if index == 0 else "A word for this program"
+            raise CommandLineRefused(f"{what} has one of & | < > ^ ( ) ! % \" or a control character. {REFUSAL}")
+    program, rest = words[0], words[1:]
+    if _CMD_QUOTED.search(program) and ("@" in program or any(word == "" or _CMD_QUOTED.search(word) for word in rest)):
+        raise CommandLineRefused("The path of this program has a space, and the command interpreter would drop its quotes when an "
+                                 f"@ is in it or another word has a space or is empty. {REFUSAL}")
 
 
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows. A .cmd launcher is read and the program it names is started
-    directly; only a .cmd or .bat that cannot be read goes through the command interpreter, and then only with plain words."""
+    (exec, so the process is the program), directly on Windows. An npm, pnpm or bun .cmd shim is started as the node or bun
+    script or the program it names, with the words as an argv list; any other .cmd or .bat (any letter case, trailing dots
+    or spaces) goes through the command interpreter, only with words it passes through unchanged."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        program = words[0].lower().rstrip(" .")
-        if not program.endswith((".cmd", ".bat")):
+        if not batch_file(words[0]):
             return words
-        direct = shim_target(words[0], env) if program.endswith(".cmd") else None
-        if direct:
+        direct = shim_target(words[0], env)
+        if direct and not batch_file(direct[0]):
             return [*direct, *words[1:]]
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *cmd_line_checked(words)]
+        cmd_safe(words)
+        return [env.get("COMSPEC") or "cmd.exe", "/c", *words]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]
@@ -473,8 +515,8 @@ def check(found: Found, env: dict | None = None, timeout: float = 15.0, fresh: b
                 kept = ("broken", None, _last_line(out.stderr) or _last_line(out.stdout) or f"it ended with code {out.returncode}", time.monotonic())
         except subprocess.TimeoutExpired:
             kept = ("broken", None, f"it gave no answer to --version in {timeout:g} seconds", time.monotonic())
-        except (OSError, ValueError) as exc:
-            kept = ("broken", None, getattr(exc, "strerror", None) or str(exc), time.monotonic())
+        except OSError as exc:
+            kept = ("broken", None, exc.strerror or str(exc), time.monotonic())
         with _lock:
             _checked[key] = kept
     found.state, found.version, found.error = kept[0], kept[1], kept[2]
