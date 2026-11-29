@@ -381,22 +381,33 @@ def shim_target(path: str | os.PathLike, env: dict | None = None) -> list[str] |
     return [node, str(target)] if node else None
 
 
+CMD_REFUSED = frozenset('&|<>^()!%"')
+CMD_ADVICE = "Pass long or free text through standard input or a file instead, if the program takes one."
+
+
+def _cmd_refusal(word: str) -> str | None:
+    for ch in word:
+        if ord(ch) < 32 or ord(ch) == 127:
+            return "a line break or control character"
+        if ch in CMD_REFUSED:
+            return f"the character {ch}"
+    return None
+
+
 def cmd_line_checked(words: list[str]) -> list[str]:
-    """Refuses words the command interpreter would read as more than text once Python has joined them into one line."""
-    line = subprocess.list2cmdline(words)
-    if line.startswith('"'):
-        last = line.rfind('"')
-        line = line[1:last] + line[last + 1:]
-    quoted = False
-    for ch in line:
-        if ch == '"':
-            quoted = not quoted
-        elif ord(ch) < 32 or ord(ch) == 127:
-            raise ValueError("A program started through the Windows command interpreter cannot be given a line break or control character")
-        elif ch in "%!":
-            raise ValueError(f"A program started through the Windows command interpreter cannot be given a {ch} sign")
-        elif not quoted and ch in "&|<>^()":
-            raise ValueError(f"A program started through the Windows command interpreter cannot be given {ch} outside quotes")
+    """Refuses any word the command interpreter, or a .cmd or .bat file re-reading its arguments, could read as more than
+    text. Quotes protect nothing there, so the same characters are refused in every word, quoted or not, with or without
+    spaces. A line that starts with a quoted program name may hold no other quoted word, since the interpreter would
+    then drop its first and last quote and start another program."""
+    for index, word in enumerate(words):
+        found = _cmd_refusal(word)
+        if found:
+            what = "its program path" if index == 0 else "an argument"
+            raise ValueError(f"A program started through the Windows command interpreter cannot have {found} in {what}. {CMD_ADVICE}")
+    spaced = [bool(re.search(r"[ \t]", w)) or not w for w in words]
+    if spaced and spaced[0] and (any(spaced[1:]) or "@" in words[0]):
+        raise ValueError("A program in a folder whose name has a space, started through the Windows command interpreter, cannot be given "
+                         f"an argument with a space or an empty argument. {CMD_ADVICE}")
     return words
 
 

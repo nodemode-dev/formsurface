@@ -38,35 +38,87 @@ def test_a_launcher_for_a_program_starts_that_program(tmp_path):
     assert agent_lookup.start_argv([str(shim), "--version"], ENV, "win32") == [str(exe), "--version"]
 
 
-@pytest.mark.parametrize("word", ["two\nlines", "tab\tand\x07bell", "50%", "%PATH%", "a&b", "a|b", "a>b", "a^b", 'six" wide & more'])
-def test_an_unreadable_launcher_refuses_words_the_interpreter_would_read(tmp_path, word):
-    shim = tmp_path / "claude.cmd"
+REFUSED = ["two\nlines", "tab\tand\x07bell", "nul\x00", "del\x7f", "50%", "%PATH%", "a&b", "a|b", "a<b", "a>b", "a^b", "a(b", "a)b", "hi!",
+           'six" wide', "gold & worn", "make it shine! now", "a (b) c", '"quoted"']
+
+
+def unreadable(folder, name="claude.cmd"):
+    folder.mkdir(parents=True, exist_ok=True)
+    shim = folder / name
     shim.write_text("@echo off\r\nsomething else\r\n", encoding="utf-8")
+    return shim
+
+
+@pytest.mark.parametrize("word", REFUSED)
+def test_an_unreadable_launcher_refuses_interpreter_characters_in_any_argument(tmp_path, word):
+    shim = unreadable(tmp_path)
+    with pytest.raises(ValueError, match="standard input or a file"):
+        agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
+
+
+@pytest.mark.parametrize("word", REFUSED)
+def test_a_bat_file_refuses_interpreter_characters_with_or_without_spaces(tmp_path, word):
+    shim = unreadable(tmp_path, "claude.bat")
+    with pytest.raises(ValueError):
+        agent_lookup.start_argv([str(shim), word], ENV, "win32")
+    with pytest.raises(ValueError):
+        agent_lookup.start_argv([str(shim), "--x=" + word.replace(" ", "")], ENV, "win32")
+
+
+@pytest.mark.parametrize("folder", ["a&b", "50%", "x!y", "(x86)"])
+def test_an_unreadable_launcher_refuses_interpreter_characters_in_its_path(tmp_path, folder):
+    shim = unreadable(tmp_path / folder)
+    with pytest.raises(ValueError, match="program path"):
+        agent_lookup.start_argv([str(shim), "--version"], ENV, "win32")
+
+
+def test_an_unreadable_launcher_keeps_plain_words_with_spaces(tmp_path):
+    shim = unreadable(tmp_path, "claude.bat")
+    argv = agent_lookup.start_argv([str(shim), "-p", "make the rim gold, worn lightly"], ENV, "win32")
+    assert argv == ["cmd.exe", "/c", str(shim), "-p", "make the rim gold, worn lightly"]
+
+
+def test_the_interpreter_named_by_comspec_is_used(tmp_path):
+    shim = unreadable(tmp_path, "claude.bat")
+    argv = agent_lookup.start_argv([str(shim), "--version"], {"COMSPEC": "C:\\Windows\\System32\\cmd.exe", "PATH": ""}, "win32")
+    assert argv[:2] == ["C:\\Windows\\System32\\cmd.exe", "/c"]
+
+
+@pytest.mark.parametrize("word", REFUSED)
+def test_a_launcher_in_a_folder_with_a_space_refuses_interpreter_characters(tmp_path, word):
+    shim = unreadable(tmp_path / "Program Files", "claude.bat")
     with pytest.raises(ValueError):
         agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
 
 
-def test_an_unreadable_launcher_keeps_plain_and_quoted_words(tmp_path):
-    shim = tmp_path / "claude.bat"
-    shim.write_text("@echo off\r\n", encoding="utf-8")
-    argv = agent_lookup.start_argv([str(shim), "-p", "make the rim gold & worn (lightly)"], ENV, "win32")
-    assert argv == ["cmd.exe", "/c", str(shim), "-p", "make the rim gold & worn (lightly)"]
-
-
-@pytest.mark.parametrize("word", ["gold & worn", "make it shine! now", "a (b) c"])
-def test_a_launcher_in_a_folder_with_a_space_refuses_words_the_interpreter_would_read(tmp_path, word):
-    (tmp_path / "Program Files").mkdir()
-    shim = tmp_path / "Program Files" / "claude.bat"
-    shim.write_text("@echo off\r\n", encoding="utf-8")
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize("word", ["make it gold", ""])
+def test_a_launcher_in_a_folder_with_a_space_refuses_a_second_quoted_word(tmp_path, word):
+    shim = unreadable(tmp_path / "Program Files", "claude.bat")
+    with pytest.raises(ValueError, match="standard input or a file"):
         agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
 
 
 def test_a_launcher_in_a_folder_with_a_space_keeps_plain_words(tmp_path):
-    (tmp_path / "Program Files").mkdir()
-    shim = tmp_path / "Program Files" / "claude.bat"
-    shim.write_text("@echo off\r\n", encoding="utf-8")
-    assert agent_lookup.start_argv([str(shim), "-p", "make it gold"], ENV, "win32") == ["cmd.exe", "/c", str(shim), "-p", "make it gold"]
+    shim = unreadable(tmp_path / "Program Files", "claude.bat")
+    assert agent_lookup.start_argv([str(shim), "-p", "gold"], ENV, "win32") == ["cmd.exe", "/c", str(shim), "-p", "gold"]
+
+
+def test_a_readable_launcher_passes_every_character_through_directly(tmp_path):
+    shim, script = npm_install(tmp_path)
+    words = ["-p", *REFUSED]
+    argv = agent_lookup.start_argv([str(shim), *words], ENV, "win32")
+    assert argv == [str(tmp_path / "node.exe"), str(script), *words] and "cmd.exe" not in argv
+
+
+def test_a_readable_launcher_without_node_beside_it_finds_node_on_path(tmp_path):
+    (tmp_path / "shim").mkdir()
+    shim, script = npm_install(tmp_path / "shim", with_node=False)
+    (tmp_path / "bin").mkdir()
+    node = tmp_path / "bin" / "node"
+    node.write_bytes(b"")
+    node.chmod(0o755)
+    argv = agent_lookup.start_argv([str(shim), "-p", "a & b"], {"COMSPEC": "cmd.exe", "PATH": str(tmp_path / "bin")}, "win32")
+    assert argv == [str(node), str(script), "-p", "a & b"]
 
 
 @pytest.mark.parametrize("name", ["claude.cmd.", "claude.CMD", "claude.bat .", "claude.Bat"])
