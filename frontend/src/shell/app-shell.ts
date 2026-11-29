@@ -19,6 +19,7 @@ import { homePrefs, isHomeOpen, showHome } from './home';
 import { THEMES, currentTheme, setTheme } from './themes';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
+import { thirdPartyNotices } from './notices';
 
 const SHORTCUTS_KEY = 'formsurface.shortcuts';
 const TAB_KEY = 'formsurface.panelTab';
@@ -557,6 +558,7 @@ export class Shell {
     const d = new Dialog('About FormSurface');
     const body = el<HTMLElement>('<div class="fs-form"><p class="fs-about-version"></p><p translate="no">by nodemode.ai</p><p>3D texture painting on a Rust and WebGPU engine. Apache License 2.0.</p></div>');
     setText(q(body, '.fs-about-version'), `FormSurface ${byId('version')?.textContent ?? ''}`);
+    body.appendChild(thirdPartyNotices());
     d.body.appendChild(body);
     d.action('Done', () => d.close(), true);
     d.open();

@@ -1133,5 +1133,7 @@
 "Memory {0}",
 "Reply {0} tokens",
 "Chat {0} tokens",
-"UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint"
+"UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint",
+"Third-Party Notices",
+"The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text."
 ]

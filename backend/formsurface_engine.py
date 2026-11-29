@@ -30,9 +30,10 @@ def selfcheck() -> int:
             missing.append(f"{name}: {exc}")
     info["frontend_bundled"] = os.path.isfile(os.path.join(resource_dir(), "frontend_dist", "index.html"))
     info["mcp_bundled"] = os.path.isfile(os.path.join(resource_dir(), "mcp", "server.py"))
+    info["notices_bundled"] = os.path.isfile(os.path.join(resource_dir(), "THIRD-PARTY-NOTICES.txt"))
     info["missing"] = missing
     print(json.dumps(info))
-    return 1 if missing or not info["frontend_bundled"] or not info["mcp_bundled"] else 0
+    return 1 if missing or not info["frontend_bundled"] or not info["mcp_bundled"] or not info["notices_bundled"] else 0
 
 
 def usable_port(port: int) -> int:
