@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = Path(os.environ.get("FORMSURFACE_DATA", ROOT / "workspace"))
+DATA = Path(os.environ.get("FORMSURFACE_DATA") or ROOT / "workspace").expanduser()
 PROJECTS = DATA / "projects"
 TRASH = PROJECTS / ".trash"
 SETTINGS = PROJECTS / ".home.json"
