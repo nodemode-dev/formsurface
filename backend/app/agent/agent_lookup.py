@@ -359,13 +359,56 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
+def shim_target(path: str | os.PathLike, env: dict | None = None) -> list[str] | None:
+    """What a package manager's .cmd launcher runs: the program it names, with node in front of a script, or None when
+    the launcher is not one this can read."""
+    env = os.environ if env is None else env
+    shim = Path(path)
+    try:
+        text = shim.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    hits = re.findall(r'"%~?dp0%?[\\/]([^"%\r\n]+)"\s+%\*', text)
+    if not hits:
+        return None
+    target = Path(os.path.normpath(shim.parent.joinpath(*[p for p in re.split(r"[\\/]", hits[-1]) if p])))
+    if not target.is_file():
+        return None
+    if target.suffix.lower() == ".exe":
+        return [str(target)]
+    beside = shim.parent / "node.exe"
+    node = str(beside) if beside.is_file() else shutil.which("node", path=env.get("PATH", "")) or shutil.which("node.exe", path=env.get("PATH", ""))
+    return [node, str(target)] if node else None
+
+
+def cmd_line_checked(words: list[str]) -> list[str]:
+    """Refuses words the command interpreter would read as more than text once Python has joined them into one line."""
+    quoted = False
+    for ch in subprocess.list2cmdline(words):
+        if ch == '"':
+            quoted = not quoted
+        elif ord(ch) < 32 or ord(ch) == 127:
+            raise ValueError("A program started through the Windows command interpreter cannot be given a line break or control character")
+        elif ch == "%":
+            raise ValueError("A program started through the Windows command interpreter cannot be given a % sign")
+        elif not quoted and ch in "&|<>^()!":
+            raise ValueError(f"A program started through the Windows command interpreter cannot be given {ch} outside quotes")
+    return words
+
+
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows with the command interpreter in front of a .cmd or .bat."""
+    (exec, so the process is the program), directly on Windows. A .cmd launcher is read and the program it names is started
+    directly; only a .cmd or .bat that cannot be read goes through the command interpreter, and then only with plain words."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *words] if words[0].lower().endswith((".cmd", ".bat")) else words
+        if not words[0].lower().endswith((".cmd", ".bat")):
+            return words
+        direct = shim_target(words[0], env) if words[0].lower().endswith(".cmd") else None
+        if direct:
+            return [*direct, *words[1:]]
+        return [env.get("COMSPEC") or "cmd.exe", "/c", *cmd_line_checked(words)]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]
@@ -414,8 +457,8 @@ def check(found: Found, env: dict | None = None, timeout: float = 15.0, fresh: b
                 kept = ("broken", None, _last_line(out.stderr) or _last_line(out.stdout) or f"it ended with code {out.returncode}", time.monotonic())
         except subprocess.TimeoutExpired:
             kept = ("broken", None, f"it gave no answer to --version in {timeout:g} seconds", time.monotonic())
-        except OSError as exc:
-            kept = ("broken", None, exc.strerror or str(exc), time.monotonic())
+        except (OSError, ValueError) as exc:
+            kept = ("broken", None, getattr(exc, "strerror", None) or str(exc), time.monotonic())
         with _lock:
             _checked[key] = kept
     found.state, found.version, found.error = kept[0], kept[1], kept[2]

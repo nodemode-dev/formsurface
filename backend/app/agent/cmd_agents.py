@@ -19,5 +19,5 @@ def open_(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
         raise CommandError(f"No agent program called {kind}; the dock offers {KINDS}", 400) from None
     except LookupError as exc:
         raise CommandError(str(exc), agent_programs.NOT_INSTALLED) from None
-    except (OSError, FileNotFoundError) as exc:
+    except (OSError, ValueError) as exc:
         raise CommandError(str(exc), 400) from None

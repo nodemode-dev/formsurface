@@ -103,7 +103,7 @@ def argv(path: str, prompt: str | None, resume: str | None = None, config_file: 
     if prompt:
         cmd.append(prompt)
     if os.name == "nt":
-        return cmd
+        return agent_lookup.start_argv(cmd)
     return terminal.login_shell() + ["-c", "exec " + shlex.join(cmd)]
 
 
@@ -135,9 +135,11 @@ def open_(prompt: str | None = None, cols: int | None = None, rows: int | None =
     try:
         session = terminal.open_session(str(workdir()), cols or 100, rows or 30, "Claude Code (from Chat)" if resume else "Claude Code",
                                         argv(found["path"], prompt, resume, str(file)), child_env(), "claude")
-    except BaseException:
+    except BaseException as exc:
         agent_programs.revoke(token)
         file.unlink(missing_ok=True)
+        if isinstance(exc, ValueError):
+            raise CommandError(str(exc), 400) from None
         raise
     session.on_close.append(lambda: agent_programs.revoke(token))
     session.on_close.append(lambda: file.unlink(missing_ok=True))

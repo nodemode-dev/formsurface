@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from app.agent import claude_code, config, events, terminal
+from app.agent import agent_lookup, claude_code, config, events, terminal
 from app.agent.commands import CommandError, command
 
 NOTE = (claude_code.NOTE + " You are answering in FormSurface's Chat tab, which shows Markdown to people who may never have used a terminal: "
@@ -76,7 +76,7 @@ def _argv(path: str, text: str, session: str | None) -> list[str]:
            "--mcp-config", claude_code.mcp_config(), "--allowedTools", f"mcp__{claude_code.SERVER}", "--append-system-prompt", NOTE]
     if session:
         cmd += ["--resume", session]
-    return cmd if os.name == "nt" else terminal.login_shell() + ["-c", "exec " + shlex.join(cmd)]
+    return agent_lookup.start_argv(cmd) if os.name == "nt" else terminal.login_shell() + ["-c", "exec " + shlex.join(cmd)]
 
 
 def _run(text: str, path: str, folder: str) -> None:
@@ -161,7 +161,7 @@ def _run(text: str, path: str, folder: str) -> None:
                 per = (ev.get("modelUsage") or {}).get(usage["model"]) or {}
                 usage["window"] = int(per.get("contextWindow") or usage["window"] or 0)
         proc.wait(timeout=30)
-    except (OSError, subprocess.SubprocessError) as e:
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         reply["error"] = f"Claude Code could not run: {e}"
     finally:
         STATE["proc"] = None
