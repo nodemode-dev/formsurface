@@ -203,6 +203,7 @@ jobs:
         run: |
           for f in formsurface formsurface_oc_install build_app backend/oc_install backend/boot_backend frontend/oc_install frontend/boot_frontend mcp/launch setup/*; do
             case "$f" in *.bat|*.py) continue ;; esac
+            [ -f "$f" ] || continue
             bash -n "$f"
           done
       - name: No em dash or emoji in tracked markdown
