@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
-from app import environments, ocio, projects, window_key
+from app import environments, notices, ocio, projects, window_key
 from app.agent import agent_programs
 from app.agent import config as agent_config
 from app.agent import router as agent_router
@@ -30,6 +30,7 @@ app = FastAPI(title="FormSurface service", version=VERSION, lifespan=agent_route
 app.include_router(agent_router.router)
 app.include_router(projects.router)
 app.include_router(window_key.router)
+app.include_router(notices.router)
 
 
 @app.middleware("http")
