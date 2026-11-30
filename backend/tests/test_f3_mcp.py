@@ -34,7 +34,7 @@ def linked(engine):
         return json.loads(r.read())["editor_linked"]
 
 
-async def call_with_editor(engine, reply):
+async def call_with_editor(engine, reply, tool="formsurface_status", arguments=None):
     seen = []
     ready = asyncio.Event()
 
@@ -55,7 +55,7 @@ async def call_with_editor(engine, reply):
             break
         await asyncio.sleep(0.1)
     async with Client(params(engine["base"])) as client:
-        result = await client.call_tool("formsurface_status", {})
+        result = await client.call_tool(tool, arguments or {})
     await task
     return result, seen
 
@@ -98,6 +98,23 @@ def test_editor_refusal_comes_back_as_a_tool_error(engine):
     result, _ = run(call_with_editor(engine, {"ok": False, "error": "no mesh is loaded"}))
     assert result.is_error
     assert "no mesh is loaded" in text_of(result)
+
+
+def test_open_project_gives_the_person_a_time_to_answer_about_unsaved_changes(engine):
+    _, seen = run(call_with_editor(engine, {"ok": True, "result": {}}, "formsurface_open_project", {"name": "crate"}))
+    assert seen[0]["command"] == "open_project"
+    assert seen[0]["args"] == {"name": "crate", "answer_within": 120}
+    _, seen = run(call_with_editor(engine, {"ok": True, "result": {}}, "formsurface_open_project", {"name": "crate", "answer_within_seconds": 30}))
+    assert seen[0]["args"] == {"name": "crate", "answer_within": 30}
+
+
+def test_open_project_refuses_an_answer_time_out_of_range(engine):
+    async def go():
+        async with Client(params(engine["base"])) as client:
+            return await client.call_tool("formsurface_open_project", {"name": "crate", "answer_within_seconds": 1})
+
+    result = run(go())
+    assert result.is_error
 
 
 @pytest.mark.parametrize("service", ["http://evil.example:8766", "http://192.168.1.10:8766"])

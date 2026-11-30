@@ -15,5 +15,6 @@
   "Memory {0}": "Memória {0}",
   "Reply {0} tokens": "Válasz {0} token",
   "Chat {0} tokens": "Chat {0} token",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-csempék be: az egyes anyagok UDIM-csempéi az aktív csempe rétegvermét osztják meg, és a húzások átfestenek rajtuk; minden csempe megtartja a saját festését"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-csempék be: az egyes anyagok UDIM-csempéi az aktív csempe rétegvermét osztják meg, és a húzások átfestenek rajtuk; minden csempe megtartja a saját festését",
+  "An agent asks to open {0}.": "Egy ügynök a(z) {0} megnyitását kéri."
 }

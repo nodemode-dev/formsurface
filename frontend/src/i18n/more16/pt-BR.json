@@ -15,5 +15,6 @@
   "Memory {0}": "Memória {0}",
   "Reply {0} tokens": "Resposta {0} tokens",
   "Chat {0} tokens": "Chat {0} tokens",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Tiles UV ativados: os tiles UDIM de cada material compartilham a pilha de camadas do tile ativo e os traços pintam através deles; cada tile mantém sua própria pintura"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "Tiles UV ativados: os tiles UDIM de cada material compartilham a pilha de camadas do tile ativo e os traços pintam através deles; cada tile mantém sua própria pintura",
+  "An agent asks to open {0}.": "Um agente pede para abrir {0}."
 }

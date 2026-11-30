@@ -24,6 +24,10 @@ To use an agent outside this folder, `./formsurface agents install` registers th
 
 `formsurface_status` first: it reports the texture sets, layers, brush and camera, or says that no editor is linked. Then one idea per layer: set the base material, add a layer or a fill layer, bake the mesh maps once and drive wear with generators, take a screenshot, paint strokes with viewport points, check from a second angle, save the project, export the maps. The skill's `references/tools.md` lists every tool with its arguments.
 
+## Unsaved painting
+
+An agent never throws away painting the person has not saved. When `formsurface_open_project` would replace a document with unsaved changes, the window shows its Discard Changes dialog with a line naming the project the agent asked for, and the agent's call waits. Discard Changes opens the project. Cancel, or no answer within the call's `answer_within_seconds` (120 by default), refuses the call and leaves the document as it was. Other agent calls wait while the dialog is open. A document with no unsaved changes opens without asking. A name that is not a saved project is refused without asking.
+
 ## Without an open editor
 
 `./formsurface batch --headless job.json` and `./formsurface script --headless job.py` start the service, the editor and a windowless Chrome, Chromium or Edge, run, and stop what they started.

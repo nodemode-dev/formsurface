@@ -15,5 +15,6 @@
   "Memory {0}": "内存 {0}",
   "Reply {0} tokens": "回复 {0} 个令牌",
   "Chat {0} tokens": "聊天 {0} 个令牌",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 图块已开启：每种材质的 UDIM 图块共用当前图块的图层堆栈，笔触跨图块绘制；每个图块保留自己的绘制内容"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 图块已开启：每种材质的 UDIM 图块共用当前图块的图层堆栈，笔触跨图块绘制；每个图块保留自己的绘制内容",
+  "An agent asks to open {0}.": "代理请求打开 {0}。"
 }

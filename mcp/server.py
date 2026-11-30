@@ -75,9 +75,9 @@ def formsurface_save_project(name: str | None = None) -> dict:
 
 
 @server.tool()
-def formsurface_open_project(name: str) -> dict:
-    """Reopen a project saved with formsurface_save_project: loads its mesh from the workspace meshes folder and restores every texture set's layers, settings and pixels, replacing the open document. Bakes are not stored; run formsurface_bake_maps again before using generators that read them."""
-    return call("open_project", {"name": name}, timeout=900)
+def formsurface_open_project(name: str, answer_within_seconds: Annotated[int, Field(ge=5, le=600)] = 120) -> dict:
+    """Reopen a project saved with formsurface_save_project: loads its mesh from the workspace meshes folder and restores every texture set's layers, settings and pixels, replacing the open document. When the open document has unsaved changes, the window asks the person with its Discard Changes dialog and this call waits for the answer: Discard Changes opens the project, Cancel or no answer within answer_within_seconds refuses the call and keeps the document as it is (save it first with formsurface_save_project to open without asking). Other tool calls wait while the person is asked. Bakes are not stored; run formsurface_bake_maps again before using generators that read them."""
+    return call("open_project", {"name": name, "answer_within": answer_within_seconds}, timeout=900 + answer_within_seconds)
 
 
 @server.tool()

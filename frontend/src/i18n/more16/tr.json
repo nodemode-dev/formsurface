@@ -15,5 +15,6 @@
   "Memory {0}": "Bellek {0}",
   "Reply {0} tokens": "Yanıt {0} token",
   "Chat {0} tokens": "Sohbet {0} token",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV karoları açık: her malzemenin UDIM karoları etkin karonun katman yığınını paylaşır ve darbeler bunların üzerinden boyar; her karo kendi boyasını korur"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV karoları açık: her malzemenin UDIM karoları etkin karonun katman yığınını paylaşır ve darbeler bunların üzerinden boyar; her karo kendi boyasını korur",
+  "An agent asks to open {0}.": "Bir ajan {0} projesini açmak istiyor."
 }

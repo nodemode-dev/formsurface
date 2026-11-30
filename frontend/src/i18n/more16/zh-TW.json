@@ -15,5 +15,6 @@
   "Memory {0}": "記憶體 {0}",
   "Reply {0} tokens": "回覆 {0} 個權杖",
   "Chat {0} tokens": "聊天 {0} 個權杖",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 圖磚已開啟：每種材質的 UDIM 圖磚共用目前圖磚的圖層堆疊，筆觸跨圖磚繪製；每個圖磚保留自己的繪製內容"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 圖磚已開啟：每種材質的 UDIM 圖磚共用目前圖磚的圖層堆疊，筆觸跨圖磚繪製；每個圖磚保留自己的繪製內容",
+  "An agent asks to open {0}.": "代理程式要求開啟 {0}。"
 }
