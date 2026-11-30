@@ -140,7 +140,7 @@ def menu_items(page, label):
     page.click(f".cv-menu-btn:text-is('{label}')")
     panel = page.locator(".cv-menu:not([hidden])").first
     panel.wait_for(timeout=STEP_S * 1000)
-    return panel.locator(":scope > .cv-menu-item")
+    return panel.locator(":scope > .cv-menu-list > .cv-menu-item")
 
 
 def choose(page, menu, item):
