@@ -18,6 +18,7 @@ from typing import Dict, List, Optional, Set, Tuple
 sys.dont_write_bytecode = True
 
 import notices_crates  # noqa: E402
+import notices_texts  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "THIRD-PARTY-NOTICES.txt")
@@ -57,10 +58,8 @@ CRATE_NOTES = {
                 "licence files are not included; the SPDX licence and repository above are from its Cargo.lock entry."),
 }
 NPM_NOTES = {
-    "pyodide": ("The npm package carries no licence file; Pyodide is MPL-2.0 (the full MPL-2.0 text is printed in this "
-                "file with the MPL-2.0 crates, and is at https://mozilla.org/MPL/2.0/). It is used unmodified; its source is "
-                "at https://github.com/pyodide/pyodide. pyodide.asm.wasm and python_stdlib.zip hold CPython and its "
-                "standard library (PSF-2.0, the text is the runtime section above)."),
+    "pyodide": ("It is used unmodified; its source is at https://github.com/pyodide/pyodide. pyodide.asm.wasm and "
+                "python_stdlib.zip hold CPython and its standard library (PSF-2.0, the text is the runtime section above)."),
 }
 BOOTLOADER_NOTE = ("A build tool: it packs the engine, and its bootloader is the executable stub of the frozen engine. The "
                    "bootloader exception in its licence allows distributing the frozen program under FormSurface's terms.")
@@ -178,6 +177,9 @@ def _python_source(dist: md.Distribution) -> str:
 
 def python_section(name: str, dist: md.Distribution, note: str = "") -> Section:
     files = _python_files(dist)
+    kept = None if files else notices_texts.texts_for("python", name, dist.version, "distribution")
+    if kept:
+        files, note = kept[0], f"{kept[1]} {note}".strip()
     note = note or ("" if files else "The distribution carries no licence file; its licence is given above.")
     return Section("python", name, dist.version, _python_licence(dist), _python_source(dist), files, note)
 
@@ -217,7 +219,12 @@ def npm_sections() -> List[Section]:
                 if LICENCE_NAME.match(base) and os.path.isfile(os.path.join(folder, base)):
                     with open(os.path.join(folder, base), encoding="utf-8", errors="replace") as handle:
                         files.append((base, handle.read()))
-        note = NPM_NOTES.get(name) or ("" if files else "Its licence file was not available where this file was generated (run npm ci first).")
+        note = NPM_NOTES.get(name, "")
+        kept = None if files else notices_texts.texts_for("npm", name, meta["version"], "npm package")
+        if kept:
+            files, note = kept[0], f"{kept[1]} {note}".strip()
+        elif not files:
+            note = note or "Its licence file was not available where this file was generated (run npm ci first)."
         sections.append(Section("npm", name, meta["version"], meta.get("license", "unknown here"),
                                 meta.get("resolved", f"https://www.npmjs.com/package/{name}"), files, note))
     return sections
@@ -240,8 +247,11 @@ def crate_sections(offline: bool) -> List[Section]:
     sections = []
     for _rel, crate in shipped_crates():
         info = notices_crates.describe(crate, metadata)
-        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"],
-                                CRATE_NOTES.get(info["state"], "")))
+        files, note = info["files"], CRATE_NOTES.get(info["state"], "")
+        kept = None if files else notices_texts.texts_for("crate", crate[0], crate[1], "crate")
+        if kept:
+            files, note = kept
+        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], files, note))
     return sections
 
 

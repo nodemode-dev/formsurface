@@ -1,0 +1,6 @@
+Upstream licence files for this package, fetched from its source repository.
+Repository: https://github.com/pyodide/pyodide
+Ref: b1e4fcc2488962f6360a97f19b9982d6fdb5d16f
+Ref source: gitHead in the npm registry metadata for this version
+Files:
+  LICENSE: https://github.com/pyodide/pyodide/blob/b1e4fcc2488962f6360a97f19b9982d6fdb5d16f/LICENSE
