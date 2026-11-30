@@ -2,6 +2,25 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.69.0 (2026-11-30): menus opened at a point keep under the bar, take the cap and show the hint (`src/shell/menu.ts`, `src/shell/home.ts`, `src/styles/home.css`)
+
+- FORM-MENU-OVERLAP-FIX 1.2.0, section 3b. Searched `src` and `index.html` for `openAt(`, `contextmenu`, `ContextMenu`, `place(` and `popover`. Two point-anchored menus: `PopupMenu.openAt` (no caller on main since the bar moved to `openUnder`; kept for standalone menus) and Home's project card menu (`Home.openMenu`, right-click on a card or its more button). The canvas `contextmenu` listener in `main.ts` only prevents the browser menu. The agent panel's More agents menu (`src/dock`) is anchored to its button inside the dock, far below the bar, and is the shared module copied byte for byte from FormVis and checked against its manifest, so it is left alone.
+- `openAt` removed line, now floored at `barFloor()` (`.cv-menubar` bottom plus 4, or 4 when the bar is not drawn, as under the macOS system menu), with `menuCap(floor)` set before measuring and the hint set before the first paint; the pointer-corner flip is unchanged:
+
+```ts
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+- A standalone `PopupMenu` now also closes on `resize`, as the bar's menus do, so its inline cap never outlives the window size it was set for.
+- Home's card menu. Home is `position: fixed; inset: 0` above the title bar (`--z-home` 60 over `--z-topbar` 30), so no in-window bar shows while it is open and its floor is the window top (4 px), which its placement already used. It takes `menuCap(4)` before measuring and the same hint: its rows moved into a `.cv-menu-list` inside the `.fs-menu` card, with the shared `MORE_PILL`, and `moreHint` runs on open (instant) and on the list's `scroll`. It closes on `resize`. The card rules live in `home.css` under `.fs-menu`; the list and pill rules are the shared ones in `shell.css`. The list keeps the card's hidden scrollbar. Removed from `Home.openMenu`:
+
+```ts
+patch(this.menu, rows, {
+(this.menu.firstElementChild as HTMLElement | null)?.focus();
+```
+
+- With at most five rows (about 164 px), Home's menu is cut off only in a window under about 220 px tall.
+
 ## 0.69.0 (2026-11-30): bar menus stay under the bar, take a three-quarter cap and show the more-below hint (`src/shell/menu.ts`, `src/styles/shell.css`, `tests/window/test_home_and_library.py`)
 
 - Port of FORM-MENU-OVERLAP-FIX 1.2.0, sections 3 and 3a (FormVis 2.8.3 and 2.8.4). `MenuBar.open` placed its menus with `openAt`, the right-click placement: a menu taller than the room under the bar flipped above its point and was clamped to `top: 4px`, over the bar. The stylesheet's `max-height: calc(100vh - 8px)` is taller than the room under the bar, so it never stopped that. `openBeside` clamped submenus to the window top the same way.
