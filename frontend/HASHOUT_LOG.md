@@ -2,6 +2,54 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.69.0 (2026-11-30): bar menus open below the bar's bottom edge (`src/shell/menu.ts`)
+
+- The bar buttons are shorter than the title bar and centred in it, so `r.bottom + 4` from the button put a menu's top at 40 in a bar whose bottom edge (`.cv-menubar`) is at 43: the menu covered the bar's last pixels and its border. Measured in headless Chromium at 1280x800 and 1000x480. `MenuBar.open` now opens at `Math.max(r.bottom + 4, barFloor())`, the same floor right-click menus use, so every menu's top is 47 there. Removed:
+
+```ts
+b.menu.openUnder(r.left, r.bottom + 4);
+```
+
+## 0.69.0 (2026-11-30): menus opened at a point keep under the bar, take the cap and show the hint (`src/shell/menu.ts`, `src/shell/home.ts`, `src/styles/home.css`)
+
+- FORM-MENU-OVERLAP-FIX 1.2.0, section 3b. Searched `src` and `index.html` for `openAt(`, `contextmenu`, `ContextMenu`, `place(` and `popover`. Two point-anchored menus: `PopupMenu.openAt` (no caller on main since the bar moved to `openUnder`; kept for standalone menus) and Home's project card menu (`Home.openMenu`, right-click on a card or its more button). The canvas `contextmenu` listener in `main.ts` only prevents the browser menu. The agent panel's More agents menu (`src/dock`) is anchored to its button inside the dock, far below the bar, and is the shared module copied byte for byte from FormVis and checked against its manifest, so it is left alone.
+- `openAt` removed line, now floored at `barFloor()` (`.cv-menubar` bottom plus 4, or 4 when the bar is not drawn, as under the macOS system menu), with `menuCap(floor)` set before measuring and the hint set before the first paint; the pointer-corner flip is unchanged:
+
+```ts
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+- A standalone `PopupMenu` now also closes on `resize`, as the bar's menus do, so its inline cap never outlives the window size it was set for.
+- Home's card menu. Home is `position: fixed; inset: 0` above the title bar (`--z-home` 60 over `--z-topbar` 30), so no in-window bar shows while it is open and its floor is the window top (4 px), which its placement already used. It takes `menuCap(4)` before measuring and the same hint: its rows moved into a `.cv-menu-list` inside the `.fs-menu` card, with the shared `MORE_PILL`, and `moreHint` runs on open (instant) and on the list's `scroll`. It closes on `resize`. The card rules live in `home.css` under `.fs-menu`; the list and pill rules are the shared ones in `shell.css`. The list keeps the card's hidden scrollbar. Removed from `Home.openMenu`:
+
+```ts
+patch(this.menu, rows, {
+(this.menu.firstElementChild as HTMLElement | null)?.focus();
+```
+
+- With at most five rows (about 164 px), Home's menu is cut off only in a window under about 220 px tall.
+
+## 0.69.0 (2026-11-30): bar menus stay under the bar, take a three-quarter cap and show the more-below hint (`src/shell/menu.ts`, `src/styles/shell.css`, `tests/window/test_home_and_library.py`)
+
+- Port of FORM-MENU-OVERLAP-FIX 1.2.0, sections 3 and 3a (FormVis 2.8.3 and 2.8.4). `MenuBar.open` placed its menus with `openAt`, the right-click placement: a menu taller than the room under the bar flipped above its point and was clamped to `top: 4px`, over the bar. The stylesheet's `max-height: calc(100vh - 8px)` is taller than the room under the bar, so it never stopped that. `openBeside` clamped submenus to the window top the same way.
+- Removed from `MenuBar.open` and `PopupMenu.openBeside`:
+
+```ts
+b.menu.openAt(r.left, r.bottom + 4);
+```
+
+```ts
+this.panel.scrollTop = 0;
+const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
+
+- `openUnder(x, y)` is the bar's placement: no flip, top fixed at the button's bottom plus 4, and an inline `max-height` of `menuCap(y)` (`min(75% of innerHeight, innerHeight - y - 4)`) written while the panel is `visibility: hidden`, before it is measured, so it never paints at the wrong size. It records `floor = y`. `openBeside` reads the floor of its root menu, takes the same cap before measuring and never puts a submenu's top above the floor. The bar still closes its menu on `resize`, so the cap follows the window.
+- The hint. The panel is a card that does not scroll; its rows live in `.cv-menu-list`, which scrolls and carries the mask, so the rows fade into the card's own glass and the border and shadow are untouched. `.cv-menu-more` is the pill (56 by 12, 6 px above the bottom, glass border and fill, chevron in `currentColor`, no pointer events). `moreHint` sets `has-more` while rows remain below; opening calls it with `instant`, which sets `no-fade` for one style flush, so a menu opens with the hint already in place. Out in 160 ms, back in 490 ms (the entered state's transition runs), none under reduced motion. `--menu-more` is a registered `@property` so the mask animates.
+- Everything that read rows or `scrollTop` from the panel now reads the list: `setItems`, `items()`, `subTop` and the list's `scroll` listener (it also closes an open submenu, as the panel's did). `max-height` stays on the panel. `has-checks` stays on the panel; its rule is a descendant selector.
+- The window test's `menu_items` read rows as direct children of the panel (`:scope > .cv-menu-item`); it now reads `:scope > .cv-menu-list > .cv-menu-item`. No other change to the test.
+- The CSS fallback `max-height: calc(100vh - 8px)` on `.cv-menu` stays for a panel shown before any opener runs; every opener writes the inline cap.
+
 ## Unreleased (2026-11-20): AMOLED Black, the theme profile (`src/shell/themes.ts`, `src/i18n/strings.json`, `src/i18n/more14/*.json`)
 
 - The family's AMOLED Black (`/home/claude/form/work/AMOLED_SPEC.md`, FormTxt eb5bacd the reference) in FormSurface's nine token names: `--bg` and `--surface` `#000000` (the spec's `--bg-primary` and `--bg-secondary`), `--surface-2` `#141414` (`--bg-tertiary`: inputs, menus and selected rows use it as their only fill), `--border` `#262626`, `--surface-3` `#3a3a3a` (`--border-light`), `--text` `#ededed` (17.9 to 1 on black), `--text-muted` `#a6a6a6` (8.6 to 1), `--text-faint` `#858585` (5.7 to 1), `--canvas-bg` `#000000`. The accent stays the user's (orange by default).

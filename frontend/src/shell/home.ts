@@ -5,6 +5,7 @@ import { DEMOS, type DemoId } from './demos';
 import { Dialog } from './dialog';
 import { el, escapeHtml, patchList, setClass, setDisabled, setHidden, setText, swapMedia, type PatchListOptions } from './dom';
 import { icon } from './icons';
+import { MORE_PILL, menuCap, moreHint } from './menu';
 import { library, type ProjectSummary, type TemplateSummary, type TrashedProject } from './project-library';
 import { dismissToast, pushToast, toast, toastRoot } from './toast';
 
@@ -91,6 +92,7 @@ export class Home {
   private readonly trashList: HTMLElement;
   private readonly confirmBar: HTMLElement;
   private readonly menu: HTMLElement;
+  private readonly menuList: HTMLElement;
   private readonly back: HTMLElement;
   private onConfirm: (() => void) | null = null;
   private forced = false;
@@ -148,7 +150,8 @@ ${demos}
     this.trashList = find('.fs-trash-list');
     this.confirmBar = find('.fs-home-confirm');
     this.back = find('.fs-home-back');
-    this.menu = el('<div class="fs-menu fs-home-menu fs-family" role="menu" hidden></div>');
+    this.menu = el(`<div class="fs-menu fs-home-menu fs-family" role="menu" hidden><div class="cv-menu-list" role="none"></div>${MORE_PILL}</div>`);
+    this.menuList = this.menu.firstElementChild as HTMLElement;
     document.getElementById('overlay-root')?.appendChild(this.menu);
     toastRoot();
     this.greet();
@@ -276,6 +279,8 @@ ${demos}
       if (this.hooks.hasDocument()) this.leave();
     });
     this.menu.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.menuList.addEventListener('scroll', () => moreHint(this.menu, this.menuList), { passive: true });
+    window.addEventListener('resize', () => this.closeMenu());
     this.menu.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       e.preventDefault();
@@ -385,7 +390,7 @@ ${demos}
     rows.push([allPinned ? t('Unpin from list') : t('Pin to list'), 'pin', () => this.setPinned(ids, !allPinned)]);
     rows.push([t('Remove from list'), 'hide', () => this.setHiddenRecent(ids, true)]);
     rows.push([many ? tf('Delete {0} projects', ids.length) : t('Delete'), 'del', () => this.requestDelete(ids)]);
-    patch(this.menu, rows, {
+    patch(this.menuList, rows, {
       key: (r) => r[1],
       create: (r) => {
         const b = el<HTMLButtonElement>(`<button class="fs-menu-item" role="menuitem" type="button" data-k="${r[1]}"><span class="fs-menu-label" translate="no"></span></button>`);
@@ -399,11 +404,14 @@ ${demos}
     for (const [, key, run] of rows) this.menuRun.set(key, run);
     this.menu.style.visibility = 'hidden';
     setHidden(this.menu, false);
+    this.menu.style.maxHeight = `${menuCap(4)}px`;
+    this.menuList.scrollTop = 0;
     const w = this.menu.offsetWidth, h = this.menu.offsetHeight;
     this.menu.style.left = `${Math.round(Math.max(4, Math.min(x, window.innerWidth - w - 4)))}px`;
     this.menu.style.top = `${Math.round(Math.max(4, Math.min(y, window.innerHeight - h - 4)))}px`;
+    moreHint(this.menu, this.menuList, true);
     this.menu.style.visibility = '';
-    (this.menu.firstElementChild as HTMLElement | null)?.focus();
+    (this.menuList.firstElementChild as HTMLElement | null)?.focus();
   }
 
   private readonly menuRun = new Map<string, () => void>();

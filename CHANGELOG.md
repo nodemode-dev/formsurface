@@ -2,6 +2,30 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.69.0 · 2026-11-30
+
+Menus never cover the menu bar, stay within three quarters of the window, and show when there is more below. This release also carries the fixes made since 0.68.0 for agents, Python scripts and third-party notices.
+
+### Added
+
+- A menu that is too long for its space fades out its last rows and shows a small pill with a down arrow at its bottom while more rows are below. The pill and the fade go away when you reach the last row and come back when you scroll up. A menu that fits shows neither, and with reduced motion turned on they appear and disappear without fading.
+- Help, About FormSurface, Third-Party Notices shows the full licence texts of everything FormSurface ships, in every language. The same file is in every installer.
+
+### Changed
+
+- An agent that opens a project while yours has unsaved changes now waits for you: the Discard Changes dialog names the project the agent asked for, and Cancel, or no answer in time, keeps your document as it was. A name that is not a saved project is refused at once.
+- Python scripts from the Python panel and the scripts folder run in a worker of their own and reach the editor through the same tools agents use, so they cannot change preferences or open terminals.
+
+### Fixed
+
+- Tall menus in the menu bar, such as Tools and Layer in a short window, no longer jump up over the menu bar. Every menu opens just below the bar, is at most three quarters of the window tall, and scrolls the rest. Before, a menu too long for the room under the bar was moved to the top of the window, over File, Edit and the rest of the bar.
+- Submenus of menu bar menus keep below the bar and take the same height limit.
+- Menus now start just below the bar's bottom edge instead of covering its last few pixels.
+- The menu on a project in Home (right-click a project, or its more button) takes the same height limit and shows the same hint when it is cut off.
+- An agent's save with no name saves into the open project, as the window's own Save does. Before, it used the mesh's name and could replace another project of that name.
+- With `FORMSURFACE_DATA` set to a path starting with `~`, projects, exports, the library and scripts use the same data folder as preferences and logs.
+- On Windows, Chat, the Claude Code tab and the other agent tabs start agent programs installed through npm, pnpm or bun directly, so a message with line breaks, quotes or percent signs reaches the program as typed; text the command interpreter would not keep as text is refused with a message.
+
 ## 0.68.0 · 2026-11-20
 
 A new theme, AMOLED Black, for OLED screens.

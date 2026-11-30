@@ -42,6 +42,12 @@ body.nm-home #toast-root { z-index: var(--z-home-preview); }
 .fs-menu-item:hover:not(:disabled), .fs-menu-item:focus-visible { background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-primary); }
 .fs-menu-item:focus { outline: 0; }
 .fs-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-menu:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+.fs-menu > .cv-menu-list { scrollbar-width: none; }
+.fs-menu > .cv-menu-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.fs-menu.has-more > .cv-menu-list { --menu-more: 1; scroll-padding-block-end: min(88px, 40%); transition-duration: 490ms; }
+.fs-menu.has-more > .cv-menu-more { opacity: 1; transition-duration: 490ms; }
+.fs-menu.no-fade > .cv-menu-list, .fs-menu.no-fade > .cv-menu-more { transition: none; }
 
 .fs-toast { max-width: 380px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-ui); font-size: var(--fs-12); box-shadow: var(--shadow-lg); pointer-events: auto; }
 .fs-toast.is-error { border-color: var(--danger-fill); color: var(--danger-text); }
