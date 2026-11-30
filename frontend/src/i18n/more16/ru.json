@@ -15,5 +15,6 @@
   "Memory {0}": "Память {0}",
   "Reply {0} tokens": "Ответ {0} токенов",
   "Chat {0} tokens": "Чат {0} токенов",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-тайлы включены: UDIM-тайлы каждого материала делят стек слоёв активного тайла, мазки рисуют сразу по ним; каждый тайл сохраняет свой рисунок"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-тайлы включены: UDIM-тайлы каждого материала делят стек слоёв активного тайла, мазки рисуют сразу по ним; каждый тайл сохраняет свой рисунок",
+  "An agent asks to open {0}.": "Агент просит открыть {0}."
 }

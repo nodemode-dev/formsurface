@@ -15,5 +15,6 @@
   "Memory {0}": "Paměť {0}",
   "Reply {0} tokens": "Odpověď {0} tokenů",
   "Chat {0} tokens": "Chat {0} tokenů",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV dlaždice zapnuty: UDIM dlaždice každého materiálu sdílejí zásobník vrstev aktivní dlaždice a tahy malují přes ně; každá dlaždice si ponechá vlastní malbu"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV dlaždice zapnuty: UDIM dlaždice každého materiálu sdílejí zásobník vrstev aktivní dlaždice a tahy malují přes ně; každá dlaždice si ponechá vlastní malbu",
+  "An agent asks to open {0}.": "Agent žádá o otevření {0}."
 }

@@ -15,5 +15,6 @@
   "Memory {0}": "Minne {0}",
   "Reply {0} tokens": "Svar {0} tokens",
   "Chat {0} tokens": "Chatt {0} tokens",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-tiles på: varje materials UDIM-tiles delar den aktiva tilens lagerstapel och drag målar över dem; varje tile behåller sin egen målning"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV-tiles på: varje materials UDIM-tiles delar den aktiva tilens lagerstapel och drag målar över dem; varje tile behåller sin egen målning",
+  "An agent asks to open {0}.": "En agent ber om att öppna {0}."
 }

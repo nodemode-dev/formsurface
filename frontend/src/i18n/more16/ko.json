@@ -15,5 +15,6 @@
   "Memory {0}": "메모리 {0}",
   "Reply {0} tokens": "응답 {0} 토큰",
   "Chat {0} tokens": "채팅 {0} 토큰",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 타일 켜짐: 각 머티리얼의 UDIM 타일이 활성 타일의 레이어 스택을 공유하고 스트로크가 그 타일들에 걸쳐 칠해집니다. 각 타일은 자체 페인트를 유지합니다"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV 타일 켜짐: 각 머티리얼의 UDIM 타일이 활성 타일의 레이어 스택을 공유하고 스트로크가 그 타일들에 걸쳐 칠해집니다. 각 타일은 자체 페인트를 유지합니다",
+  "An agent asks to open {0}.": "에이전트가 {0} 열기를 요청합니다."
 }

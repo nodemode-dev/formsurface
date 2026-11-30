@@ -15,5 +15,6 @@
   "Memory {0}": "メモリ {0}",
   "Reply {0} tokens": "返信 {0} トークン",
   "Chat {0} tokens": "チャット {0} トークン",
-  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV タイルをオンにしました：各マテリアルの UDIM タイルがアクティブなタイルのレイヤースタックを共有し、ストロークはそれらをまたいでペイントされます。各タイルは自分のペイントを保持します"
+  "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint": "UV タイルをオンにしました：各マテリアルの UDIM タイルがアクティブなタイルのレイヤースタックを共有し、ストロークはそれらをまたいでペイントされます。各タイルは自分のペイントを保持します",
+  "An agent asks to open {0}.": "エージェントが {0} を開こうとしています。"
 }
