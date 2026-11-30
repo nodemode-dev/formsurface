@@ -351,7 +351,7 @@ export class MenuBar {
     this.openIndex = i;
     setClass(b.btn, 'is-open', true);
     const r = b.btn.getBoundingClientRect();
-    b.menu.openUnder(r.left, r.bottom + 4);
+    b.menu.openUnder(r.left, Math.max(r.bottom + 4, barFloor()));
     if (keyboard) b.menu.items()[0]?.focus();
   }
 

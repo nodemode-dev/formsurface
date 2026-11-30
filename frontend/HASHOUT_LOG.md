@@ -2,6 +2,14 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.69.0 (2026-11-30): bar menus open below the bar's bottom edge (`src/shell/menu.ts`)
+
+- The bar buttons are shorter than the title bar and centred in it, so `r.bottom + 4` from the button put a menu's top at 40 in a bar whose bottom edge (`.cv-menubar`) is at 43: the menu covered the bar's last pixels and its border. Measured in headless Chromium at 1280x800 and 1000x480. `MenuBar.open` now opens at `Math.max(r.bottom + 4, barFloor())`, the same floor right-click menus use, so every menu's top is 47 there. Removed:
+
+```ts
+b.menu.openUnder(r.left, r.bottom + 4);
+```
+
 ## 0.69.0 (2026-11-30): menus opened at a point keep under the bar, take the cap and show the hint (`src/shell/menu.ts`, `src/shell/home.ts`, `src/styles/home.css`)
 
 - FORM-MENU-OVERLAP-FIX 1.2.0, section 3b. Searched `src` and `index.html` for `openAt(`, `contextmenu`, `ContextMenu`, `place(` and `popover`. Two point-anchored menus: `PopupMenu.openAt` (no caller on main since the bar moved to `openUnder`; kept for standalone menus) and Home's project card menu (`Home.openMenu`, right-click on a card or its more button). The canvas `contextmenu` listener in `main.ts` only prevents the browser menu. The agent panel's More agents menu (`src/dock`) is anchored to its button inside the dock, far below the bar, and is the shared module copied byte for byte from FormVis and checked against its manifest, so it is left alone.
