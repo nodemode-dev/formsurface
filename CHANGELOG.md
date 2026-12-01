@@ -2,6 +2,12 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.69.1 · 2026-11-30
+
+A small fix release for Windows. 0.69.0 was never published, so this release also carries everything listed under 0.69.0.
+
+- On Windows the app builds again. The engine was packed without the third-party licence notices, so its own start check stopped the build.
+
 ## 0.69.0 · 2026-11-30
 
 Menus never cover the menu bar, stay within three quarters of the window, and show when there is more below. This release also carries the fixes made since 0.68.0 for agents, Python scripts and third-party notices.
