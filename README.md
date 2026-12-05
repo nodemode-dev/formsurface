@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formsurface.formai.studio/"><b>Download FormSurface on formai.studio</b></a> ·
+  <a href="https://formsurface.formai.tools/"><b>Download FormSurface on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -141,9 +141,9 @@ The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat 
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormSurface for macOS](https://formai.studio/get/formsurface/macos) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
-| Windows | [Download FormSurface for Windows](https://formai.studio/get/formsurface/windows) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
-| Linux | [Download FormSurface for Linux](https://formai.studio/get/formsurface/linux) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
+| macOS | [Download FormSurface for macOS](https://formai.tools/get/formsurface/macos) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
+| Windows | [Download FormSurface for Windows](https://formai.tools/get/formsurface/windows) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
+| Linux | [Download FormSurface for Linux](https://formai.tools/get/formsurface/linux) | [FormSurface releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsurface-v&expanded=true) |
 
 All FormSurface builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
