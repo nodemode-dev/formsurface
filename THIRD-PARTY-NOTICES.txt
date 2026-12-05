@@ -2998,9 +2998,9 @@ THE SOFTWARE.
 [[ end file LICENSE ]]
 
 ==============================================================================
-npm: ws 8.22.0
+npm: ws 8.23.1
 Licence: MIT
-Source: https://registry.npmjs.org/ws/-/ws-8.22.0.tgz
+Source: https://registry.npmjs.org/ws/-/ws-8.23.1.tgz
 [[ begin file LICENSE ]]
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
 Copyright (c) 2013 Arnout Kazemier and contributors
