@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
-from app import environments, notices, ocio, projects, window_key
+from app import environments, notices, ocio, outside_agents, projects, window_key
 from app.agent import agent_programs
 from app.agent import config as agent_config
 from app.agent import router as agent_router
@@ -31,6 +31,7 @@ app.include_router(agent_router.router)
 app.include_router(projects.router)
 app.include_router(window_key.router)
 app.include_router(notices.router)
+app.include_router(outside_agents.router)
 
 
 @app.middleware("http")
@@ -141,6 +142,8 @@ async def agent(request: Request):
     tab = request.headers.get(agent_programs.TOKEN_HEADER)
     if tab is not None and not agent_programs.valid(tab):
         raise HTTPException(403, agent_programs.CLOSED_REPLY)
+    if tab is None and not outside_agents.valid(request.headers.get(outside_agents.HEADER)):
+        raise HTTPException(401, outside_agents.NEEDS_KEY)
     body = await request.json()
     command = body.get("command")
     if not isinstance(command, str) or not command:
@@ -148,6 +151,10 @@ async def agent(request: Request):
     args = body.get("args") or {}
     if not isinstance(args, dict):
         raise HTTPException(400, "args must be an object")
+    if tab is None:
+        refused = await outside_agents.permit(command, args, relay.socket is not None)
+        if refused:
+            raise HTTPException(403, refused)
     return {"command": command, "result": await relay.send(command, args, float(body.get("timeout", 60)))}
 
 

@@ -77,7 +77,8 @@ class Headless:
     def start(self) -> "Headless":
         if not up(f"{SERVICE}/api/health"):
             self.say("starting the service")
-            self.spawn([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8766"], ROOT / "backend")
+            self.spawn([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8766"], ROOT / "backend",
+                       {**os.environ, "FORMSURFACE_AGENTS_HEADLESS": "allow"})
             self.wait(lambda: up(f"{SERVICE}/api/health"), 30, "The FormSurface service")
         if not up(EDITOR):
             npx = shutil.which("npx") or shutil.which("npx.cmd")

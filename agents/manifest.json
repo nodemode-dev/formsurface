@@ -73,15 +73,20 @@
       "formsurface_add_folder",
       "formsurface_set_layer_folder"
     ],
-    "read_only": [],
-    "approval_gated": [
+    "read_only": [
       "formsurface_status",
+      "formsurface_list_texture_sets",
+      "formsurface_list_smart_materials",
+      "formsurface_list_commands",
+      "formsurface_screenshot",
+      "formsurface_list_export_templates"
+    ],
+    "approval_gated": [
       "formsurface_load_sample",
       "formsurface_instance_layer",
       "formsurface_load_mesh",
       "formsurface_save_project",
       "formsurface_open_project",
-      "formsurface_list_texture_sets",
       "formsurface_select_texture_set",
       "formsurface_set_camera",
       "formsurface_set_brush",
@@ -95,7 +100,6 @@
       "formsurface_load_image",
       "formsurface_set_color_space",
       "formsurface_set_post_effects",
-      "formsurface_list_smart_materials",
       "formsurface_apply_smart_material",
       "formsurface_save_smart_material",
       "formsurface_apply_smart_mask",
@@ -129,7 +133,6 @@
       "formsurface_quick_mask",
       "formsurface_polygon_fill",
       "formsurface_paint_stroke",
-      "formsurface_list_commands",
       "formsurface_run_command",
       "formsurface_pick_layer",
       "formsurface_hide_part",
@@ -137,8 +140,6 @@
       "formsurface_show_all_parts",
       "formsurface_undo",
       "formsurface_redo",
-      "formsurface_screenshot",
-      "formsurface_list_export_templates",
       "formsurface_export_maps",
       "formsurface_save_export_template",
       "formsurface_add_folder",

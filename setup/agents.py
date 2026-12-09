@@ -91,6 +91,8 @@ def engine_tools():
                 for word in (mark.keywords if isinstance(mark, ast.Call) else []):
                     if word.arg == "annotations":
                         hints = ast.literal_eval(word.value)
+                    elif word.arg in ("title", "readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                        hints = {**hints, word.arg: ast.literal_eval(word.value)}
                 tools.append({"name": node.name, "annotations": hints})
     if not tools:
         raise ValueError(f"{MCP_SERVER_REL} has no @server.tool() functions")

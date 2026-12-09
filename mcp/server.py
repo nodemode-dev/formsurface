@@ -1,31 +1,81 @@
 import base64
 import os
-from typing import Annotated, Literal
+from pathlib import Path
+from typing import Annotated, Any, Literal
 
 import httpx
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 SERVICE = os.environ.get("FORMSURFACE_SERVICE", "http://127.0.0.1:8766").rstrip("/")
 if httpx.URL(SERVICE).host not in ("127.0.0.1", "localhost", "::1"):
     raise SystemExit("FormSurface MCP only talks to the local FormSurface service")
 TAB = {"x-formsurface-tab": os.environ["FORMSURFACE_TAB_TOKEN"]} if os.environ.get("FORMSURFACE_TAB_TOKEN") else {}
+AGENT_KEY_HEADER = "x-formsurface-agent-key"
+ASK_SECONDS = 95
+SCREENSHOT_SIDE = 768
+HINTS = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
 
-server = MCPServer(
+
+class FormSurfaceServer(MCPServer):
+    def tool(self, *, title: str, readOnlyHint: bool, destructiveHint: bool, idempotentHint: bool, openWorldHint: bool):
+        hints = {"readOnlyHint": readOnlyHint, "destructiveHint": destructiveHint, "idempotentHint": idempotentHint, "openWorldHint": openWorldHint}
+        if not isinstance(title, str) or not title.strip():
+            raise TypeError("every FormSurface MCP tool needs a title")
+        if not all(isinstance(v, bool) for v in hints.values()):
+            raise TypeError(f"{title}: {', '.join(HINTS)} are each true or false")
+        if readOnlyHint and destructiveHint:
+            raise TypeError(f"{title}: a read-only tool cannot be destructive")
+        return super().tool(title=title, annotations=ToolAnnotations(title=title, **hints))
+
+    def seal(self) -> None:
+        for item in self._tool_manager.list_tools():
+            item.parameters = {**item.parameters, "additionalProperties": False}
+
+    async def call_tool(self, name: str, arguments: dict[str, Any], context=None):
+        item = self._tool_manager.get_tool(name)
+        if item is not None:
+            takes = sorted((item.parameters.get("properties") or {}).keys())
+            unknown = sorted(set(arguments or {}) - set(takes))
+            if unknown:
+                raise ToolError(f"{name} does not take {', '.join(unknown)}; it takes {', '.join(takes) or 'no arguments'}.")
+        return await super().call_tool(name, arguments, context)
+
+
+server = FormSurfaceServer(
     "formsurface",
     instructions=(
         "Drive the FormSurface 3D texture painter that is open in the person's browser. "
         "Call formsurface_status first. Painting happens on the active layer with the current brush and material; "
         "strokes are given in normalized viewport coordinates (0,0 top left, 1,1 bottom right) for the current camera, "
-        "so set the camera, take a screenshot to see where the surface is, then paint. Every stroke and fill can be undone."
+        "so set the camera, take a screenshot to see where the surface is, then paint. Every stroke and fill can be undone. "
+        "Reading tools (status, the list tools, screenshot) run at once. Every other tool first asks the person in the FormSurface window "
+        "(deny, allow once, or always allow that tool) and waits up to 90 s; if they decline or nobody answers, the result says so and "
+        "whether to retry. Files are named, never given as paths: meshes, images and environments come from the workspace folders and "
+        "saves and exports go to the workspace."
     ),
 )
 
 
-def call(command: str, args: dict | None = None, timeout: float = 60) -> dict:
+def agent_headers() -> dict:
+    if TAB:
+        return TAB
     try:
-        response = httpx.post(f"{SERVICE}/api/agent", json={"command": command, "args": args or {}, "timeout": timeout}, timeout=timeout + 5, trust_env=False, headers=TAB)
+        data = httpx.get(f"{SERVICE}/api/health", timeout=5, trust_env=False).json().get("data")
+        key = (Path(str(data)) / "agent" / "outside-agent.key").read_text(encoding="utf-8").strip()
+    except httpx.ConnectError as error:
+        raise ToolError("The FormSurface service is not running. Start it with ./formsurface") from error
+    except (httpx.HTTPError, ValueError, OSError, TypeError) as error:
+        raise ToolError("Could not read the agent key the FormSurface service writes for outside agents. Restart FormSurface, then retry.") from error
+    return {AGENT_KEY_HEADER: key}
+
+
+def call(command: str, args: dict | None = None, timeout: float = 60) -> dict:
+    headers = agent_headers()
+    try:
+        response = httpx.post(f"{SERVICE}/api/agent", json={"command": command, "args": args or {}, "timeout": timeout}, timeout=timeout + 5 + ASK_SECONDS, trust_env=False, headers=headers)
     except httpx.ConnectError as error:
         raise ToolError("The FormSurface service is not running. Start it with ./formsurface") from error
     if response.status_code >= 400:
@@ -44,49 +94,49 @@ def drop_none(**values) -> dict:
 Unit = Annotated[float, Field(ge=0.0, le=1.0)]
 
 
-@server.tool()
+@server.tool(title="Read the open document", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_status() -> dict:
     """Read the open document: mesh, texture size, texture sets and the active one, layers of the active set with ids, active layer, brush, paint material and camera."""
     return call("status")
 
 
-@server.tool()
+@server.tool(title="Load a sample mesh", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_load_sample(kind: Literal["sphere", "torus", "capsule", "knot", "sets", "uv2"]) -> dict:
     """Replace the mesh with a built-in sample. The first texture set keeps its layers. "sets" is a figure with two materials (body and trim) where the body spans UDIM tiles 1001 and 1002, giving three texture sets. "uv2" is a sphere with a second UV channel laid out differently from the first, for exporting maps onto UV1."""
     return call("load_sample", {"kind": kind})
 
 
-@server.tool()
+@server.tool(title="Instance a layer into another texture set", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_instance_layer(layer_id: int, texture_set: str) -> dict:
     """Put a live instance of a layer of the active texture set into another texture set (by name such as trim or body.1002, or index), an instance across texture sets. Any layer kind can be instanced, folders with everything inside them. Changing settings, mask generator, name, opacity, blend or visibility of any copy then updates every copy, and a layer added to (or moved into) a source folder is replicated into each instance folder. Paint actions (strokes, polygon fill, paths) stay on the source layer's texture set: an instanced paint layer carries its parameters but not its strokes, and painting an instance copy is refused. An instance copy cannot itself be instanced; instance its source."""
     return call("instance_layer", {"id": layer_id, "texture_set": texture_set})
 
 
-@server.tool()
+@server.tool(title="Load a mesh from the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_load_mesh(file: str, reproject: bool | None = None) -> dict:
     """Replace the mesh with a glb, gltf, obj, fbx, usd, usda, usdc, usdz, ply or dae from the workspace meshes folder (the mesh update step of a batch). Texture sets keep their layers when their material and UDIM tile match a set of the old mesh (the first set always continues from the first), in UV space by default. With reproject true (it stays on until set false), every carried set's paint, fill masks and painted masks follow the surface instead of the old UVs, so an edited or re-unwrapped version of the same model keeps its painting; texels with no old surface within 5 percent of the mesh radius come out empty, and undo history is cleared. Unmatched sets start fresh and bakes are reset either way."""
     return call("load_mesh", drop_none(file=file, reproject=reproject), timeout=180)
 
 
-@server.tool()
+@server.tool(title="Save the project", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_save_project(name: str | None = None) -> dict:
     """Save the whole document as a project in the workspace projects folder (with no name: the open project, or a new project named after the mesh): every texture set's size, channel roles and full layer stack (paint, fill, filter and folder layers with their settings, masks, mask generators and effects, the base material) with every layer's pixels. Save often during long work: the document otherwise lives only in the open editor. Reopen with formsurface_open_project."""
     return call("save_project", drop_none(name=name), timeout=900)
 
 
-@server.tool()
+@server.tool(title="Open a saved project", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_open_project(name: str, answer_within_seconds: Annotated[int, Field(ge=5, le=600)] = 120) -> dict:
     """Reopen a project saved with formsurface_save_project: loads its mesh from the workspace meshes folder and restores every texture set's layers, settings and pixels, replacing the open document. When the open document has unsaved changes, the window asks the person with its Discard Changes dialog and this call waits for the answer: Discard Changes opens the project, Cancel or no answer within answer_within_seconds refuses the call and keeps the document as it is (save it first with formsurface_save_project to open without asking). Other tool calls wait while the person is asked. Bakes are not stored; run formsurface_bake_maps again before using generators that read them."""
     return call("open_project", {"name": name, "answer_within": answer_within_seconds}, timeout=900 + answer_within_seconds)
 
 
-@server.tool()
+@server.tool(title="List texture sets", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_list_texture_sets() -> dict:
     """List texture sets: one per material, split per UDIM tile when a material's UVs leave 0 to 1. Each has its own layer stack, base material, bakes and exported maps."""
     return call("texture_sets")
 
 
-@server.tool()
+@server.tool(title="Select or resize a texture set", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_select_texture_set(
     name: str | None = None,
     index: int | None = None,
@@ -100,13 +150,13 @@ def formsurface_select_texture_set(
     return call("select_texture_set", drop_none(name=name, index=index, size=size, extra_channel=extra_channel, extra_name=extra_name, user_channels=channels), timeout=120)
 
 
-@server.tool()
+@server.tool(title="Set the camera", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_camera(yaw_degrees: float = 35.0, pitch_degrees: float = 15.0, zoom: Annotated[float, Field(gt=0.1, le=10)] = 1.0) -> dict:
     """Orbit the camera around the mesh. yaw turns around the vertical axis, pitch tilts (positive looks from above), zoom 1 frames the whole mesh, smaller is closer."""
     return call("camera", {"yaw": yaw_degrees, "pitch": pitch_degrees, "zoom": zoom})
 
 
-@server.tool()
+@server.tool(title="Change brush settings", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_brush(
     size_px: Annotated[float | None, Field(ge=1, le=400)] = None,
     hardness: Unit | None = None,
@@ -142,7 +192,7 @@ def formsurface_set_brush(
     ))
 
 
-@server.tool()
+@server.tool(title="Set the paint material", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_paint_material(
     base_color: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$")] = None,
     roughness: Unit | None = None,
@@ -164,7 +214,7 @@ def formsurface_set_paint_material(
                                       extra2=extra2, use_extra2=paint_extra2, extra3=extra3, use_extra3=paint_extra3))
 
 
-@server.tool()
+@server.tool(title="Set the base material", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_base_material(
     base_color: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$")] = None,
     roughness: Unit | None = None,
@@ -174,7 +224,7 @@ def formsurface_set_base_material(
     return call("base", drop_none(base_color=base_color, roughness=roughness, metallic=metallic))
 
 
-@server.tool()
+@server.tool(title="Add a paint layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_add_layer(name: str = "Agent layer") -> dict:
     """Add a paint layer above the active one and make it active."""
     return call("add_layer", {"name": name})
@@ -191,7 +241,7 @@ def fill_settings(**values) -> dict:
     return drop_none(**values)
 
 
-@server.tool()
+@server.tool(title="Add a fill layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_add_fill_layer(
     name: str = "Fill",
     projection: Projection = "uv",
@@ -216,7 +266,7 @@ def formsurface_add_fill_layer(
     return call("add_fill_layer", {"name": name, "settings": settings})
 
 
-@server.tool()
+@server.tool(title="Change a fill layer", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_fill(
     layer_id: int,
     projection: Projection | None = None,
@@ -264,7 +314,7 @@ def formsurface_set_fill(
     return result
 
 
-@server.tool()
+@server.tool(title="Bake mesh maps", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_bake_maps(
     directions: Annotated[int, Field(ge=8, le=256)] = 64,
     method: Literal["depth", "traced"] | None = None,
@@ -274,7 +324,7 @@ def formsurface_bake_maps(
     return call("bake", drop_none(directions=directions, method=method, rays=rays), timeout=600)
 
 
-@server.tool()
+@server.tool(title="Bake from a high-poly mesh", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_bake_high_poly(
     mesh_file: str | None = None,
     use_sample: bool = False,
@@ -291,7 +341,7 @@ def formsurface_bake_high_poly(
     return call("bake_high", drop_none(file=mesh_file, sample=chosen, front=cage_front, rear=cage_rear, match_by_name=match_by_name, ao_rays=ao_rays, cage_file=cage_file, distance_cage=distance_cage or None), timeout=600)
 
 
-@server.tool()
+@server.tool(title="Import an image from the workspace", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_load_image(
     file: str,
     target: Literal["fill", "alpha", "stencil", "mask"] = "fill",
@@ -302,7 +352,7 @@ def formsurface_load_image(
     return call("load_image", drop_none(file=file, target=target, layer_id=layer_id, color_space=color_space), timeout=120)
 
 
-@server.tool()
+@server.tool(title="List or set a resource color space", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_color_space(resource: str | int | None = None, color_space: Annotated[str, Field(pattern=r"^(srgb|linear|raw|ocio:.{1,120})$")] | None = None) -> dict:
     """Per-resource color space override: list imported images and HDR environments with their index and color space (no arguments), or set one by name or index (the index is needed when one file was imported for two targets). Images are re-read and re-applied at once: a fill image marked linear is encoded to sRGB before use; an alpha, stencil or mask marked srgb is decoded to linear values; raw uses the stored numbers. An environment marked srgb has its values decoded from gamma before lighting (Radiance files are linear by default). With an OCIO config active (formsurface_color_management), a fill image or environment can be marked ocio: followed by any color space of that config (for example ocio:ACEScg or ocio:ACES2065-1); the service converts it with OpenColorIO into the viewport's linear Rec.709."""
     if resource is None or color_space is None:
@@ -310,7 +360,7 @@ def formsurface_set_color_space(resource: str | int | None = None, color_space: 
     return call("resource_color_space", {"resource": resource, "color_space": color_space})
 
 
-@server.tool()
+@server.tool(title="Set viewport post effects", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_post_effects(
     reset: bool = False,
     bloom: Annotated[float | None, Field(ge=0, le=2)] = None,
@@ -335,31 +385,31 @@ def formsurface_set_post_effects(
     return call("set_post_effects", {"reset": reset, **values})
 
 
-@server.tool()
+@server.tool(title="List intelligent materials", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_list_smart_materials() -> dict:
     """List intelligent materials (built in and saved) with their layers, and the intelligent mask presets."""
     return call("smart_list")
 
 
-@server.tool()
+@server.tool(title="Apply an intelligent material", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_apply_smart_material(name: str) -> dict:
     """Add an intelligent material above the active layer in one step, as a folder named after it holding its layers (hide or fade the whole material through the folder). Its generators need baked mesh maps (formsurface_bake_maps) to place wear and dirt."""
     return call("smart_apply", {"name": name})
 
 
-@server.tool()
+@server.tool(title="Save an intelligent material", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_save_smart_material(name: str) -> dict:
     """Save the current fill and filter layers as an intelligent material in the workspace library."""
     return call("smart_save", {"name": name})
 
 
-@server.tool()
+@server.tool(title="Apply an intelligent mask", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_apply_smart_mask(layer_id: int, name: Annotated[str, Field(min_length=1, max_length=80)]) -> dict:
     """Apply an intelligent mask (a generator setup) by name: the built-in Edge wear, Cavity dirt, Dust from top, Thin parts, Protect edges, Grunge dirt, Metal edge wear and Sun bleached, or one saved with formsurface_save_smart_mask (formsurface_list_smart_materials lists them). A fill layer takes it as its generator; any other layer gets it as a generator mask that follows every bake."""
     return call("smart_mask", {"id": layer_id, "name": name})
 
 
-@server.tool()
+@server.tool(title="Save an intelligent mask", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_save_smart_mask(layer_id: int, name: Annotated[str, Field(pattern=r"^[A-Za-z0-9 _.-]{1,80}$")]) -> dict:
     """Save the generator setup of a layer (a fill layer's generator, or a generator mask from formsurface_mask_source) as a named intelligent mask in the workspace library, so it can be applied to other layers and models. Built-in names cannot be reused."""
     return call("save_smart_mask", {"id": layer_id, "name": name})
@@ -368,7 +418,7 @@ def formsurface_save_smart_mask(layer_id: int, name: Annotated[str, Field(patter
 GeneratorName = Literal["none", "cavity", "edges", "thin", "top", "light", "position", "noise", "mask_builder", "dirt", "metal_edge_wear"]
 
 
-@server.tool()
+@server.tool(title="Set a mask generator", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_generator(
     layer_id: int,
     generator: GeneratorName,
@@ -388,7 +438,7 @@ def formsurface_set_generator(
     return call("set_fill", {"id": layer_id, "settings": settings})
 
 
-@server.tool()
+@server.tool(title="Set the lighting environment", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_environment(
     file: Annotated[str, Field(pattern=r"^[A-Za-z0-9 _.-]{1,80}\.hdr$")] | None = None,
     studio: bool = False,
@@ -402,7 +452,7 @@ def formsurface_set_environment(
     return call("environment", drop_none(file=file, studio=studio or None, rotation_degrees=rotation_degrees, blur=blur, background=background, exposure=exposure, view_transform=view_transform), timeout=120)
 
 
-@server.tool()
+@server.tool(title="Set up path tracing in the viewport", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_path_trace(
     on: bool | None = None,
     bounces: Annotated[int, Field(ge=1, le=12)] | None = None,
@@ -417,13 +467,13 @@ def formsurface_path_trace(
     return call("path_trace", drop_none(on=on, bounces=bounces, max_samples=max_samples, samples=samples, denoise=denoise, aperture=aperture, focus=focus, scatter_radius=scatter_radius), timeout=600)
 
 
-@server.tool()
+@server.tool(title="Read or page texture memory", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_texture_memory(page_out_idle: bool = False, auto: bool | None = None) -> dict:
     """GPU memory of each texture set's layer stack and undo history: resident_bytes on the GPU and paged_bytes held in the editor's memory instead. page_out_idle moves every texture set except the active one out of GPU memory now; auto true does that after every texture set switch. A paged set keeps its finished look in the viewport and path tracer and is paged back in when selected, exported or baked."""
     return call("texture_memory", drop_none(page_out_idle=page_out_idle or None, auto=auto), timeout=300)
 
 
-@server.tool()
+@server.tool(title="Set OpenColorIO color management", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_color_management(
     config: Annotated[str, Field(pattern=r"^[A-Za-z0-9 _.-]{0,80}$")] | None = None,
     display: str | None = None,
@@ -435,7 +485,7 @@ def formsurface_color_management(
     return call("color_management", drop_none(config=config, display=display, view=view, look=look, working_space=working_space), timeout=120)
 
 
-@server.tool()
+@server.tool(title="Render a path-traced image to the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_path_render(
     width: Annotated[int, Field(ge=16, le=3840)] = 1920,
     height: Annotated[int, Field(ge=16, le=3840)] = 1080,
@@ -446,7 +496,7 @@ def formsurface_path_render(
     return call("path_render", drop_none(width=width, height=height, samples=samples, name=name), timeout=3600)
 
 
-@server.tool()
+@server.tool(title="Add a filter layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_add_filter_layer(
     name: str = "Filter",
     brightness: Annotated[float, Field(ge=-0.5, le=0.5)] = 0.0,
@@ -463,7 +513,7 @@ def formsurface_add_filter_layer(
     return call("add_filter_layer", {"name": name, "settings": {"brightness": brightness, "contrast": contrast, "hue": hue_degrees, "saturation": saturation, "gamma": gamma, "roughness_offset": roughness_offset, "metallic_offset": metallic_offset, "blur": blur, "sharpen": sharpen}})
 
 
-@server.tool()
+@server.tool(title="Add, change or remove a layer mask", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_layer_mask(
     layer_id: int,
     action: Literal["add_white", "add_black", "remove", "keep"] = "keep",
@@ -476,7 +526,7 @@ def formsurface_layer_mask(
     return call("mask", drop_none(id=layer_id, action=action, paint_target=paint_target, effects=effects))
 
 
-@server.tool()
+@server.tool(title="Change a layer's properties", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_update_layer(
     layer_id: int,
     name: str | None = None,
@@ -489,25 +539,25 @@ def formsurface_update_layer(
     return call("update_layer", drop_none(id=layer_id, name=name, visible=visible, opacity=opacity, blend=blend, active=make_active))
 
 
-@server.tool()
+@server.tool(title="Move a layer in the stack", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_move_layer(layer_id: int, offset: int) -> dict:
     """Move a layer up (positive) or down (negative) among the layers in the same folder; a folder moves with its contents."""
     return call("move_layer", {"id": layer_id, "offset": offset})
 
 
-@server.tool()
+@server.tool(title="Delete a layer", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 def formsurface_remove_layer(layer_id: int) -> dict:
     """Delete a layer, or a folder with everything inside it. The texture set must keep at least one layer."""
     return call("remove_layer", {"id": layer_id})
 
 
-@server.tool()
+@server.tool(title="Fill the active layer", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_fill_layer() -> dict:
     """Fill the whole active layer with the current paint material (only the channels that are switched on)."""
     return call("fill")
 
 
-@server.tool()
+@server.tool(title="Change a filter layer", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_filter(
     layer_id: int,
     brightness: Annotated[float | None, Field(ge=-0.5, le=0.5)] = None,
@@ -531,7 +581,7 @@ def formsurface_set_filter(
     return call("set_filter", {"id": layer_id, "settings": drop_none(brightness=brightness, contrast=contrast, hue=hue_degrees, saturation=saturation, gamma=gamma, roughness_offset=roughness_offset, metallic_offset=metallic_offset, blur=blur, sharpen=sharpen, levels_in_low=levels_in_low, levels_in_high=levels_in_high, levels_out_low=levels_out_low, levels_out_high=levels_out_high, invert=invert, posterize=posterize, pixelate=pixelate)})
 
 
-@server.tool()
+@server.tool(title="Export the mesh to the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_export_mesh(
     name: str | None = None,
     ngons: bool | None = None,
@@ -542,49 +592,49 @@ def formsurface_export_mesh(
     return call("export_mesh", drop_none(name=name, ngons=ngons, subdivide=subdivide, displacement=displacement), timeout=600)
 
 
-@server.tool()
+@server.tool(title="Flatten the layer stack", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 def formsurface_flatten_stack(name: str = "Flattened") -> dict:
     """Replace every layer of the active texture set (all its tiles with UV tiles on) with one paint layer holding exactly what the viewport shows. Fill, filter, folder and generator settings are lost and this cannot be undone; ask the person first."""
     return call("flatten", {"name": name})
 
 
-@server.tool()
+@server.tool(title="Export a layer mask to the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_export_layer_mask(layer_id: int, name: str | None = None) -> dict:
     """Save a layer's mask as a grayscale PNG in the workspace exports folder."""
     return call("export_mask", drop_none(id=layer_id, name=name), timeout=120)
 
 
-@server.tool()
+@server.tool(title="Set the clone source", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_clone_source(x: Annotated[float, Field(ge=0, le=1)], y: Annotated[float, Field(ge=0, le=1)]) -> dict:
     """Set the clone source at a viewport point (0,0 top left) on the active texture set and switch the brush to clone. The next formsurface_paint_stroke fixes the offset between source and stroke; strokes then copy what is visible at that offset (every switched-on channel) into the active paint layer. The offset is in UV space, so keep source and target on the same UV island. formsurface_set_brush with eraser false returns to painting."""
     return call("clone_source", {"x": x, "y": y})
 
 
-@server.tool()
+@server.tool(title="Merge a layer down", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 def formsurface_merge_down(layer_id: int) -> dict:
     """Merge a paint or fill layer into the paint or fill layer directly below it in the same folder: one paint layer replaces both, with their opacity, masks and the top layer's blend mode baked in. Fill settings become pixels. Not undoable; ask the person first."""
     return call("merge_down", {"id": layer_id})
 
 
-@server.tool()
+@server.tool(title="Flatten a folder", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 def formsurface_flatten_folder(folder_id: int) -> dict:
     """Flatten a folder of paint and fill layers into one paint layer that keeps the folder's opacity, visibility and mask. Nested folders and filter layers must be flattened or moved out first. Not undoable; ask the person first."""
     return call("flatten_folder", {"id": folder_id})
 
 
-@server.tool()
+@server.tool(title="Export one layer to the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_export_layer(layer_id: int, name: str | None = None) -> dict:
     """Write one paint or fill layer to the workspace exports folder as four PNGs (base color, roughness, metallic, height), each with the layer's coverage in alpha, without the layers below or the base material."""
     return call("export_layer", drop_none(id=layer_id, name=name), timeout=120)
 
 
-@server.tool()
+@server.tool(title="Duplicate a layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_clone_layer(layer_id: int = 0) -> dict:
     """Choose what the clone tool copies: layer_id of a paint or fill layer copies only that layer (where it has no paint nothing is copied); 0 copies everything visible."""
     return call("clone_layer", {"id": layer_id})
 
 
-@server.tool()
+@server.tool(title="Show the 2D texture view", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_view_2d(
     channel: Literal["base_color", "roughness", "metallic", "height", "extra", "user2", "user3"] | None = None,
     on: bool | None = None,
@@ -596,7 +646,7 @@ def formsurface_view_2d(
     return call("view_2d", drop_none(on=on, center_u=center_u, center_v=center_v, zoom=zoom, channel=channel))
 
 
-@server.tool()
+@server.tool(title="Paint along a path", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_paint_path(
     points: Annotated[list[tuple[float, float]], Field(min_length=2, max_length=64)],
     closed: bool = False,
@@ -608,7 +658,7 @@ def formsurface_paint_path(
     return call("paint_path", {"points": [list(p) for p in points], "closed": closed, "smooth": smooth, "erase": erase, "mode": mode}, timeout=900)
 
 
-@server.tool()
+@server.tool(title="Use rendered text as a resource", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_text_resource(
     text: Annotated[str, Field(min_length=1, max_length=120)],
     target: Literal["alpha", "stencil", "fill"] = "alpha",
@@ -619,13 +669,13 @@ def formsurface_text_resource(
     return call("text_resource", {"text": text, "target": target, "font": font, "bold": bold})
 
 
-@server.tool()
+@server.tool(title="Turn the UV tiles workflow on or off", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_uv_tiles(on: bool | None = None) -> dict:
     """The UV tiles workflow. When on, the UDIM tiles of a material share one layer stack: adding, changing or removing layers, fills, filters and masks on one tile applies to all of them, and a stroke paints across tile borders in one go. Turning it on joins the material's tile stacks into one (layers of the same id, or of the same name and kind, become one layer; a layer only one tile has is added to all) and every tile keeps its own paint. Without on, reports the current state."""
     return call("uv_tiles", drop_none(on=on))
 
 
-@server.tool()
+@server.tool(title="Set a mask's source", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_mask_source(
     layer_id: int,
     source: Literal["cavity", "edges", "thin", "top", "light", "position", "noise", "mask_builder", "dirt", "metal_edge_wear", "id_color"],
@@ -641,13 +691,13 @@ def formsurface_mask_source(
     return call("mask_source", drop_none(id=layer_id, source=source, color=color, x=x, y=y, tolerance=tolerance, level=level, softness=softness, invert=invert))
 
 
-@server.tool()
+@server.tool(title="Use the quick mask", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_quick_mask(mode: Literal["off", "edit", "on"] | None = None, action: Literal["clear", "allow_all", "invert"] | None = None) -> dict:
     """The quick mask for the active texture set, a temporary mask that is not a layer. edit: strokes and fills mark where paint may land (the eraser protects), shown in red where protected; on: every stroke, fill and polygon fill only lands where it was marked; off: no limit. clear protects everything, allow_all allows everything, invert swaps them. Not undoable."""
     return call("quick_mask", drop_none(mode=mode, action=action))
 
 
-@server.tool()
+@server.tool(title="Fill a polygon", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_polygon_fill(
     x: Annotated[float, Field(ge=0, le=1)],
     y: Annotated[float, Field(ge=0, le=1)],
@@ -657,7 +707,7 @@ def formsurface_polygon_fill(
     return call("polygon_fill", {"x": x, "y": y, "mode": mode})
 
 
-@server.tool()
+@server.tool(title="Paint a stroke", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_paint_stroke(
     points: Annotated[list[tuple[float, float]], Field(min_length=1, max_length=2000)],
     pressure: Unit = 1.0,
@@ -666,19 +716,19 @@ def formsurface_paint_stroke(
     return call("stroke", {"points": [list(p) for p in points], "pressure": pressure}, timeout=120)
 
 
-@server.tool()
+@server.tool(title="List editor commands", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_list_commands() -> dict:
     """Every editor menu command with its id, label, shortcut keys, whether it can run now and, for toggles, whether it is on. The same registry drives the menu bar, the palette and the keyboard."""
     return call("list_commands")
 
 
-@server.tool()
+@server.tool(title="Run an editor command", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False)
 def formsurface_run_command(id: Annotated[str, Field(min_length=3, max_length=80)]) -> dict:
     """Run one editor menu command by id from formsurface_list_commands, exactly as the person would from the menu, for example layer.addFillBlack, layer.mergeDown, view.2d or tool.mirror. Commands that open a window for the person (file dialogs, preferences, the terminal) are refused."""
     return call("run_command", {"id": id}, timeout=120)
 
 
-@server.tool()
+@server.tool(title="Pick the layer under a point", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_pick_layer(
     x: Annotated[float, Field(ge=0, le=1)],
     y: Annotated[float, Field(ge=0, le=1)],
@@ -687,7 +737,7 @@ def formsurface_pick_layer(
     return call("pick_layer", {"x": x, "y": y})
 
 
-@server.tool()
+@server.tool(title="Hide or isolate a mesh part", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_hide_part(
     x: Annotated[float, Field(ge=0, le=1)],
     y: Annotated[float, Field(ge=0, le=1)],
@@ -698,7 +748,7 @@ def formsurface_hide_part(
     return call("hide_part", {"x": x, "y": y, "mode": mode, "isolate": isolate})
 
 
-@server.tool()
+@server.tool(title="Select a region of the surface", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_select_region(
     points: Annotated[list[tuple[float, float]], Field(min_length=3, max_length=512)],
     limit: bool = False,
@@ -707,28 +757,28 @@ def formsurface_select_region(
     return call("select_region", {"points": [list(p) for p in points], "limit": limit}, timeout=120)
 
 
-@server.tool()
+@server.tool(title="Show every mesh part", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_show_all_parts() -> dict:
     """Show every part hidden with formsurface_hide_part."""
     return call("show_all_parts")
 
 
-@server.tool()
+@server.tool(title="Undo", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_undo(steps: Annotated[int, Field(ge=1, le=24)] = 1) -> dict:
     """Undo strokes and fills."""
     return call("undo", {"steps": steps})
 
 
-@server.tool()
+@server.tool(title="Redo", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_redo(steps: Annotated[int, Field(ge=1, le=24)] = 1) -> dict:
     """Redo strokes and fills."""
     return call("redo", {"steps": steps})
 
 
-@server.tool()
-def formsurface_screenshot() -> Image:
-    """Render the viewport (without the brush cursor) and return it as a PNG image."""
-    result = call("screenshot", timeout=120)
+@server.tool(title="Take a viewport screenshot", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+def formsurface_screenshot(max_side: Annotated[int, Field(ge=64, le=4096)] = SCREENSHOT_SIDE) -> Image:
+    """Render the viewport (without the brush cursor) and return it as a PNG image, scaled down so its long side is at most max_side pixels (768 by default)."""
+    result = call("screenshot", {"max_side": max_side}, timeout=120)
     return Image(data=base64.b64decode(result["png_base64"]), format="png")
 
 
@@ -744,13 +794,13 @@ class MapSpec(BaseModel):
     a: Source | None = None
 
 
-@server.tool()
+@server.tool(title="List export templates", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_list_export_templates() -> dict:
     """List export templates (pbr, gltf, unreal, unity_hdrp, unity_urp, plus saved ones marked saved) with the maps each writes and how channels are packed."""
     return call("export_templates")
 
 
-@server.tool()
+@server.tool(title="Export texture maps to the workspace", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_export_maps(
     name: str | None = None,
     template: Annotated[str, Field(pattern=r"^[A-Za-z0-9 _.-]{1,80}$")] | None = None,
@@ -769,7 +819,7 @@ def formsurface_export_maps(
     return call("export", drop_none(name=name, template=template, maps=maps, format=format, bit_depth=bit_depth, padding=padding, padding_width=padding_width, padding_color=padding_color, size=size, uv_channel=uv_channel, file_names=file_names), timeout=900)
 
 
-@server.tool()
+@server.tool(title="Save an export template", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_save_export_template(
     name: Annotated[str, Field(pattern=r"^[A-Za-z0-9 _.-]{1,80}$")],
     maps: Annotated[list[MapSpec], Field(min_length=1, max_length=16)],
@@ -779,16 +829,19 @@ def formsurface_save_export_template(
     return call("save_export_template", drop_none(name=name, label=label, maps=[m.model_dump(exclude_none=True) for m in maps]))
 
 
-@server.tool()
+@server.tool(title="Add a layer folder", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
 def formsurface_add_folder(name: str = "Folder", layer_ids: list[int] | None = None) -> dict:
     """Add a layer folder above the active layer and move the given layers into it. A folder's visibility, opacity and mask apply to everything inside (children blend straight onto the layers below, a passthrough blend). While a folder is the active layer, new layers are created inside it."""
     return call("add_folder", drop_none(name=name, layer_ids=layer_ids))
 
 
-@server.tool()
+@server.tool(title="Move a layer into a folder", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 def formsurface_set_layer_folder(layer_id: int, folder_id: int = 0) -> dict:
     """Move a layer or folder into a folder (it becomes the top item there), or to the top level with folder_id 0."""
     return call("set_parent", {"id": layer_id, "folder_id": folder_id})
+
+
+server.seal()
 
 
 if __name__ == "__main__":

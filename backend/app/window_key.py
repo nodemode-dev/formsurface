@@ -2,6 +2,7 @@ import asyncio
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 
@@ -13,6 +14,7 @@ LINE = "formsurface-window-key: "
 REFUSED = "Only the formsurface window can do this"
 READS = ("GET", "HEAD", "OPTIONS")
 OPEN = ("/api/agent", "/api/window/key")
+FILE_READS = re.compile(r"^/api/(?:meshes|images|scripts|environments|external)/|^/api/projects/[^/]+(?:/file|/mesh)?$")
 SOCKET_WAIT = 5.0
 TICKET_LIFE = 30.0
 KEY = secrets.token_urlsafe(32)
@@ -101,7 +103,8 @@ class WindowKeyGuard:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:
-        if scope["type"] != "http" or scope.get("method") in READS or str(scope.get("path", "")) in OPEN:
+        path = str(scope.get("path", ""))
+        if scope["type"] != "http" or path in OPEN or (scope.get("method") in READS and not FILE_READS.match(path)):
             await self.app(scope, receive, send)
             return
         given = next((v.decode("latin-1") for k, v in scope.get("headers", []) if k.decode("latin-1").lower() == HEADER), None)

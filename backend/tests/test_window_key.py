@@ -72,8 +72,12 @@ def test_an_agent_tab_with_its_header_and_the_key_is_still_refused(client):
     assert r.status_code == 403
 
 
-def test_the_mcp_relay_stays_open_to_outside_agents(bare):
-    r = bare.post("/api/agent", json={"command": "get_state", "args": {}, "timeout": 1})
+def test_the_mcp_relay_needs_the_outside_agent_key(bare):
+    from app import outside_agents
+
+    r = bare.post("/api/agent", json={"command": "status", "args": {}, "timeout": 1})
+    assert r.status_code == 401 and r.json()["detail"] == outside_agents.NEEDS_KEY
+    r = bare.post("/api/agent", json={"command": "status", "args": {}, "timeout": 1}, headers={outside_agents.HEADER: outside_agents.KEY})
     assert r.status_code == 409
 
 

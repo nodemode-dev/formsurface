@@ -1,4 +1,4 @@
-import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal } from '../dock/adapter';
+import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal } from '../dock/adapter';
 import { jsonLegacy } from '../dock/state';
 import { api, ApiError } from './api';
 import { ChatPane } from './chat-pane';
@@ -48,6 +48,38 @@ function channel(id: string): DockChannel {
   };
 }
 
+const CONSENT_POLL_MS = 1000;
+
+function watchConsent(add: (request: ConsentRequest) => void, withdraw: (id: string) => void): void {
+  let shown = new Set<string>();
+  let polling = false;
+  const poll = async (): Promise<void> => {
+    if (polling) return;
+    polling = true;
+    try {
+      const res = await fetch('/api/agent/consent');
+      if (!res.ok) return;
+      const body = await res.json() as { requests?: ConsentRequest[] };
+      const now = body.requests ?? [];
+      const ids = new Set(now.map((r) => r.id));
+      for (const id of shown) if (!ids.has(id)) withdraw(id);
+      for (const r of now) if (!shown.has(r.id)) add(r);
+      shown = ids;
+    } catch {
+      return;
+    } finally {
+      polling = false;
+    }
+  };
+  window.setInterval(() => { void poll(); }, CONSENT_POLL_MS);
+  void poll();
+}
+
+async function answerConsent(id: string, choice: ConsentChoice): Promise<void> {
+  const res = await fetch(`/api/agent/consent/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: choice }) });
+  if (!res.ok && res.status !== 404) throw new Error(`The answer was not accepted (${res.status})`);
+}
+
 export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
   let pane: ChatPane | null = null;
   const tell = (text: string, tab: DockKind | AgentKind | null): boolean | Promise<boolean> => {
@@ -61,6 +93,8 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
   };
   return {
     words: { app: 'FormSurface', noun: 'model', lead: LEAD, example: 'give the body a worn painted metal look', start: './formsurface' },
+    strings: { consentAlwaysAll: 'Always allow this action for outside agents' },
+    consent: { subscribe: watchConsent, answer: answerConsent },
     placement: {
       mode: 'own',
       storage: { key: DOCK_STORE, legacy: jsonLegacy(['formsurface.dock'], true) },
