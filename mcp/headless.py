@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 import shutil
@@ -67,6 +68,16 @@ class Headless:
                 raise SystemExit(f"{what} did not start within {seconds:.0f} s")
             time.sleep(0.5)
 
+    def bootstrap(self, code: str) -> str:
+        """A page only this account can read, in the private profile folder, that sends the browser to the editor with the claim
+        code. The code never appears in the browser's arguments, which every account on the machine can list."""
+        target = f"{EDITOR}/?agent=1" + (f"&size={self.size}" if self.size else "") + f"#claim={code}"
+        page = Path(self.profile) / "open-editor.html"
+        fd = os.open(page, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(f"<!doctype html><meta charset=utf-8><script>location.replace({json.dumps(target)});</script>")
+        return page.as_uri()
+
     def say(self, text: str) -> None:
         if not self.quiet:
             print(f"headless: {text}", file=sys.stderr, flush=True)
@@ -106,7 +117,7 @@ class Headless:
         self.say(f"opening the editor in {Path(browser).name} without a window ({'virtual X display' if xvfb else 'native headless'})")
         self.spawn([*prefix, browser, *mode, "--enable-unsafe-webgpu", "--enable-features=Vulkan,WebGPUService", "--ignore-gpu-blocklist",
                     "--no-first-run", "--no-default-browser-check", f"--user-data-dir={self.profile}", "--window-size=1280,800", *extra,
-                    f"{EDITOR}/?agent=1" + (f"&size={self.size}" if self.size else "") + f"#claim={code}"], ROOT)
+                    self.bootstrap(code)], ROOT)
         self.wait(lambda: httpx.get(f"{SERVICE}/api/health", timeout=2, trust_env=False).json().get("editor_linked", False), 120, "A headless editor with Agent link")
         self.say("editor linked")
         return self

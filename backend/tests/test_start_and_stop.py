@@ -4,10 +4,14 @@ import re
 import shutil
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import threading
 import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -178,3 +182,25 @@ def test_headless_will_not_open_a_window_on_a_service_it_cannot_claim(monkeypatc
     with pytest.raises(SystemExit) as stopped:
         module.Headless(quiet=True).start()
     assert stopped.value.code == module.NOT_OURS
+
+
+def test_the_claim_code_never_reaches_the_browser_arguments(headless, monkeypatch):
+    module, Recording, seen = headless
+    code = os.environ["FORMSURFACE_CLAIM_CODE"]
+    argv, pages = [], []
+
+    class Watching(Recording):
+        def spawn(self, args, cwd, env=None):
+            argv.append(list(args))
+            page = next((a for a in args if a.startswith("file:")), None)
+            if page:
+                path = Path(urllib.request.url2pathname(urllib.parse.urlsplit(page).path))
+                pages.append((path.read_text(encoding="utf-8"), stat.S_IMODE(path.stat().st_mode)))
+            return super().spawn(args, cwd, env)
+
+    monkeypatch.setattr(module.httpx, "get", lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt()))
+    with pytest.raises(KeyboardInterrupt):
+        with Watching(quiet=True):
+            pytest.fail("the start should not have succeeded")
+    assert argv and not any(code in arg for args in argv for arg in args)
+    assert pages and code in pages[0][0] and pages[0][1] == 0o600
