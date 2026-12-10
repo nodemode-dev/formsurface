@@ -31,7 +31,10 @@ class FormSurfaceServer(MCPServer):
         return super().tool(title=title, annotations=ToolAnnotations(title=title, **hints))
 
     def seal(self) -> None:
-        for item in self._tool_manager.list_tools():
+        manager = getattr(self, "_tool_manager", None)
+        if manager is None:
+            return
+        for item in manager.list_tools():
             item.parameters = {**item.parameters, "additionalProperties": False}
 
     async def call_tool(self, name: str, arguments: dict[str, Any], context=None):

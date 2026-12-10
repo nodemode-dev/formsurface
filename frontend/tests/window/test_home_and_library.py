@@ -46,6 +46,7 @@ def service():
     env = {k: v for k, v in os.environ.items() if not k.startswith(CLEAR_ENV_PREFIX)}
     env.update({k: v.format(**values) for k, v in ENGINE_ENV.items()})
     env["HOME"] = str(sandbox / "home")
+    env["FORMSURFACE_AGENTS_HEADLESS"] = "allow"
     proc = subprocess.Popen([a.format(**values) for a in ENGINE_CMD], cwd=ENGINE_DIR, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     base = f"http://127.0.0.1:{port}"
     deadline = time.monotonic() + 90
@@ -60,7 +61,10 @@ def service():
         proc.kill()
         out = proc.communicate(timeout=5)[0].decode("utf-8", "replace")
         raise RuntimeError(f"engine did not answer {HEALTH_PATH}:\n{out[-4000:]}")
-    yield {"base": base, "data": data, "key": claim_key(base)}
+    key = claim_key(base)
+    HEADERS[base] = {"X-Formsurface-Window-Key": key,
+                     "X-Formsurface-Agent-Key": (data / "agent" / "outside-agent.key").read_text(encoding="utf-8").strip()}
+    yield {"base": base, "data": data, "key": key}
     proc.terminate()
     try:
         proc.wait(timeout=10)
@@ -88,9 +92,19 @@ def context(chromium, service):
     ctx.close()
 
 
+HEADERS: dict[str, dict[str, str]] = {}
+
+
+def keyed(base, path):
+    """The test stands in for the window (window key) and, on /api/agent, for an outside agent (agent key; the engine runs with
+    headless allow, so nobody is asked)."""
+    return urllib.request.Request(base + path, headers=HEADERS.get(base, {}))
+
+
 def call(base, method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"} if data else {})
+    headers = {**HEADERS.get(base, {}), **({"Content-Type": "application/json"} if data else {})}
+    request = urllib.request.Request(base + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=STEP_S + 30) as r:
             return r.status, json.loads(r.read() or b"null")
@@ -315,7 +329,7 @@ def test_a_project_goes_round_the_library_from_the_window(service, context):
     page.click(f".fs-trash-row[data-entry='{original}'] [data-a='restore']")
     wait_for(lambda: [p["id"] for p in library(service)] == [pid], "Restore put the project back under its id")
     page.locator(f".fs-trash-row[data-entry='{original}']").wait_for(state="detached", timeout=STEP_S * 1000)
-    with urllib.request.urlopen(f"{base}/api/projects/{urllib.parse.quote(pid)}/file", timeout=STEP_S) as r:
+    with urllib.request.urlopen(keyed(base, f"/api/projects/{urllib.parse.quote(pid)}/file"), timeout=STEP_S) as r:
         assert r.status == 200 and r.read(4) == b"FSPJ"
 
     page.click(".fs-home-nav .fs-home-nav-item[data-v='recent']")
@@ -368,7 +382,7 @@ def test_export_and_save_succeed_for_a_mesh_named_with_brackets_and_a_space(serv
     saved = save(page)
     assert saved.startswith("Saved "), saved
     project = wait_for(lambda: [p for p in library(service) if p["mesh"] == MESH_NAME and p["meshStored"]], "the project lists with its stored mesh")[0]
-    with urllib.request.urlopen(f"{base}/api/projects/{urllib.parse.quote(project['id'])}/mesh", timeout=STEP_S) as r:
+    with urllib.request.urlopen(keyed(base, f"/api/projects/{urllib.parse.quote(project['id'])}/mesh"), timeout=STEP_S) as r:
         assert r.read() == glb
         assert r.headers["X-Mesh-Name"] == MESH_NAME
     assert (data / "projects" / project["id"] / "project.fsproj").read_bytes()[:4] == b"FSPJ"
