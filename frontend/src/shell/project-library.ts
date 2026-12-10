@@ -31,6 +31,13 @@ export const library = {
   putMesh: (id: string, file: File) => call<{ ok: boolean; bytes: number }>(`${at(id)}/mesh?file=${encodeURIComponent(file.name)}`, { method: 'PUT', body: file }),
   meshUrl: (id: string): string => `${at(id)}/mesh`,
   thumbUrl: (id: string, version: string): string => `${at(id)}/thumb?v=${encodeURIComponent(version)}`,
+  /** The thumbnail as an object URL: an img element cannot send the window key, so the bytes come through fetch. */
+  thumbSource: async (url: string): Promise<string> => {
+    try {
+      const res = await fetch(url);
+      return res.ok ? URL.createObjectURL(await res.blob()) : '';
+    } catch { return ''; }
+  },
   restore: (entry: string) => call<ProjectSummary>(`/api/projects/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST' }),
   purge: (entry: string) => call<{ ok: boolean }>(`/api/projects/trash/${encodeURIComponent(entry)}`, { method: 'DELETE' }),
   emptyTrash: () => call<{ ok: boolean; removed: number }>('/api/projects/trash', { method: 'DELETE' }),

@@ -76,12 +76,77 @@ def test_headless_allow_skips_the_question(bare, monkeypatch):
     assert r.status_code == 409
 
 
-def test_the_question_lists_the_arguments():
+def test_the_question_shows_every_argument_in_full():
     from app import outside_agents
 
     notes = outside_agents.describe_args({"name": "crate", "points": list(range(200))})
-    assert notes[0] == "name: crate"
-    assert notes[1].startswith("points: [0, 1") and notes[1].endswith("...")
+    assert notes == ['name: "crate"', "points: " + json.dumps(list(range(200)))]
+
+
+def test_arguments_too_long_to_show_are_refused_not_cut(bare, monkeypatch):
+    from app import main, outside_agents
+
+    assert isinstance(outside_agents.describe_args({"points": [[n, n] for n in range(2000)]}), str)
+    assert isinstance(outside_agents.describe_args({f"a{n}": "x" * 1500 for n in range(8)}), str)
+    monkeypatch.setattr(main.relay, "socket", object())
+    monkeypatch.setattr(outside_agents, "ASK_SECONDS", 0.3)
+    r = bare.post("/api/agent", json={"command": "stroke", "args": {"points": [[n, n] for n in range(2000)]}}, headers=agent_headers())
+    assert r.status_code == 403 and "too long to show in full" in r.json()["detail"]
+    assert not outside_agents.pending()
+
+
+def test_hidden_characters_are_shown_escaped():
+    from app import outside_agents
+
+    assert "\\u0301" in outside_agents.describe_args({"name": "e\u0301\u0301"})[0]
+    assert "\\u00a0" in outside_agents.describe_args({"name": "a\u00a0b"})[0] and "\\u3164" in outside_agents.describe_args({"name": "\u3164"})[0]
+    assert outside_agents.describe_args({"name": "a b"}) == ['name: "a b"']
+    notes = outside_agents.describe_args({"name": "safe\u202eexe.png\x1b[2J\nnext"})
+    assert len(notes) == 1
+    line = notes[0]
+    assert "\u202e" not in line and "\x1b" not in line and "\n" not in line
+    assert "\\u202e" in line and "\\u001b" in line and "\\n" in line
+
+
+@pytest.mark.parametrize(("command", "args", "expected"), [
+    ("remove_layer", {"id": 1, "also": 2}, "remove_layer does not take also"),
+    ("remove_layer", {"Bad Name": 1}, "not a plain lower-case identifier"),
+    ("remove_layer", {"a" * 41: 1}, "not a plain lower-case identifier"),
+    ("erase_everything", {}, "has no command by that name"),
+])
+def test_arguments_are_checked_against_the_command_before_anyone_is_asked(bare, monkeypatch, command, args, expected):
+    from app import main, outside_agents
+
+    monkeypatch.setattr(main.relay, "socket", object())
+    monkeypatch.setenv(outside_agents.HEADLESS_ENV, "allow")
+    r = bare.post("/api/agent", json={"command": command, "args": args}, headers=agent_headers())
+    assert r.status_code == 403 and expected in r.json()["detail"]
+    assert not outside_agents.pending()
+
+
+def test_the_relay_table_matches_what_the_mcp_server_sends():
+    import ast
+    from pathlib import Path
+
+    from app.relay_args import RELAY_ARGS
+
+    tree = ast.parse((Path(__file__).resolve().parents[2] / "mcp" / "server.py").read_text(encoding="utf-8"))
+    sent: dict[str, set] = {}
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and getattr(node.func, "id", None) == "call" and node.args and isinstance(node.args[0], ast.Constant)):
+            continue
+        given = node.args[1] if len(node.args) > 1 else None
+        names = sent.setdefault(node.args[0].value, set())
+        if isinstance(given, ast.Dict):
+            names.update(k.value for k in given.keys if isinstance(k, ast.Constant))
+            if any(k is None for k in given.keys):
+                fn = next(f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and node in ast.walk(f))
+                names.update(a.arg for a in fn.args.args)
+        elif isinstance(given, ast.Call) and getattr(given.func, "id", None) == "drop_none":
+            names.update(k.arg for k in given.keywords)
+        else:
+            assert given is None, ast.unparse(node)
+    assert {k: frozenset(v) for k, v in sent.items()} == RELAY_ARGS
 
 
 def _post(base, body, headers, timeout=30):
@@ -159,11 +224,28 @@ def test_the_window_decides_each_write_and_always_covers_only_that_action(engine
     thread.join(10)
 
 
-def test_always_for_run_command_covers_only_that_menu_id():
-    from app import outside_agents
+def test_always_is_per_tool_and_never_offered_for_run_command(bare, monkeypatch):
+    from app import main, outside_agents
 
-    assert outside_agents.action("run_command", {"id": "file.close"}) == "run_command:file.close"
-    assert outside_agents.action("remove_layer", {"id": 3}) == "remove_layer"
+    assert outside_agents.offers("run_command") == ["deny", "once"]
+    assert outside_agents.offers("remove_layer") == ["deny", "once", "always"]
+    monkeypatch.setattr(main.relay, "socket", object())
+    monkeypatch.setattr(outside_agents, "ASK_SECONDS", 5)
+    result = {}
+    caller = threading.Thread(target=lambda: result.update(r=bare.post("/api/agent", json={"command": "run_command", "args": {"id": "file.close"}},
+                                                                          headers=agent_headers())))
+    caller.start()
+    deadline = time.monotonic() + 5
+    while not outside_agents.pending() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    question = outside_agents.pending()[0]
+    assert question["offers"] == ["deny", "once"] and question["notes"] == ['id: "file.close"']
+    with pytest.raises(Exception) as refused:
+        outside_agents.answer(question["id"], "always")
+    assert getattr(refused.value, "status_code", None) == 400
+    outside_agents.answer(question["id"], "deny")
+    caller.join(10)
+    assert result["r"].status_code == 403 and "run_command" not in outside_agents._always
 
 
 def test_waiting_requests_are_capped(bare, monkeypatch):

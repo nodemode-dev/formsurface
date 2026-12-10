@@ -667,8 +667,15 @@ ${demos}
     }
     const node = img;
     node.onerror = () => { if (card.dataset.thumb === want) this.blank(card); };
-    if (first || !node.getAttribute('src')) node.src = want;
-    else void swapMedia(node, new URL(want, location.href).href).catch(() => undefined);
+    void library.thumbSource(want).then((src) => {
+      if (card.dataset.thumb !== want) { if (src) URL.revokeObjectURL(src); return; }
+      if (!src) { this.blank(card); return; }
+      const old = node.dataset.blob;
+      node.dataset.blob = src;
+      const release = (): void => { if (old) URL.revokeObjectURL(old); };
+      if (first || !node.getAttribute('src')) { node.src = src; release(); }
+      else void swapMedia(node, src).then(release, release);
+    });
   }
 
   private renderProjects(): void {

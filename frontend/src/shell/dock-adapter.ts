@@ -93,7 +93,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
   };
   return {
     words: { app: 'FormSurface', noun: 'model', lead: LEAD, example: 'give the body a worn painted metal look', start: './formsurface' },
-    strings: { consentAlwaysAll: 'Always allow this action for outside agents' },
+    strings: { consentAlwaysAll: 'Always allow this tool for outside agents' },
     consent: { subscribe: watchConsent, answer: answerConsent },
     placement: {
       mode: 'own',

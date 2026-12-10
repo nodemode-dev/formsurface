@@ -100,3 +100,9 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 ## Unreleased (2026-11-20): Chat pictures are asked for with a ticket (`src/shell/chat-pane.ts`)
 
 - Each picture in a Chat reply asks `streamTicket()` for a one-time ticket and only then sets its `src` with `&ticket=`, because an `<img>` cannot send the window key header. One ticket per picture, spent by its one load.
+
+## Unreleased (2026-12-09): the window claims its key with the launcher's code (`src/shell/window-key.ts`, `src/shell/home.ts`, `src/shell/project-library.ts`)
+
+- `window-key.ts` reads `#claim=<code>` from the address the service printed, removes it from the address bar at once (`history.replaceState`), keeps it in `sessionStorage`, and sends it in the body of `POST /api/window/key`. Without a code (or with a wrong one) the tab gets no key and shows one line asking the person to open the claim link from the terminal. The desktop shell still hands the key over before the page loads.
+- Every `/api` read now needs the key, so the home page fetches each project thumbnail and shows it as an object URL (revoked when the next one replaces it); an `img` element cannot send the key header.
+- The consent dock's "always" button reads "Always allow this tool for outside agents" and is hidden for `run_command`.

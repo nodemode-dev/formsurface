@@ -271,7 +271,7 @@ def test_a_project_goes_round_the_library_from_the_window(service, context):
     card = page.locator(f".fs-recent-full .fs-card[data-project='{pid}']")
     card.wait_for(timeout=STEP_S * 1000)
     assert card.locator(".fs-card-name").text_content() == "Round trip"
-    page.wait_for_function(f"() => {{ const i = document.querySelector(\".fs-recent-full .fs-card[data-project='{pid}'] img\"); return i && i.complete && i.naturalWidth > 0 && i.src.includes('/thumb'); }}", timeout=STEP_S * 1000)
+    page.wait_for_function(f"() => {{ const i = document.querySelector(\".fs-recent-full .fs-card[data-project='{pid}'] img\"); return i && i.complete && i.naturalWidth > 0 && i.src.startsWith('blob:'); }}", timeout=STEP_S * 1000)
     page.keyboard.press("Escape")
     wait_home(page, False)
 

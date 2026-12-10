@@ -1,4 +1,5 @@
 import os
+import secrets
 import shutil
 import signal
 import subprocess
@@ -12,6 +13,9 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE = os.environ.get("FORMSURFACE_SERVICE", "http://127.0.0.1:8766")
 EDITOR = "http://localhost:5176"
+CLAIM_ENV = "FORMSURFACE_CLAIM_CODE"
+NOT_OURS = ("A FormSurface service is already running and headless did not start it, so it cannot open a window there. "
+            "Stop that service and retry, or start it with FORMSURFACE_CLAIM_CODE set to the same value as here.")
 
 BROWSERS = [
     "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "microsoft-edge-stable", "msedge", "chrome",
@@ -75,11 +79,15 @@ class Headless:
             raise
 
     def start(self) -> "Headless":
+        code = os.environ.get(CLAIM_ENV, "")
         if not up(f"{SERVICE}/api/health"):
+            code = code or secrets.token_urlsafe(24)
             self.say("starting the service")
             self.spawn([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8766"], ROOT / "backend",
-                       {**os.environ, "FORMSURFACE_AGENTS_HEADLESS": "allow"})
+                       {**os.environ, "FORMSURFACE_AGENTS_HEADLESS": "allow", CLAIM_ENV: code})
             self.wait(lambda: up(f"{SERVICE}/api/health"), 30, "The FormSurface service")
+        elif not code:
+            raise SystemExit(NOT_OURS)
         if not up(EDITOR):
             npx = shutil.which("npx") or shutil.which("npx.cmd")
             if not npx:
@@ -98,7 +106,7 @@ class Headless:
         self.say(f"opening the editor in {Path(browser).name} without a window ({'virtual X display' if xvfb else 'native headless'})")
         self.spawn([*prefix, browser, *mode, "--enable-unsafe-webgpu", "--enable-features=Vulkan,WebGPUService", "--ignore-gpu-blocklist",
                     "--no-first-run", "--no-default-browser-check", f"--user-data-dir={self.profile}", "--window-size=1280,800", *extra,
-                    f"{EDITOR}/?agent=1" + (f"&size={self.size}" if self.size else "")], ROOT)
+                    f"{EDITOR}/?agent=1" + (f"&size={self.size}" if self.size else "") + f"#claim={code}"], ROOT)
         self.wait(lambda: httpx.get(f"{SERVICE}/api/health", timeout=2, trust_env=False).json().get("editor_linked", False), 120, "A headless editor with Agent link")
         self.say("editor linked")
         return self

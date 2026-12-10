@@ -29,6 +29,7 @@ def _local(origin: str | None) -> bool:
 async def lifespan(_app):
     events.bind(asyncio.get_running_loop())
     outside_agents.write_key()
+    window_key.announce()
     await terminal.start()
     try:
         yield

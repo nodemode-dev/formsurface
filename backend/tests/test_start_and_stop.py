@@ -96,6 +96,7 @@ def headless(monkeypatch, tmp_path):
     monkeypatch.setenv("FORMSURFACE_BROWSER", str(browser))
     monkeypatch.setenv("FORMSURFACE_HEADLESS_MODE", "native")
     monkeypatch.delenv("FORMSURFACE_BROWSER_ARGS", raising=False)
+    monkeypatch.setenv("FORMSURFACE_CLAIM_CODE", "shared-" + "h" * 24)
     spec = importlib.util.spec_from_file_location("formsurface_headless_under_test", HEADLESS)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -166,3 +167,14 @@ def test_a_headless_run_that_started_stops_the_browser_when_it_ends(headless, mo
         process, profile, _ = seen[0]
         assert process.poll() is None and os.path.isdir(profile)
     assert_nothing_left(seen)
+
+
+def test_headless_will_not_open_a_window_on_a_service_it_cannot_claim(monkeypatch):
+    spec = importlib.util.spec_from_file_location("formsurface_headless_unclaimed", HEADLESS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.delenv("FORMSURFACE_CLAIM_CODE", raising=False)
+    monkeypatch.setattr(module, "up", lambda url: True)
+    with pytest.raises(SystemExit) as stopped:
+        module.Headless(quiet=True).start()
+    assert stopped.value.code == module.NOT_OURS

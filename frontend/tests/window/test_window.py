@@ -19,8 +19,12 @@ ENGINE_DIR = REPO / "backend"
 KEYS: dict[str, str] = {}
 
 
+CLAIM_CODE = "window-test-claim-" + "w" * 24
+
+
 def claim_key(base):
-    request = urllib.request.Request(base + "/api/window/key", data=b"", method="POST")
+    request = urllib.request.Request(base + "/api/window/key", data=json.dumps({"code": CLAIM_CODE}).encode("utf-8"), method="POST",
+                                     headers={"content-type": "application/json"})
     with urllib.request.urlopen(request, timeout=10) as r:
         return json.loads(r.read().decode("utf-8"))["key"]
 
@@ -28,7 +32,7 @@ def claim_key(base):
 def key_script(key):
     return f"window.__FORMSURFACE_WINDOW_KEY = {json.dumps(key)};"
 ENGINE_CMD = [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "{port}"]
-ENGINE_ENV = {"FORMSURFACE_DATA": "{data}", "FORMSURFACE_PORT": "{port}", "FORMSURFACE_STATIC": "{dist}"}
+ENGINE_ENV = {"FORMSURFACE_DATA": "{data}", "FORMSURFACE_PORT": "{port}", "FORMSURFACE_STATIC": "{dist}", "FORMSURFACE_CLAIM_CODE": CLAIM_CODE}
 CLEAR_ENV_PREFIX = "FORMSURFACE_"
 DIST = REPO / "frontend" / "dist"
 HEALTH_PATH = "/api/health"
