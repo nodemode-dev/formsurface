@@ -8,7 +8,7 @@ Rust through rustup, Node 22.12 or later, Python (the README's "Run it from sour
 
 ```
 ./formsurface install      # wasm target, wasm-bindgen, service venv, editor packages, engine build
-./formsurface              # service on 127.0.0.1:8766, editor on http://localhost:5176
+./formsurface              # service on 127.0.0.1:8766; open the claim link it prints (http://localhost:5176/#claim=...)
 ```
 
 Windows: `formsurface_oc_install.bat`, then `formsurface.bat`.
@@ -31,7 +31,7 @@ Windows: `formsurface_oc_install.bat`, then `formsurface.bat`.
 
 ## Ports and folders
 
-The service listens on 127.0.0.1:8766 (`FORMSURFACE_PORT`), the Vite editor on localhost:5176. From source the workspace folder is `workspace/` in the repository; `FORMSURFACE_DATA` moves it. It holds meshes, images, environments, exports and `projects/`, the project library that Home lists.
+The service listens on 127.0.0.1:8766 (`FORMSURFACE_PORT`), the Vite editor on localhost:5176. Open the editor from the claim link the service prints in the terminal: the code in it is what lets that tab hold the window key, and it is printed only to a terminal, never to a log or a pipe. From source the workspace folder is `workspace/` in the repository; `FORMSURFACE_DATA` moves it. It holds meshes, images, environments, exports and `projects/`, the project library that Home lists.
 
 ## First paint
 

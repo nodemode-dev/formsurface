@@ -14,7 +14,7 @@ An agent paints in the editor the person has open. Nothing reaches the editor un
 
 ## Setting up
 
-1. Run `./formsurface` and open http://localhost:5176.
+1. Run `./formsurface` and open the claim link it prints (http://localhost:5176/#claim=...).
 2. Press Agent link in the top bar.
 3. Start the agent in this folder. Claude Code reads `.mcp.json`, Codex reads `.codex/config.toml`, Cursor reads `.cursor/mcp.json`; each runs `./formsurface mcp`. `./formsurface claude` starts Claude Code already connected, with a 30 minute limit per tool call.
 

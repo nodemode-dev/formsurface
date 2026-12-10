@@ -25,7 +25,7 @@ Clone the repository and run `./formsurface install`, then `./formsurface` (on
 Windows, `formsurface_oc_install.bat`, then `formsurface.bat`). The first installs the
 Rust wasm target, wasm-bindgen, the service's Python environment and the editor's
 packages, and builds the engine; the second starts the service on 127.0.0.1:8766 and
-the editor at http://localhost:5176. `./formsurface doctor` checks the toolchain, the
+the editor at the claim link the service prints in that terminal (http://localhost:5176/#claim=...). `./formsurface doctor` checks the toolchain, the
 builds and the running service, and `./formsurface desktop dev` opens the desktop
 window after `./formsurface install-desktop`. The README's "Run it from source"
 section has the requirements.

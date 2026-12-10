@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, StreamingResponse
 
-from app import window_key
+from app import outside_agents, window_key
 from app.agent import claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_terminal, config, events, external, terminal
 from app.agent.commands import REGISTRY, CommandError, dispatch
 
@@ -28,6 +28,8 @@ def _local(origin: str | None) -> bool:
 @asynccontextmanager
 async def lifespan(_app):
     events.bind(asyncio.get_running_loop())
+    outside_agents.write_key()
+    window_key.announce()
     await terminal.start()
     try:
         yield

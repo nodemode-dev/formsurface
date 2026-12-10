@@ -48,7 +48,7 @@ When this table and the server disagree, the server wins and this file is stale.
 | `formsurface_select_region` | points (3 or more normalized corners), limit | fills the visible surface inside with the paint material per texel, or with limit makes it the quick mask and turns quick mask on; returns the screen area |
 | `formsurface_undo` | steps 1 to 24 | undone count |
 | `formsurface_redo` | steps 1 to 24 | redone count |
-| `formsurface_screenshot` | none | PNG image of the viewport (post effects included) |
+| `formsurface_screenshot` | max_side (64 to 4096, default 768) | PNG image of the viewport (post effects included), long side at most max_side |
 | `formsurface_load_image` | file (png, jpg or webp in workspace/images), target (fill, alpha, stencil, mask), layer_id, color_space (srgb, linear, raw) | the resource with its index, and layers |
 | `formsurface_set_color_space` | resource (name or index), color_space (srgb, linear, raw, or ocio: and a color space of the active OCIO config); no arguments lists resources | the resource, re-applied in its new color space |
 | `formsurface_texture_memory` | page_out_idle, auto (page out idle sets after every switch) | freed_bytes, auto, sets with resident_bytes and paged_bytes |

@@ -21,6 +21,8 @@ APP_MODULE = "app.main:app"
 ENV_PREFIX = "FORMSURFACE"
 DATA_ENV = "FORMSURFACE_DATA"
 PORT_ENV = "FORMSURFACE_PORT"
+CLAIM_ENV = "FORMSURFACE_CLAIM_CODE"
+CLAIM_CODE = "test-claim-code-" + "c" * 24
 ENGINE_PORT = 8766
 HEALTH_PATH = "/api/health"
 VERSION_PATH = "/api/health"
@@ -181,7 +183,7 @@ def engine():
     port = free_port()
     data = _SANDBOX / "engine-data"
     data.mkdir()
-    env = dict(os.environ, **{DATA_ENV: str(data), PORT_ENV: str(port)})
+    env = dict(os.environ, **{DATA_ENV: str(data), PORT_ENV: str(port), CLAIM_ENV: CLAIM_CODE})
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", APP_MODULE, "--host", "127.0.0.1", "--port", str(port)],
         cwd=BACKEND, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -202,7 +204,8 @@ def engine():
         proc.kill()
         out = proc.communicate(timeout=5)[0].decode("utf-8", "replace")
         raise RuntimeError(f"engine did not answer {HEALTH_PATH} within 60 s:\n{out[-4000:]}")
-    claim = urllib.request.Request(base + "/api/window/key", data=b"", method="POST")
+    claim = urllib.request.Request(base + "/api/window/key", data=json.dumps({"code": CLAIM_CODE}).encode("utf-8"), method="POST",
+                                   headers={"content-type": "application/json"})
     with urllib.request.urlopen(claim, timeout=5) as r:
         key = json.loads(r.read().decode("utf-8"))["key"]
     yield {"base": base, "port": port, "data": data, "env": env, "proc": proc, "key": key}

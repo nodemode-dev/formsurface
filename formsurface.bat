@@ -43,7 +43,8 @@ goto :eof
 if not exist frontend\dist\index.html call :build
 pushd backend
 call venv\Scripts\activate.bat
-echo Open http://127.0.0.1:8766
+set FORMSURFACE_WINDOW_URL=http://127.0.0.1:8766
+echo The service prints the window's claim link below
 uvicorn app.main:app --host 127.0.0.1 --port 8766
 popd
 goto :eof

@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from conftest import APP_MODULE, BACKEND, DATA_ENV, HEALTH_PATH, PORT_ENV, free_port, get_json
+from conftest import APP_MODULE, BACKEND, CLAIM_CODE, CLAIM_ENV, DATA_ENV, HEALTH_PATH, PORT_ENV, free_port, get_json
 
 FSPJ = b"FSPJ" + bytes(range(64))
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
@@ -203,7 +203,7 @@ def test_a_library_whose_own_folder_is_a_link_still_saves_reads_and_trashes(tmp_
     data.mkdir()
     link(data / "projects", real, directory=True)
     port = free_port()
-    env = dict(os.environ, **{DATA_ENV: str(data), PORT_ENV: str(port)})
+    env = dict(os.environ, **{DATA_ENV: str(data), PORT_ENV: str(port), CLAIM_ENV: CLAIM_CODE})
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", APP_MODULE, "--host", "127.0.0.1", "--port", str(port)],
                             cwd=BACKEND, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f"http://127.0.0.1:{port}"
@@ -218,7 +218,7 @@ def test_a_library_whose_own_folder_is_a_link_still_saves_reads_and_trashes(tmp_
                 time.sleep(0.25)
         import httpx
 
-        key = httpx.post(base + "/api/window/key", trust_env=False, timeout=10).json()["key"]
+        key = httpx.post(base + "/api/window/key", json={"code": CLAIM_CODE}, trust_env=False, timeout=10).json()["key"]
         with httpx.Client(base_url=base, trust_env=False, timeout=10, headers={"x-formsurface-window-key": key}) as http:
             made = http.post("/api/projects", json={"template": "sphere", "title": "on a link"}).json()
             pid = made["id"]

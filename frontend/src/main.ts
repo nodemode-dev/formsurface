@@ -2733,13 +2733,19 @@ $('export').addEventListener('click', async () => {
   }
 });
 
-async function viewportPng(): Promise<Blob> {
+async function viewportPng(maxSide = 0): Promise<Blob> {
   if (!engine) throw new Error('The GPU engine is not running');
   const [w, h] = engine.viewport_size();
   const bytes = await engine.snapshot() as Uint8Array;
   const surface = new OffscreenCanvas(w, h);
   surface.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer as ArrayBuffer, bytes.byteOffset, bytes.byteLength), w, h), 0, 0);
-  return surface.convertToBlob({ type: 'image/png' });
+  const scale = maxSide > 0 ? Math.min(1, maxSide / Math.max(w, h)) : 1;
+  if (scale >= 1) return surface.convertToBlob({ type: 'image/png' });
+  const small = new OffscreenCanvas(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+  const pen = small.getContext('2d')!;
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(surface, 0, 0, small.width, small.height);
+  return small.convertToBlob({ type: 'image/png' });
 }
 
 let rendering = false;
@@ -3721,7 +3727,7 @@ const agentLink = new AgentLink({
   },
   undo: ({ steps }) => { let n = 0; for (let i = 0; i < Number(steps ?? 1); i++) if (requireEngine().undo()) n++; return { undone: n }; },
   redo: ({ steps }) => { let n = 0; for (let i = 0; i < Number(steps ?? 1); i++) if (requireEngine().redo()) n++; return { redone: n }; },
-  screenshot: async () => ({ png_base64: await blobBase64(await viewportPng()) }),
+  screenshot: async ({ max_side }) => ({ png_base64: await blobBase64(await viewportPng(Number(max_side) || 0)) }),
   texture_memory: async ({ page_out_idle, auto }) => {
     if (auto !== undefined && auto !== null) $<HTMLInputElement>('ts-page').checked = Boolean(auto);
     const freed = page_out_idle ? await pageOutIdle() : 0;

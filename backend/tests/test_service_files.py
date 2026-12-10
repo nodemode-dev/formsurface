@@ -138,9 +138,12 @@ def test_workspace_image_is_served_from_its_folder(client, data_dir):
 
 
 def test_agent_command_without_a_linked_editor_is_409_and_bad_bodies_are_400(client):
-    assert client.post("/api/agent", json={"command": "status"}).status_code == 409
-    assert client.post("/api/agent", json={}).status_code == 400
-    assert client.post("/api/agent", json={"command": "status", "args": [1]}).status_code == 400
+    from app import outside_agents
+
+    agent = {outside_agents.HEADER: outside_agents.KEY}
+    assert client.post("/api/agent", json={"command": "status"}, headers=agent).status_code == 409
+    assert client.post("/api/agent", json={}, headers=agent).status_code == 400
+    assert client.post("/api/agent", json={"command": "status", "args": [1]}, headers=agent).status_code == 400
 
 
 def test_command_bus_runs_known_commands_and_refuses_unknown_ones(client):

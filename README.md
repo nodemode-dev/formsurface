@@ -155,12 +155,12 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formsurface.git
 cd formsurface
 ./formsurface install     # wasm target, wasm-bindgen, backend venv, npm packages, engine build
-./formsurface             # backend and editor; editor at http://localhost:5176
+./formsurface             # backend and editor; open the claim link it prints (http://localhost:5176/#claim=...)
 ```
 
 `./formsurface desktop dev` opens the desktop window instead, after `./formsurface install-desktop`.
 
-On Windows run `formsurface_oc_install.bat`, then `formsurface.bat`. The editor is at http://localhost:5176 and the service at http://127.0.0.1:8766; `FORMSURFACE_DATA` moves the workspace folder (meshes, images, environments, exports).
+On Windows run `formsurface_oc_install.bat`, then `formsurface.bat`. Open the editor from the claim link the service prints in its console (http://localhost:5176/#claim=...); the service is at http://127.0.0.1:8766; `FORMSURFACE_DATA` moves the workspace folder (meshes, images, environments, exports).
 
 > [!IMPORTANT]
 > **Status:** released. FormSurface is built and bundled for macOS, Windows and Linux and has been tested on all three. Coverage against its reference painter is tracked in [`docs/PARITY.md`](docs/PARITY.md); a few capabilities are partial.
