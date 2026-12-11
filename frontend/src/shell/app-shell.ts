@@ -20,6 +20,7 @@ import { currentTheme, pickerThemes, setTheme } from './themes';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
 import { thirdPartyNotices } from './notices';
+import { VERSION } from '../version';
 import { UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const SHORTCUTS_KEY = 'formsurface.shortcuts';
@@ -610,7 +611,7 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
   private about(): void {
     const d = new Dialog('About FormSurface');
     const body = el<HTMLElement>('<div class="fs-form"><p class="fs-about-version"></p><p translate="no">by nodemode.ai</p><p>3D texture painting on a Rust and WebGPU engine. Apache License 2.0.</p></div>');
-    setText(q(body, '.fs-about-version'), `FormSurface ${byId('version')?.textContent ?? ''}`);
+    setText(q(body, '.fs-about-version'), `FormSurface v${VERSION}`);
     body.appendChild(thirdPartyNotices());
     d.body.appendChild(body);
     d.action('Done', () => d.close(), true);

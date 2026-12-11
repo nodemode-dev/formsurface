@@ -79,6 +79,10 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): About reads the version constant (`src/shell/app-shell.ts`)
+
+- About FormSurface showed the text of the status bar's `#version` element, which `main.ts` fills from `VERSION`; it now reads `VERSION` from `src/version.ts` itself, so it never depends on that element being filled first. Home's side panel already opens with the FormSurface mark, its name and "by nodemode.ai" (FormDeck's header), so Home is unchanged.
+
 ## 0.70.0 (2026-12-11): 26 themes with FORM-DARK, FORM-DARK and FormSurface's accent for new users (`src/shell/themes.ts`, `src/shell/app-shell.ts`, `index.html`, `src/styles/tokens.css`, `src/main.ts`)
 
 - FormSurface had 29 themes: 16 of the family set and 13 of its own (90s, Duck, the four Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Dark). All 13 of its own stay. FORM-DARK is added first (the family's values mapped onto the app's nine tokens: background, surface, surface 2, border, surface 3, text, muted, faint, canvas), which makes 30, so the last four family dark themes before AMOLED Black (Deep Ocean, Rose Noir, Terminal Green, High Contrast) leave the picker, the Window, Theme menu and the palette (`pickerThemes()`); 26 are offered. Anyone who has one of the four saved keeps it, and it stays in their list. Nine of the 26 are light.
