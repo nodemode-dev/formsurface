@@ -2,6 +2,13 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the interface scale is the window's page zoom (`src/ui_scale.rs`, `src/main.rs`, `build.rs`, `capabilities/engine-page.json`; `../frontend/src/shell/ui-scale.ts`, `../frontend/src/main.ts`)
+
+- `ui_scale.rs` and `ui-scale.ts` are the family's files unchanged. The scale (0.5 to 2) is kept in `ui-scale.json` in the app's config folder and set as the web view's zoom, so text stays sharp and each monitor's own scaling still applies on top. The main window's `on_page_load` calls `ui_scale::apply` on every load event, before the existing title bar step, so a reload paints at the saved size; the window is built hidden and shown by `reveal` after the page is ready, so nothing is seen at the wrong size.
+- `ui_scale_get` and `ui_scale_set` are registered, in the app manifest and allowed for the engine page, with `core:webview:allow-set-webview-zoom`.
+- In a browser (started from source) the window uses CSS zoom on the root from `localStorage` `formai.uiScale`; `main.ts` calls `bootScale()` first, while the shell is still hidden (`shell-pending`).
+- FormSurface had no interface size or page zoom of its own before, so there is no old value to carry over.
+
 ## 0.70.0 (2026-12-11): the AppImage adds itself to the applications menu (`src/desktop_entry.rs`, `src/main.rs`, `build.rs`, `capabilities/engine-page.json`)
 
 - `desktop_entry.rs` is the family's file unchanged. `DESKTOP` names `ai.nodemode.formsurface` (the bundle identifier), FormSurface, the bundle's short sentence as the comment, and `Graphics;3DGraphics;`. The builder manages `DesktopEntry` and `setup` calls `desktop_entry::sync` first, on Linux only; `main()` has already restarted for Wayland by then. On an AppImage it writes `~/.local/share/applications/ai.nodemode.formsurface.desktop` with the AppImage's path and copies its icons, keeps it pointing at the file when the AppImage moves, and does nothing for the deb and rpm, which carry their own entry. Turning it off (the file `desktop-entry-off` in the config folder) removes the entry and the icons.

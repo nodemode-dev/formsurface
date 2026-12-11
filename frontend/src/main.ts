@@ -29,7 +29,9 @@ import { el, setText } from './shell/dom';
 import { isHomeOpen, mountHome } from './shell/home';
 import { library as projects } from './shell/project-library';
 import { toast } from './shell/toast';
+import { bootScale } from './shell/ui-scale';
 
+bootScale();
 await startLanguage();
 const shell = startShell();
 let currentProject: { id: string; title: string } | null = null;
