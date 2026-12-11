@@ -65,7 +65,7 @@ os.environ["HOME"] = str(_SANDBOX / "home")
 os.environ["USERPROFILE"] = str(_SANDBOX / "home")
 for _key in [k for k in os.environ if k.startswith(f"{ENV_PREFIX}_") and k not in (DATA_ENV, PORT_ENV)]:
     os.environ.pop(_key)
-AGENT_NAMES = ("claude", "codex", "cursor-agent", "agent", "agy")
+AGENT_NAMES = ("claude", "codex", "cursor-agent", "agent", "agy", "grok")
 STAND_INS = _SANDBOX / "bin"
 STAND_IN_SHELL = _SANDBOX / "shell" / "sh"
 AGENT_SHELL = """#!/bin/sh

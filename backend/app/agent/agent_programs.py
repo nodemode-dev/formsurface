@@ -145,11 +145,27 @@ def cursor_config(folder: Path) -> None:
     _write_private(path, json.dumps(data, indent=2) + "\n")
 
 
-def codex_args() -> list[str]:
+def codex_args(literal: bool = False) -> list[str]:
     command, args = claude_code.launcher()
     key = f"mcp_servers.{TAB_ENTRY}"
+    if literal:
+        words = [claude_code.plain(command), *(claude_code.plain(a) for a in args)]
+        if any("'" in w for w in words):
+            raise agent_lookup.CommandLineRefused(f"The engine's path has a ' in it. {agent_lookup.REFUSAL}")
+        listed = ",".join(f"'{a}'" for a in words[1:])
+        return ["-c", f"{key}.command='{words[0]}'", "-c", f"{key}.args=[{listed}]",
+                "-c", f"{key}.env_vars=['FORMSURFACE_SERVICE','{TOKEN_VAR}']", "-c", f"{key}.tool_timeout_sec=1800"]
     return ["-c", f"{key}.command={json.dumps(command)}", "-c", f"{key}.args={json.dumps(args)}",
             "-c", f'{key}.env_vars=["FORMSURFACE_SERVICE","{TOKEN_VAR}"]', "-c", f"{key}.tool_timeout_sec=1800"]
+
+
+def start_words(kind: str, path: str) -> list[str]:
+    try:
+        return agent_lookup.start_argv([path] + (codex_args() if kind == "codex" else []))
+    except agent_lookup.CommandLineRefused:
+        if kind != "codex" or not agent_lookup.windows():
+            raise
+    return agent_lookup.start_argv([claude_code.plain(path)] + codex_args(literal=True))
 
 
 def open_terminal(kind: str, cols: int, rows: int) -> dict:
@@ -160,7 +176,7 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
         found = _located(kind, fresh=True)
     if found.state != "runs":
         raise LookupError(agent_lookup.sentence(found, agent_lookup.install(kind)))
-    argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []))
+    argv = start_words(kind, found.path)
     own = tab_folder(kind, secrets.token_hex(6)) if kind in TAB_FILES else None
     folder = own or claude_code.workdir()
     if kind == "cursor":

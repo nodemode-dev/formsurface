@@ -193,7 +193,7 @@ def test_a_refusal_is_an_os_error_the_claude_tab_reports_as_a_bad_request(tmp_pa
     from app.agent import agent_programs
     from app.agent.commands import CommandError
 
-    shim = unreadable(tmp_path, "claude.bat")
+    shim = unreadable(tmp_path / "a&b", "claude.bat")
     assert issubclass(agent_lookup.CommandLineRefused, OSError)
     monkeypatch.setattr(claude_code, "os", SimpleNamespace(name="nt"))
     monkeypatch.setattr(agent_lookup.sys, "platform", "win32")
