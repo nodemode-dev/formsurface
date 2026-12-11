@@ -8,7 +8,7 @@
   --text: #f7f7f7;
   --text-muted: #a4a4a4;
   --text-faint: #717072;
-  --accent: #f97316;
+  --accent: #f58f7c;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --accent-contrast: #000000;
   --danger: #ef4444;
@@ -56,7 +56,7 @@
   --border-light: var(--surface-3);
   --border-soft: rgba(255, 255, 255, 0.08);
   --text-secondary: var(--text-muted);
-  --text-on-accent: #fff;
+  --text-on-accent: var(--accent-contrast);
   --text-on-cta: #000;
   --surface-field: var(--bg-input);
   --group-head: color-mix(in srgb, var(--bg) 30%, #000);

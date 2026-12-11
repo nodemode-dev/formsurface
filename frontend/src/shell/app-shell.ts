@@ -16,7 +16,7 @@ import { CommandPalette } from './command-palette';
 import { Dialog } from './dialog';
 import { DEMOS } from './demos';
 import { homePrefs, isHomeOpen, showHome } from './home';
-import { THEMES, currentTheme, setTheme } from './themes';
+import { currentTheme, pickerThemes, setTheme } from './themes';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
 import { thirdPartyNotices } from './notices';
@@ -186,7 +186,7 @@ export class Shell {
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
       { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
       { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...inWindow] },
-      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: THEMES.map(([id]) => `window.theme.${id}`) }] },
+      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
   }
@@ -208,7 +208,7 @@ export class Shell {
         try { localStorage.setItem(MENUS_IN_WINDOW_KEY, menusInWindow() ? '0' : '1'); } catch { return; }
         toast(t(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'), 'info');
       } },
-      ...THEMES.map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
+      ...pickerThemes().map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
     );
   }
 
@@ -542,7 +542,7 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
     for (const [code, name] of languages()) { const o = document.createElement('option'); o.value = code; o.textContent = name; lang.appendChild(o); }
     lang.value = language();
     const themePick = q<HTMLSelectElement>(form, '.fs-theme');
-    for (const [id, label] of THEMES) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
+    for (const [id, label] of pickerThemes()) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
     themePick.value = currentTheme();
     themePick.addEventListener('change', () => setTheme(themePick.value));
     const scalePick = q<HTMLSelectElement>(form, '.fs-scale');

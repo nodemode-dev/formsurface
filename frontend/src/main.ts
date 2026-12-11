@@ -993,7 +993,7 @@ function drawSelection(s: Selecting): void {
   ctx.fill();
   ctx.setLineDash([6 * ratio, 4 * ratio]);
   ctx.lineWidth = 1.5 * ratio;
-  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f97316';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f58f7c';
   ctx.stroke();
 }
 
