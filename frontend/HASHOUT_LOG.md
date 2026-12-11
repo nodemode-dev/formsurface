@@ -79,6 +79,10 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): Install buttons and Install commands (`src/shell/dock-adapter.ts`, `src/shell/app-shell.ts`)
+
+- The adapter gives the module `install(kind, {cols, rows})`, which calls the engine's `agents.install` and returns the tab record, so the panel shows its Install buttons. Five commands `agent.install.[kind]` (Install Claude Code, Install Codex, Install Cursor, Install Antigravity, Install Grok) run the panel's own `install`, which opens the panel when it is closed; they are in the palette and at the end of the Agent menu, after a separator, with no submenu so no new heading needs a translation. Their labels are translated through the "Install {program}" pattern in the language tables.
+
 ## 0.70.0 (2026-12-11): the shared panel module is 2.3.1 (`src/dock/`, `src/i18n/more18/`)
 
 - All 16 files of the module are the family's 2.3.1 copied whole, `CONTRACT.md` and `MANIFEST.json` included; `setup/agents.py check` finds the folder whole against its manifest. The module now lists Grok, gives a missing program an Install button (shown only when the adapter offers `install`), and opens Claude Code first when the panel opens with no tab.

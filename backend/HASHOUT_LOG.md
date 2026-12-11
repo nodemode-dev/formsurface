@@ -2,6 +2,12 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): Install buttons (`app/agent/agent_programs.py`, `app/agent/cmd_agents.py`)
+
+- `agents.install {kind, cols, rows}` opens a shell tab titled "Install [program]" in the home folder that runs `agent_lookup.install_argv(kind)`: PowerShell with the maker's line on Windows, the login shell with it elsewhere. Kinds: claude, codex, cursor, antigravity, grok; any other kind is a 400, and a kind with no line for this system is a 404 that says so. A second click while that install tab still runs returns the same tab.
+- The command shows in the tab before it runs: the last word becomes `printf '%s\n' '$ <line>'; <line>` (quoted with `shlex.quote`) for the login shell, and `Write-Host '> <line>'; <line>` with single quotes doubled for PowerShell. Seen here: `$ echo installing grok` then its output.
+- When the install tab ends or is closed, the finder's caches (`agent_lookup.forget()`) and both status caches are cleared, so the dock's next `agents.status` looks again and opens the program when it is now there (the module does that part).
+
 ## 0.70.0 (2026-12-11): Chat sends the message on standard input (`app/agent/cmd_chat.py`)
 
 - `claude -p` with no prompt word reads the prompt from standard input. Chat now starts it with `stdin=PIPE`, writes the person's message (with the window's context) and closes the pipe, so the message is never a command-line word: no quoting, no length limit of the command line, and nothing for cmd.exe to read on Windows. `_argv` no longer takes the text.

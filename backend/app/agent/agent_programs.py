@@ -2,7 +2,9 @@ import hmac
 import json
 import os
 import secrets
+import shlex
 import shutil
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -195,3 +197,39 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
     if own:
         session.on_close.append(lambda: remove_tab_folder(own, token))
     return session.describe()
+
+
+def title(kind: str) -> str:
+    return "Claude Code" if kind == "claude" else PROGRAMS[kind]["title"]
+
+
+def install_words(kind: str) -> list[str]:
+    words = agent_lookup.install_argv(kind)
+    if not words:
+        raise LookupError(f"FormSurface has no install command for {title(kind)} on this computer")
+    line = words[-1]
+    if agent_lookup.windows():
+        return words[:-1] + [f"Write-Host '> {line.replace(chr(39), chr(39) * 2)}'; {line}"]
+    return words[:-1] + [f"printf '%s\\n' {shlex.quote('$ ' + line)}; {line}"]
+
+
+def _forget_when_done(session: terminal.Session) -> None:
+    def wait() -> None:
+        while session.alive and session.id in terminal.SESSIONS:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+        claude_code._cache["value"] = None
+    threading.Thread(target=wait, name=f"install-{session.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols: int, rows: int) -> dict:
+    if kind != "claude" and kind not in PROGRAMS:
+        raise KeyError(kind)
+    name = f"Install {title(kind)}"
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == name), None)
+    if running is not None:
+        return running.describe()
+    session = terminal.open_session(str(Path.home()), cols, rows, name, install_words(kind), terminal.base_env(), "shell")
+    _forget_when_done(session)
+    return session.describe() | {"install": agent_lookup.install(kind)}

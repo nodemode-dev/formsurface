@@ -145,6 +145,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
         return old ? { claude: { installed: old.installed, version: old.version, install: '', signedIn: null } } : null;
       }
     },
+    install: (kind, o) => api.cmd<DockTerminal<AgentKind>>('agents.install', { kind, cols: o.cols, rows: o.rows }),
     chat: {
       pane: (box) => {
         const chat = new ChatPane(api);

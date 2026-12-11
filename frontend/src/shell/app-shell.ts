@@ -89,6 +89,8 @@ const SAMPLES: Array<[string, string]> = [
   ['sets', 'Figure with Three Texture Sets'], ['pair', 'Sphere Pair with High-Poly'], ['uv2', 'Sphere with a second UV channel'],
 ];
 
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+
 const PANEL_TABS: Array<{ id: string; label: string; sections: string[] }> = [
   { id: 'paint', label: 'Paint', sections: ['Brush', 'Symmetry', 'Stencil', 'Path', 'Text', 'Material'] },
   { id: 'layers', label: 'Layers', sections: ['Texture sets', 'Layers', 'Intelligent materials', 'Fill layer', 'Filter layer'] },
@@ -158,7 +160,7 @@ export class Shell {
       { label: 'Tools', items: ['tool.paint', 'tool.erase', 'tool.clone', 'tool.polyfill', 'tool.path', '-', 'tool.mirror', 'tool.quickMask', '-', 'tool.lassoFill', 'tool.rectFill', 'tool.lassoLimit', 'tool.rectLimit', '-', 'tool.brushBigger', 'tool.brushSmaller', 'tool.pickColor'] },
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
-      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect'] },
+      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
       { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', ...inWindow] },
       { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: THEMES.map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
@@ -287,6 +289,7 @@ export class Shell {
       { id: 'agent.cursor', label: 'Cursor', checked: () => this.dock.isShowing('cursor'), run: () => void this.dock.show('cursor') },
       { id: 'agent.antigravity', label: 'Antigravity', checked: () => this.dock.isShowing('antigravity'), run: () => void this.dock.show('antigravity') },
       { id: 'agent.grok', label: 'Grok', checked: () => this.dock.isShowing('grok'), run: () => void this.dock.show('grok') },
+      ...INSTALLS.map(([kind, name]) => ({ id: `agent.install.${kind}`, label: `Install ${name}`, run: () => void this.dock.install(kind) })),
       btn('agent.link', 'Agent Link', 'agent-link', undefined, { checked: () => pressed('agent-link') }),
       { id: 'agent.connect', label: 'Connect an Outside Agent...', run: () => this.connectHelp() },
       { id: 'help.about', label: 'About FormSurface', run: () => this.about() },

@@ -21,3 +21,16 @@ def open_(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
         raise CommandError(str(exc), agent_programs.NOT_INSTALLED) from None
     except (OSError, ValueError) as exc:
         raise CommandError(str(exc), 400) from None
+
+
+@command("agents.install", "Install an Agent Program", {"kind": {"type": "string", "description": "claude, " + KINDS}, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, mutates=False,
+         description="Runs the maker's install command for Claude Code, Codex, Cursor, Antigravity or Grok in a new terminal tab of FormSurface's dock (PowerShell on Windows, the login shell elsewhere), showing the command first. The window only.")
+def install(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
+    try:
+        return agent_programs.install_tab(kind, max(10, min(int(cols or 100), 500)), max(4, min(int(rows or 30), 200)))
+    except KeyError:
+        raise CommandError(f"No agent program called {kind}; the dock installs claude, {KINDS}", 400) from None
+    except LookupError as exc:
+        raise CommandError(str(exc), 404) from None
+    except (OSError, ValueError) as exc:
+        raise CommandError(str(exc), 400) from None
