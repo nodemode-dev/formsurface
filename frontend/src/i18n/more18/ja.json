@@ -1,0 +1,7 @@
+{
+  "Install {program}": "{program} をインストール",
+  "Installing {program} in a new tab. It opens here when it is done.": "新しいタブで {program} をインストールしています。完了するとここで開きます。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} をインストールしました。初回はサインインを求められることがあります。",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "このコンピューターにはまだ {program} がありません。ここでワンクリックでインストールするか、下のコマンドを実行してください。初回はサインインを求められます。",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code がインストールされていません。ここでワンクリックでインストールするか、下のコマンドを実行してください。初回はサインインを求められます。"
+}

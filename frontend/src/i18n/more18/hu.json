@@ -1,0 +1,7 @@
+{
+  "Install {program}": "{program} telepítése",
+  "Installing {program} in a new tab. It opens here when it is done.": "A(z) {program} telepítése új lapon folyik. Ha elkészült, itt megnyílik.",
+  "{program} is installed. It may ask you to sign in the first time.": "A(z) {program} telepítve van. Első alkalommal bejelentkezést kérhet.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "A(z) {program} még nincs ezen a számítógépen. Telepítse itt egy kattintással, vagy futtassa az alábbi parancsot; első alkalommal bejelentkezést kér.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "A Claude Code nincs telepítve. Telepítse itt egy kattintással, vagy futtassa az alábbi parancsot; első alkalommal bejelentkezést kér."
+}

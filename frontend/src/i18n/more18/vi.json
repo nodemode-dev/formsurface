@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Cài {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Đang cài {program} trong một tab mới. Chương trình sẽ mở ở đây khi xong.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} đã được cài. Lần đầu, chương trình có thể yêu cầu bạn đăng nhập.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} chưa có trên máy tính này. Hãy cài ở đây chỉ với một cú nhấp, hoặc chạy lệnh bên dưới; lần đầu, chương trình sẽ yêu cầu bạn đăng nhập.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code chưa được cài. Hãy cài ở đây chỉ với một cú nhấp, hoặc chạy lệnh bên dưới; lần đầu, chương trình sẽ yêu cầu bạn đăng nhập."
+}

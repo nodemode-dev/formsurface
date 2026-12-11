@@ -79,6 +79,12 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): the shared panel module is 2.3.1 (`src/dock/`, `src/i18n/more18/`)
+
+- All 16 files of the module are the family's 2.3.1 copied whole, `CONTRACT.md` and `MANIFEST.json` included; `setup/agents.py check` finds the folder whole against its manifest. The module now lists Grok, gives a missing program an Install button (shown only when the adapter offers `install`), and opens Claude Code first when the panel opens with no tab.
+- `setup/agents.py` records `grok` in the dock's tab list, and `agents/manifest.json` was written again by `agents sync`.
+- Until now FormSurface had no translations of the panel's own sentences. The five new or changed sentences about installing (the Install button, the installing and installed notes, and the two not-installed notes) are now in every language table, in the new folder `src/i18n/more18` (the loader lists it after `more17`); es-MX and fr-CA carry full copies, as `more17` does. The two changed first-run guide sentences stay English, like the rest of the guide.
+
 ## Unreleased (2026-11-20): the shared panel module is 2.2.1 (`src/dock/`)
 
 - `CONTRACT.md`, `MANIFEST.json` and `strings.ts` are copied byte for byte from FormVis commit 23b01889 (the file `cp`d whole, as the family vendors the module); the other 13 files were already the same bytes. All 16 match FormVis at that commit, and `setup/agents.py check` finds the folder whole against its manifest.

@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Instalar {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Instalando o {program} em uma nova aba. Ele abre aqui quando terminar.",
+  "{program} is installed. It may ask you to sign in the first time.": "O {program} está instalado. Ele pode pedir que você faça login na primeira vez.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "O {program} ainda não está neste computador. Instale-o aqui com um clique ou execute o comando abaixo; ele pede que você faça login na primeira vez.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "O Claude Code não está instalado. Instale-o aqui com um clique ou execute o comando abaixo; ele pede que você faça login na primeira vez."
+}

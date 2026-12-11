@@ -1,0 +1,7 @@
+{
+  "Install {program}": "安装 {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "正在新标签页中安装 {program}。完成后会在这里打开。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} 已安装。第一次使用时可能会要求你登录。",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "此电脑上还没有 {program}。在这里一键安装，或运行下面的命令；第一次使用时会要求你登录。",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "尚未安装 Claude Code。在这里一键安装，或运行下面的命令；第一次使用时会要求你登录。"
+}

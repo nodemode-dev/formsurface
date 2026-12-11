@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Установить {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} устанавливается в новой вкладке. Когда установка закончится, он откроется здесь.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} установлен. При первом запуске он может попросить войти.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} ещё нет на этом компьютере. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code не установлен. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти."
+}

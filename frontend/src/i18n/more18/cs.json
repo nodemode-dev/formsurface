@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Nainstalovat {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} se instaluje na nové kartě. Po dokončení se otevře zde.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} je nainstalován. Při prvním spuštění vás může požádat o přihlášení.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} na tomto počítači zatím není. Nainstalujte jej zde jedním kliknutím nebo spusťte příkaz níže; při prvním spuštění vás požádá o přihlášení.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code není nainstalován. Nainstalujte jej zde jedním kliknutím nebo spusťte příkaz níže; při prvním spuštění vás požádá o přihlášení."
+}

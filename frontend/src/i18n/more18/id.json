@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Pasang {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Memasang {program} di tab baru. Program ini terbuka di sini setelah selesai.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} sudah terpasang. Saat pertama kali, program ini mungkin meminta Anda masuk.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} belum ada di komputer ini. Pasang di sini dengan satu klik, atau jalankan perintah di bawah; saat pertama kali, program ini meminta Anda masuk.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code belum terpasang. Pasang di sini dengan satu klik, atau jalankan perintah di bawah; saat pertama kali, program ini meminta Anda masuk."
+}

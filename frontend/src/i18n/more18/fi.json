@@ -1,0 +1,7 @@
+{
+  "Install {program}": "Asenna {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} asennetaan uudessa välilehdessä. Se avautuu tähän, kun asennus on valmis.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} on asennettu. Ensimmäisellä kerralla se voi pyytää kirjautumaan sisään.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} ei ole vielä tällä tietokoneella. Asenna se tästä yhdellä napsautuksella tai suorita alla oleva komento; ensimmäisellä kerralla se pyytää kirjautumaan sisään.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Codea ei ole asennettu. Asenna se tästä yhdellä napsautuksella tai suorita alla oleva komento; ensimmäisellä kerralla se pyytää kirjautumaan sisään."
+}

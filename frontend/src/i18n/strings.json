@@ -1136,5 +1136,10 @@
 "UV tiles on: the UDIM tiles of each material share the active tile's layer stack and strokes paint across them; each tile keeps its own paint",
 "Third-Party Notices",
 "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.",
-"An agent asks to open {0}."
+"An agent asks to open {0}.",
+"Install {program}",
+"Installing {program} in a new tab. It opens here when it is done.",
+"{program} is installed. It may ask you to sign in the first time.",
+"{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.",
+"Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time."
 ]
