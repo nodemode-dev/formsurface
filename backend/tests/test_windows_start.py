@@ -151,8 +151,8 @@ def test_chat_and_the_claude_tab_start_through_the_same_path_on_windows(tmp_path
     monkeypatch.setattr(claude_code, "os", SimpleNamespace(name="nt"))
     monkeypatch.setattr(agent_lookup.sys, "platform", "win32")
     monkeypatch.setattr(claude_code, "mcp_config", lambda token=None: "{}")
-    chat = cmd_chat._argv(str(shim), "line one\nline two", None)
-    assert chat[:3] == [str(tmp_path / "node.exe"), str(script), "-p"] and chat[3] == "line one\nline two"
+    chat = cmd_chat._argv(str(shim), None)
+    assert chat[:3] == [str(tmp_path / "node.exe"), str(script), "-p"] and chat[3] == "--output-format"
     tab = claude_code.argv(str(shim), "hello", None, "config.json")
     assert tab[:2] == [str(tmp_path / "node.exe"), str(script)] and tab[-1] == "hello"
 

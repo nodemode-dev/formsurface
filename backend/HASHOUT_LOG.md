@@ -2,6 +2,12 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): Chat sends the message on standard input (`app/agent/cmd_chat.py`)
+
+- `claude -p` with no prompt word reads the prompt from standard input. Chat now starts it with `stdin=PIPE`, writes the person's message (with the window's context) and closes the pipe, so the message is never a command-line word: no quoting, no length limit of the command line, and nothing for cmd.exe to read on Windows. `_argv` no longer takes the text.
+- `tests/test_windows_start.py`: the Chat half of the shared-path test checks that the words after `-p` are the options, not the message.
+- Seen here with a stand-in `claude` (a shell script that saves what it reads and its words): the message `make it 6" wide & add rust` plus a second line `50%` arrived on standard input unchanged, the words held only the options and the private MCP file, and the file was gone after the answer.
+
 ## 0.70.0 (2026-12-11): the Terminal tab on Windows starts the person's shell however COMSPEC is written (`app/agent/terminal.py`)
 
 - `login_shell()` on Windows took COMSPEC as it was. A COMSPEC written with quotes (`"C:\Windows\system32\cmd.exe"`) is not a file name, and an empty or missing one gave the bare word `cmd.exe`. It now strips spaces and quotes and uses the value when it names a file, and otherwise PowerShell (`powershell.exe`, then `pwsh.exe`), then `cmd.exe` found on PATH, as formpdf does.
