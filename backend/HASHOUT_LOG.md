@@ -2,6 +2,11 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the Terminal tab on Windows starts the person's shell however COMSPEC is written (`app/agent/terminal.py`)
+
+- `login_shell()` on Windows took COMSPEC as it was. A COMSPEC written with quotes (`"C:\Windows\system32\cmd.exe"`) is not a file name, and an empty or missing one gave the bare word `cmd.exe`. It now strips spaces and quotes and uses the value when it names a file, and otherwise PowerShell (`powershell.exe`, then `pwsh.exe`), then `cmd.exe` found on PATH, as formpdf does.
+- The shell is started as an argv list of one word, with the tab's folder as the process's working folder (`cwd`), so a folder with spaces is never part of a command line and no word of the app's reaches cmd.exe. Read on Linux only; the Windows start itself was not run here.
+
 ## 0.70.0 (2026-12-11): every program start on Windows has a route that cmd.exe cannot break (`app/agent/claude_code.py`, `app/agent/agent_programs.py`, `app/agent/cmd_chat.py`)
 
 - Same rules as formpdf 0.69.0 (`claude_code.py` `note_file`, `beside`, `plain`, `windows_words`, `launch`, `type_when_ready`). The Claude Code tab first tries its words as they are. When the finder refuses them on Windows (a launcher it cannot read, so cmd.exe would parse them), the system note goes into a private file passed with `--append-system-prompt-file`, the program, MCP file and note are given by their short names when spaced, and when the MCP file or note still has a space both are copied into `.formsurface-tab` inside the tab's folder and passed by that relative path. When the first message is what is refused, the tab starts without it and types it in as a bracketed paste once the program's output has been still for 1.5 s (45 s at most). Only when none of this is enough (a refused character in the program's own path) is the refusal shown, with 400 as before. Every file made for a tab is removed when it closes or fails to start (`forget_files`).
