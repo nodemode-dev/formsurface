@@ -146,3 +146,7 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - Every `/api` read now needs the key, so the home page fetches each project thumbnail and shows it as an object URL (revoked when the next one replaces it); an `img` element cannot send the key header.
 - The consent dock's "always" button reads "Always allow this tool for outside agents" and is hidden for `run_command`.
 - The in-browser Python worker gets a small `mcp/types.py` with `ToolAnnotations`, because `mcp/server.py` now imports it for the tool hints; without it a Python script stopped at import. `seal()` does nothing under the worker's stand-in server. The window tests now send the window key on every `/api` call and the agent key on `/api/agent` (the engine they start runs with headless allow).
+
+## 0.70.0 (2026-12-11): the About notices check waits as long as the other window waits (`tests/window/test_about_notices.py`)
+
+- The menu bar is ready about half a second after load, and about half a second later the viewport compiles its shaders on the runner's software WebGL. That holds the page's main thread for several seconds, on main as on this branch. The test opens About straight after the menu appears, so its wait for the notices summary runs during that compile. On a slow CI runner the summary was found visible, but the page could not answer within 10 seconds, and the check failed on PR #20. The wait is now 60 seconds, the same as the wait for the Help menu just above it. Nothing else in the test changed.
