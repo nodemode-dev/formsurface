@@ -3,5 +3,8 @@
   "Installing {program} in a new tab. It opens here when it is done.": "Installation de {program} dans un nouvel onglet. Il s'ouvre ici une fois terminé.",
   "{program} is installed. It may ask you to sign in the first time.": "{program} est installé. Il peut vous demander de vous connecter la première fois.",
   "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} n'est pas encore sur cet ordinateur. Installez-le ici en un clic, ou lancez la commande ci-dessous ; il vous demande de vous connecter la première fois.",
-  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code n'est pas installé. Installez-le ici en un clic, ou lancez la commande ci-dessous ; il vous demande de vous connecter la première fois."
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code n'est pas installé. Installez-le ici en un clic, ou lancez la commande ci-dessous ; il vous demande de vous connecter la première fois.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface a été ajouté à votre menu des applications. Vous pouvez le retirer maintenant ou désactiver cela à tout moment dans les Préférences.",
+  "Remove": "Retirer",
+  "Add to the applications menu (AppImage)": "Ajouter au menu des applications (AppImage)"
 }

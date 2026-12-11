@@ -3,5 +3,8 @@
   "Installing {program} in a new tab. It opens here when it is done.": "{program} устанавливается в новой вкладке. Когда установка закончится, он откроется здесь.",
   "{program} is installed. It may ask you to sign in the first time.": "{program} установлен. При первом запуске он может попросить войти.",
   "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} ещё нет на этом компьютере. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти.",
-  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code не установлен. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти."
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code не установлен. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface добавлен в меню приложений. Его можно убрать сейчас или в любой момент отключить это в настройках.",
+  "Remove": "Убрать",
+  "Add to the applications menu (AppImage)": "Добавить в меню приложений (AppImage)"
 }

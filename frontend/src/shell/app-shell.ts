@@ -32,6 +32,21 @@ const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.e
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
+interface DesktopEntry { outcome: string; appimage: boolean; enabled: boolean; path: string }
+
+async function desktopEntry(): Promise<DesktopEntry | null> {
+  if (!inTauri()) return null;
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<DesktopEntry>('desktop_entry_status');
+  } catch { return null; }
+}
+
+async function setDesktopEntry(on: boolean): Promise<DesktopEntry> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<DesktopEntry>('desktop_entry_set', { on });
+}
+
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 const click = (id: string): void => { byId(id)?.click(); };
 const pressed = (id: string): boolean => byId(id)?.getAttribute('aria-pressed') === 'true';
@@ -147,6 +162,14 @@ export class Shell {
     });
     window.addEventListener('keydown', (e) => this.onKey(e), true);
     events.start();
+    void this.desktopEntryNotice();
+  }
+
+  private async desktopEntryNotice(): Promise<void> {
+    const entry = await desktopEntry();
+    if (entry?.outcome !== 'added') return;
+    toast(t('FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.'), 'info',
+      { label: t('Remove'), run: () => { void setDesktopEntry(false).catch(fail); } });
   }
 
   private menus(): MenuDef[] {
@@ -494,12 +517,14 @@ export class Shell {
   private async preferences(): Promise<void> {
     const d = new Dialog('Preferences');
     const prefs = await api.cmd<Record<string, string>>('prefs.get').catch(() => ({} as Record<string, string>));
+    const entry = await desktopEntry();
     const form = el<HTMLElement>(`<div class="fs-form">
 <h3>Interface</h3>
 <label class="fs-field"><span>Language</span><select class="fs-lang" translate="no"></select></label>
 <label class="fs-field"><span>Theme</span><select class="fs-theme"></select></label>
 <label class="check"><input class="fs-home-launch" type="checkbox">Show Home screen at launch</label>
 <label class="check"><input class="fs-home-close" type="checkbox">Show Home screen when the last document closes</label>
+${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="checkbox">Add to the applications menu (AppImage)</label>' : ''}
 <h3>AI agents</h3>
 <label class="fs-field"><span>Claude Code program</span><input class="fs-claude-bin" type="text" spellcheck="false" placeholder="Found automatically"></label>
 <label class="fs-field"><span>Starts in folder</span><input class="fs-claude-folder" type="text" spellcheck="false" placeholder="FormSurface Agent folder"></label>
@@ -519,6 +544,8 @@ export class Shell {
     const homeClose = q<HTMLInputElement>(form, '.fs-home-close');
     homeLaunch.checked = homePrefs.autoShow();
     homeClose.checked = homePrefs.afterClose();
+    const menuEntry = form.querySelector<HTMLInputElement>('.fs-menu-entry');
+    if (menuEntry) menuEntry.checked = entry?.enabled === true;
     q<HTMLInputElement>(form, '.fs-claude-bin').value = prefs.claudeBin ?? '';
     q<HTMLInputElement>(form, '.fs-claude-folder').value = prefs.claudeFolder ?? '';
     q<HTMLInputElement>(form, '.fs-claude-first').value = prefs.claudeFirstMessage ?? '';
@@ -540,6 +567,7 @@ export class Shell {
       d.close();
       if (homeLaunch.checked !== homePrefs.autoShow()) homePrefs.setAutoShow(homeLaunch.checked);
       if (homeClose.checked !== homePrefs.afterClose()) homePrefs.setAfterClose(homeClose.checked);
+      if (menuEntry && menuEntry.checked !== (entry?.enabled === true)) void setDesktopEntry(menuEntry.checked).catch(fail);
       if (lang.value !== language()) setLanguage(lang.value as Lang);
     }, true);
     d.open();

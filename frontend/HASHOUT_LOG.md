@@ -79,6 +79,12 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): the applications menu notice and its Preferences switch (`src/shell/app-shell.ts`)
+
+- In the desktop app the shell asks `desktop_entry_status` once at start. When the answer is `added` (the AppImage wrote its menu entry this start), one toast says so with a Remove button, which calls `desktop_entry_set(false)`. It uses the existing `toast` with an action, so no new overlay: the toast stays 12 s like the other toasts with a button. The sentence says Preferences, the name of the dialog in this app.
+- Preferences, Interface, gets the switch "Add to the applications menu (AppImage)" only when the shell says it runs from an AppImage; the dialog is built after the answer, so the row is there from the first paint and nothing moves. Save turns it on or off when it changed.
+- Three new strings in every language table (`more18`).
+
 ## 0.70.0 (2026-12-11): Install buttons and Install commands (`src/shell/dock-adapter.ts`, `src/shell/app-shell.ts`)
 
 - The adapter gives the module `install(kind, {cols, rows})`, which calls the engine's `agents.install` and returns the tab record, so the panel shows its Install buttons. Five commands `agent.install.[kind]` (Install Claude Code, Install Codex, Install Cursor, Install Antigravity, Install Grok) run the panel's own `install`, which opens the panel when it is closed; they are in the palette and at the end of the Agent menu, after a separator, with no submenu so no new heading needs a translation. Their labels are translated through the "Install {program}" pattern in the language tables.

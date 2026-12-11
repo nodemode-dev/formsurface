@@ -3,5 +3,8 @@
   "Installing {program} in a new tab. It opens here when it is done.": "正在新分頁中安裝 {program}。完成後會在這裡開啟。",
   "{program} is installed. It may ask you to sign in the first time.": "{program} 已安裝。第一次使用時可能會要求你登入。",
   "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "這台電腦上還沒有 {program}。在這裡一鍵安裝，或執行下方的指令；第一次使用時會要求你登入。",
-  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "尚未安裝 Claude Code。在這裡一鍵安裝，或執行下方的指令；第一次使用時會要求你登入。"
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "尚未安裝 Claude Code。在這裡一鍵安裝，或執行下方的指令；第一次使用時會要求你登入。",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface 已加入你的應用程式選單。你可以現在移除它，也可以隨時在偏好設定中關閉此功能。",
+  "Remove": "移除",
+  "Add to the applications menu (AppImage)": "加入應用程式選單（AppImage）"
 }
