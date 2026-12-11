@@ -7,7 +7,7 @@ check whether the problem is still there.
 
 | Version | Supported |
 | --- | --- |
-| 0.69.x (latest release) | Yes |
+| 0.70.x (latest release) | Yes |
 | Anything older | No |
 
 ## Reporting a vulnerability
@@ -31,8 +31,8 @@ something outside it could get in:
 - **Agent link** (off by default) and the MCP server (`./formsurface mcp`), the
   batch runner and the Python API behind it: an agent driving the editor while
   Agent link is off.
-- **The agent dock and its programs** (a shell, Claude Code, Codex, Cursor and
-  Antigravity): starting a shell or a command there from anywhere but the app's
+- **The agent dock and its programs** (a shell, Claude Code, Codex, Cursor,
+  Antigravity and Grok): starting a shell or a command there from anywhere but the app's
   own window, or a tab's MCP token working after its tab has closed or reaching a
   shell tab.
 - **Scripts**: the Python panel in the editor and `./formsurface script` running

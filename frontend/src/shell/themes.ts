@@ -1,8 +1,12 @@
 const STORE = 'nodemode_ui_settings';
 const TOKENS = ['--bg', '--surface', '--surface-2', '--border', '--surface-3', '--text', '--text-muted', '--text-faint', '--canvas-bg'] as const;
-const OLED: Record<string, true> = { amoled: true };
+const OLED: Record<string, true> = { 'form-dark': true, amoled: true };
+const DEFAULT_THEME = 'form-dark';
+const DEFAULT_ACCENT = '#f58f7c';
+const OUT_OF_PICKER = new Set(['ocean', 'rose', 'terminal', 'contrast']);
 
 export const THEMES: Array<[string, string, boolean, readonly string[]]> = [
+  ['form-dark', 'FORM-DARK', false, ['#000000', '#000000', '#141414', '#262626', '#3a3a3a', '#ededed', '#a6a6a6', '#858585', '#000000']],
   ['studio', 'Studio Dark', false, ['#111111', '#17151b', '#222127', '#2a2a2a', '#34333a', '#f7f7f7', '#a4a4a4', '#717072', '#1c1b1d']],
   ['nodemode-dark', 'NodeMode Dark', false, ['#0a0a0a', '#121218', '#1a1a24', '#2a2a35', '#3a3a48', '#e8e8ee', '#a8a8b8', '#6a6a7a', '#0a0a0a']],
   ['light', 'Light', true, ['#ecebe6', '#f7f6f1', '#e2e0d8', '#d1cdc1', '#beb9aa', '#26241d', '#4c4a40', '#8b887a', '#e7e5dd']],
@@ -18,7 +22,7 @@ export const THEMES: Array<[string, string, boolean, readonly string[]]> = [
   ['rose', 'Rose Noir', false, ['#170b10', '#211117', '#301a22', '#4d2b38', '#653a49', '#f5e7ec', '#cfa5b3', '#966b7b', '#170b10']],
   ['terminal', 'Terminal Green', false, ['#050d05', '#0a140a', '#102010', '#1f3d1f', '#2b522b', '#d8f5d8', '#8fce8f', '#568a56', '#050d05']],
   ['contrast', 'High Contrast', false, ['#000000', '#0a0a0a', '#161616', '#555555', '#777777', '#ffffff', '#d8d8d8', '#9a9a9a', '#000000']],
-  ['amoled', 'AMOLED Black', false, ['#000000', '#000000', '#141414', '#262626', '#3a3a3a', '#ededed', '#a6a6a6', '#858585', '#000000']],
+  ['amoled', 'AMOLED Black', false, ['#000000', '#000000', '#0d0d0d', '#1f1f1f', '#333333', '#f2f2f2', '#a6a6a6', '#7a7a7a', '#000000']],
   ['nineties', '90s', true, ['#c0c0c0', '#d4d0c8', '#b4b0a8', '#808080', '#ffffff', '#000000', '#202020', '#585858', '#008080']],
   ['duck', 'Duck', true, ['#e9e4f7', '#f4f1fc', '#d9d2ef', '#c7bde6', '#b3a6dc', '#2b2540', '#4f4770', '#7a7299', '#e2dcf2']],
   ['pro-dark', 'Pro Dark', false, ['#1f1f1f', '#2b2b2b', '#363636', '#4a4a4a', '#818181', '#ececec', '#bdbdbd', '#a0a0a0', '#181818']],
@@ -47,7 +51,12 @@ function read(): Choice {
 
 export function currentTheme(): string {
   const id = read().theme;
-  return THEMES.some(([key]) => key === id) ? (id as string) : 'studio';
+  return THEMES.some(([key]) => key === id) ? (id as string) : DEFAULT_THEME;
+}
+
+export function pickerThemes(): Array<[string, string, boolean, readonly string[]]> {
+  const now = currentTheme();
+  return THEMES.filter(([id]) => !OUT_OF_PICKER.has(id) || id === now);
 }
 
 export function applyTheme(id: string): void {
@@ -66,7 +75,7 @@ export function applyTheme(id: string): void {
 }
 
 export function setTheme(id: string): void {
-  const choice = { appearance: 3, accentColor: '#f97316', intensity: 1, ...read(), theme: id };
+  const choice = { appearance: 3, accentColor: DEFAULT_ACCENT, intensity: 1, ...read(), theme: id };
   try {
     localStorage.setItem(STORE, JSON.stringify(choice));
   } catch {

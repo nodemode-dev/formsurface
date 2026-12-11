@@ -92,10 +92,14 @@ def test_a_launcher_in_a_folder_with_a_space_refuses_interpreter_characters(tmp_
 
 
 @pytest.mark.parametrize("word", ["make it gold", ""])
-def test_a_launcher_in_a_folder_with_a_space_refuses_a_second_quoted_word(tmp_path, word):
+def test_a_launcher_in_a_folder_with_a_space_takes_a_second_quoted_word_only_by_its_short_name(tmp_path, word):
     shim = unreadable(tmp_path / "Program Files", "claude.bat")
-    with pytest.raises(agent_lookup.CommandLineRefused, match="standard input or a file"):
-        agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
+    short = agent_lookup.short_name(str(shim))
+    if short == str(shim):
+        with pytest.raises(agent_lookup.CommandLineRefused, match="standard input or a file"):
+            agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
+    else:
+        assert agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32") == ["cmd.exe", "/c", short, "-p", word]
 
 
 def test_a_launcher_in_a_folder_with_a_space_keeps_plain_words(tmp_path):
@@ -147,8 +151,8 @@ def test_chat_and_the_claude_tab_start_through_the_same_path_on_windows(tmp_path
     monkeypatch.setattr(claude_code, "os", SimpleNamespace(name="nt"))
     monkeypatch.setattr(agent_lookup.sys, "platform", "win32")
     monkeypatch.setattr(claude_code, "mcp_config", lambda token=None: "{}")
-    chat = cmd_chat._argv(str(shim), "line one\nline two", None)
-    assert chat[:3] == [str(tmp_path / "node.exe"), str(script), "-p"] and chat[3] == "line one\nline two"
+    chat = cmd_chat._argv(str(shim), None)
+    assert chat[:3] == [str(tmp_path / "node.exe"), str(script), "-p"] and chat[3] == "--output-format"
     tab = claude_code.argv(str(shim), "hello", None, "config.json")
     assert tab[:2] == [str(tmp_path / "node.exe"), str(script)] and tab[-1] == "hello"
 
@@ -189,7 +193,7 @@ def test_a_refusal_is_an_os_error_the_claude_tab_reports_as_a_bad_request(tmp_pa
     from app.agent import agent_programs
     from app.agent.commands import CommandError
 
-    shim = unreadable(tmp_path, "claude.bat")
+    shim = unreadable(tmp_path / "a&b", "claude.bat")
     assert issubclass(agent_lookup.CommandLineRefused, OSError)
     monkeypatch.setattr(claude_code, "os", SimpleNamespace(name="nt"))
     monkeypatch.setattr(agent_lookup.sys, "platform", "win32")
@@ -209,4 +213,4 @@ def test_the_shared_finder_matches_the_hash_recorded_for_its_version():
     spec = importlib.util.spec_from_file_location("formsurface_agents_under_test", Path(__file__).resolve().parents[2] / "setup" / "agents.py")
     agents = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(agents)
-    assert agent_lookup.VERSION == "1.1.0" and agents.lookup_problems() == []
+    assert agent_lookup.VERSION == "1.2.0" and agents.lookup_problems() == []

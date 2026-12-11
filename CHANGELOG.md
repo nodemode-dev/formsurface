@@ -2,6 +2,29 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.70.0 · 2026-12-11
+
+Grok is the fifth agent program, every missing agent program installs with one click, and the agent programs, Chat and the Terminal start safely on Windows. The AppImage starts on Wayland desktops and adds itself to the applications menu, the interface has a size setting, and FormSurface offers 26 themes.
+
+### Added
+
+- Grok (xAI's Grok Build) is the fifth agent program beside Claude Code, Codex, Cursor and Antigravity: a dock tab, an Agent menu item and a palette command, connected to FormSurface's tools through a `.mcp.json` of the tab's own that is removed when the tab closes.
+- Install buttons: an agent program that is not on the computer has an Install button in the dock, which runs its maker's official installer in a new terminal tab with the command shown, and opens the program when it is done. The Agent menu and the palette have Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok.
+- The dock opens on Claude Code when it is installed and nothing else is open (shared dock module 2.3.1).
+- Interface size in Preferences: 75, 90, 100, 110, 125 or 150%, or any value from 50 to 200%. View has Zoom In, Zoom Out and Actual Size, on Ctrl or Cmd with +, - and 0. The desktop app uses the window's own page zoom, so text stays sharp, and the size is applied before the window shows.
+- 26 themes, with FORM-DARK new. New users start in FORM-DARK with FormSurface's coral accent; existing users keep the theme and accent they saved and can switch at any time. Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the list, and keep working for anyone who has one of them chosen.
+- Linux AppImage: the app adds itself to the applications menu with its icon the first time it starts and keeps the entry pointing at the AppImage. A notice says so once, with a Remove button, and Preferences has "Add to the applications menu (AppImage)" to turn it off or on at any time.
+
+### Fixed
+
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMSURFACE_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Windows: Claude Code, Codex and Chat no longer fail when the command interpreter would change their words. The instructions go in a file, connection settings in a private file, spaced paths by their short names, and a first message the command interpreter would refuse is typed into the tab when it is ready.
+- Chat sends your message to Claude Code on standard input instead of the command line, on every system.
+- Windows: the Terminal tab starts your shell when COMSPEC is written with quotes or missing.
+- Windows: installing or removing FormSurface while it runs no longer stops on the engine's files; the installer ends the engine first.
+- AMOLED Black is true black on every surface.
+- About shows the version from the app itself, and Home's Agents row shows the whole list as its tooltip.
+
 ## 0.69.1 · 2026-11-30
 
 A small fix release for Windows. 0.69.0 was never published, so this release also carries everything listed under 0.69.0.

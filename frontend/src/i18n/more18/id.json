@@ -1,0 +1,15 @@
+{
+  "Install {program}": "Pasang {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Memasang {program} di tab baru. Program ini terbuka di sini setelah selesai.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} sudah terpasang. Saat pertama kali, program ini mungkin meminta Anda masuk.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} belum ada di komputer ini. Pasang di sini dengan satu klik, atau jalankan perintah di bawah; saat pertama kali, program ini meminta Anda masuk.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code belum terpasang. Pasang di sini dengan satu klik, atau jalankan perintah di bawah; saat pertama kali, program ini meminta Anda masuk.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface telah ditambahkan ke menu aplikasi Anda. Anda dapat menghapusnya sekarang atau mematikan ini kapan saja di Preferensi.",
+  "Remove": "Hapus",
+  "Add to the applications menu (AppImage)": "Tambahkan ke menu aplikasi (AppImage)",
+  "Interface size": "Ukuran antarmuka",
+  "Custom": "Kustom",
+  "Zoom In": "Perbesar",
+  "Zoom Out": "Perkecil",
+  "Actual Size": "Ukuran sebenarnya"
+}

@@ -2,6 +2,46 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the README's status badge is a version site (`tests/conftest.py`)
+
+- The family's status badge (`status-Live%20--%20vX.Y.Z`) carries the version, so `VERSION_SITES` reads it (`README.md#status`) and the version tests fail when it falls behind the other sites. It was added in the release commit, with the bump, so no commit in between disagrees.
+
+## 0.70.0 (2026-12-11): Install buttons (`app/agent/agent_programs.py`, `app/agent/cmd_agents.py`)
+
+- `agents.install {kind, cols, rows}` opens a shell tab titled "Install [program]" in the home folder that runs `agent_lookup.install_argv(kind)`: PowerShell with the maker's line on Windows, the login shell with it elsewhere. Kinds: claude, codex, cursor, antigravity, grok; any other kind is a 400, and a kind with no line for this system is a 404 that says so. A second click while that install tab still runs returns the same tab.
+- The command shows in the tab before it runs: the last word becomes `printf '%s\n' '$ <line>'; <line>` (quoted with `shlex.quote`) for the login shell, and `Write-Host '> <line>'; <line>` with single quotes doubled for PowerShell. Seen here: `$ echo installing grok` then its output.
+- When the install tab ends or is closed, the finder's caches (`agent_lookup.forget()`) and both status caches are cleared, so the dock's next `agents.status` looks again and opens the program when it is now there (the module does that part).
+
+## 0.70.0 (2026-12-11): Chat sends the message on standard input (`app/agent/cmd_chat.py`)
+
+- `claude -p` with no prompt word reads the prompt from standard input. Chat now starts it with `stdin=PIPE`, writes the person's message (with the window's context) and closes the pipe, so the message is never a command-line word: no quoting, no length limit of the command line, and nothing for cmd.exe to read on Windows. `_argv` no longer takes the text.
+- `tests/test_windows_start.py`: the Chat half of the shared-path test checks that the words after `-p` are the options, not the message.
+- Seen here with a stand-in `claude` (a shell script that saves what it reads and its words): the message `make it 6" wide & add rust` plus a second line `50%` arrived on standard input unchanged, the words held only the options and the private MCP file, and the file was gone after the answer.
+
+## 0.70.0 (2026-12-11): the Terminal tab on Windows starts the person's shell however COMSPEC is written (`app/agent/terminal.py`)
+
+- `login_shell()` on Windows took COMSPEC as it was. A COMSPEC written with quotes (`"C:\Windows\system32\cmd.exe"`) is not a file name, and an empty or missing one gave the bare word `cmd.exe`. It now strips spaces and quotes and uses the value when it names a file, and otherwise PowerShell (`powershell.exe`, then `pwsh.exe`), then `cmd.exe` found on PATH, as formpdf does.
+- The shell is started as an argv list of one word, with the tab's folder as the process's working folder (`cwd`), so a folder with spaces is never part of a command line and no word of the app's reaches cmd.exe. Read on Linux only; the Windows start itself was not run here.
+
+## 0.70.0 (2026-12-11): every program start on Windows has a route that cmd.exe cannot break (`app/agent/claude_code.py`, `app/agent/agent_programs.py`, `app/agent/cmd_chat.py`)
+
+- Same rules as formpdf 0.69.0 (`claude_code.py` `note_file`, `beside`, `plain`, `windows_words`, `launch`, `type_when_ready`). The Claude Code tab first tries its words as they are. When the finder refuses them on Windows (a launcher it cannot read, so cmd.exe would parse them), the system note goes into a private file passed with `--append-system-prompt-file`, the program, MCP file and note are given by their short names when spaced, and when the MCP file or note still has a space both are copied into `.formsurface-tab` inside the tab's folder and passed by that relative path. When the first message is what is refused, the tab starts without it and types it in as a bracketed paste once the program's output has been still for 1.5 s (45 s at most). Only when none of this is enough (a refused character in the program's own path) is the refusal shown, with 400 as before. Every file made for a tab is removed when it closes or fails to start (`forget_files`).
+- The connection settings were already in a private file for the tab. Chat passed them inline as JSON (`--mcp-config {...}`), which has double quotes: Chat now writes them to a private file in `agent-tabs/chat` (0600) for each answer and removes it when the answer ends, and takes the same note route.
+- Codex's MCP entry goes in `-c` words written as TOML with double quotes. When those are refused on Windows, the words are written again with TOML literal strings (single quotes, which cmd.exe leaves alone) and short names; a path with a `'` is refused. Cursor, Antigravity and Grok take no words of the app's (their entries are files).
+- `tests/test_windows_start.py`: the refusal test now uses a launcher whose own path has a refused character, the one case with no other route left. `tests/conftest.py` stands in `grok` too, so a real Grok on the test machine is never found.
+- Seen here, on Linux with the platform set to win32: an unreadable `claude.bat` under "Program Files" and the first message "gold & worn" started as `cmd.exe /c ... --mcp-config .formsurface-tab\x.json --append-system-prompt-file .formsurface-tab\y.txt` with the message kept for typing, and with short names stood in, by the short paths in the data folder; an unreadable `codex.cmd` started with the single-quoted words.
+
+## 0.70.0 (2026-12-11): Grok is the fifth agent program (`app/agent/agent_programs.py`, `app/agent/cmd_agents.py`)
+
+- `PROGRAMS` lists `grok` (override `FORMSURFACE_GROK_BIN`), so `agents.status` reports it and `agents.open` starts it in a terminal tab like Codex, Cursor and Antigravity. The dock contract the engine reports is 2.3.0, and the window's adapter expects the same; an engine and window that disagree show Claude Code only, as before.
+- Grok Build reads MCP servers from a project `.mcp.json` in Claude Code's format, so each Grok tab gets a folder of its own the way each Antigravity tab does (`agent-tabs/grok/[12 hex]`), with the `formsurface_tab` entry and the tab's token in its `.mcp.json` (mode 0600). `TAB_FILES` names the file per kind and `tab_file(folder)` picks it from the folder's kind; it replaces `antigravity_file`. Closing the tab takes the entry out (only while it still carries this tab's token) and removes the folder, as for Antigravity.
+- Not changed: `./formsurface agents install` still registers the server with Claude Code, Codex, Cursor and Antigravity only; Grok's own user-wide settings file is not written (see the sprint bug log).
+
+## 0.70.0 (2026-12-11): the shared finder is 1.2.0 (`app/agent/agent_lookup.py`, `setup/agents.py`)
+
+- `agent_lookup.py` is the family's 1.2.0 byte for byte (sha256 `83cce4f6...`); `LOOKUP_HASHES` keeps 1.0.0, 1.0.1 and 1.1.0 and adds 1.2.0. New in it: Grok Build (`grok`, folders `~/.grok/bin`, `%USERPROFILE%\.grok\bin`, `%LOCALAPPDATA%\Programs\grok`), each maker's install line for Windows and elsewhere with `install_argv(kind)` to run it, Cursor's Windows line, and the short (8.3) name retry when the program's path and another word both have a space.
+- `tests/test_windows_start.py`: the case "spaced launcher path and a second spaced or empty word" now expects the refusal only where the short name is the path itself (always on Linux, and on a Windows volume with no short names); otherwise the words start with the short name. Checked both ways, as is and with the family's stand-in for short names: 86 passed each.
+
 ## 0.67.0 (2026-11-20): the start and stop rules are back, and terminal output reaches the socket that asked for it (`app/agent/terminal.py`, `app/agent/router.py`)
 
 - The rules of a30b7af (taken out by 8eb3f84) are back unchanged, beside the 0.66.0 stream guard; the one conflict, the log constants after the guard, was resolved by hand.

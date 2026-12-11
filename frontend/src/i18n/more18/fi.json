@@ -1,0 +1,15 @@
+{
+  "Install {program}": "Asenna {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} asennetaan uudessa välilehdessä. Se avautuu tähän, kun asennus on valmis.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} on asennettu. Ensimmäisellä kerralla se voi pyytää kirjautumaan sisään.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} ei ole vielä tällä tietokoneella. Asenna se tästä yhdellä napsautuksella tai suorita alla oleva komento; ensimmäisellä kerralla se pyytää kirjautumaan sisään.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Codea ei ole asennettu. Asenna se tästä yhdellä napsautuksella tai suorita alla oleva komento; ensimmäisellä kerralla se pyytää kirjautumaan sisään.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface lisättiin sovellusvalikkoosi. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa Asetuksissa.",
+  "Remove": "Poista",
+  "Add to the applications menu (AppImage)": "Lisää sovellusvalikkoon (AppImage)",
+  "Interface size": "Käyttöliittymän koko",
+  "Custom": "Mukautettu",
+  "Zoom In": "Lähennä",
+  "Zoom Out": "Loitonna",
+  "Actual Size": "Todellinen koko"
+}

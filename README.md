@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.69.1" src="https://img.shields.io/badge/version-v0.69.1-eef0f4?style=flat-square">
+  <img alt="version 0.70.0" src="https://img.shields.io/badge/version-v0.70.0-eef0f4?style=flat-square">
   <img alt="Rust and wgpu" src="https://img.shields.io/badge/engine-Rust%20%2B%20wgpu-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/editor-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.70.0" src="https://img.shields.io/badge/status-Live%20--%20v0.70.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -104,7 +104,7 @@
 - **Formats:** opens glTF, GLB, OBJ, FBX, USD, PLY, Collada (meshes need UVs) · saves PNG, TIFF, EXR, HDR, JPEG, PSD
 - **Home and projects:** Home with recent projects and their previews · seven starting templates · a project library with duplicate, Trash and restore · projects keep their mesh
 
-The interface is available in English and 25 more languages, and every command is in one registry shared by the menus, the palette and the keyboard. In the desktop app on macOS the same menus sit in the native menu bar.
+The interface is available in English and 25 more languages, with 26 themes (FORM-DARK first) and an interface size from 50 to 200%, and every command is in one registry shared by the menus, the palette and the keyboard. In the desktop app on macOS the same menus sit in the native menu bar.
 
 ## Built for agents
 
@@ -119,7 +119,7 @@ An MCP server with 68 `formsurface_*` tools drives the editor you have open; a J
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the skills live in `.claude/skills` and `.agents/skills`. Press **Agent link** in the editor to let agents in; it is off by default. See [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
 
-The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat and tabs that run the real Claude Code, Codex, Cursor and Antigravity programs installed on your computer, each already connected to FormSurface's MCP server with a token that ends when its tab closes. Opening one of them turns Agent link on. A program that is not installed shows its install line. The dock sits at the bottom of the window or in a column at its right.
+The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat and tabs that run the real Claude Code, Codex, Cursor, Antigravity and Grok programs installed on your computer, each already connected to FormSurface's MCP server with a token that ends when its tab closes. Opening one of them turns Agent link on. A program that is not installed shows its install line and an Install button, which runs its maker's installer in a new tab and opens the program when it is done; the Agent menu and the palette have Install commands too. The dock sits at the bottom of the window or in a column at its right.
 
 ```sh
 ./formsurface agents install --dry-run       # say what registering the MCP server would change
@@ -134,7 +134,7 @@ The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat 
 
 - **GPU engine in Rust:** wgpu on WebGPU in the browser, with a WebGL 2 fallback; painting and compositing stay on the GPU.
 - **Editor in TypeScript:** Vite, with three.js used only for its file loaders.
-- **Service in Python:** FastAPI saves projects and maps, runs OpenColorIO, and hosts terminals and the agent programs (Claude Code, Codex, Cursor, Antigravity).
+- **Service in Python:** FastAPI saves projects and maps, runs OpenColorIO, and hosts terminals and the agent programs (Claude Code, Codex, Cursor, Antigravity, Grok).
 - **Tested:** pytest suites for the service, MCP bridge, versions and release profiles, plus window tests for the editor.
 
 ## Download
@@ -163,7 +163,7 @@ cd formsurface
 On Windows run `formsurface_oc_install.bat`, then `formsurface.bat`. Open the editor from the claim link the service prints in its console (http://localhost:5176/#claim=...); the service is at http://127.0.0.1:8766; `FORMSURFACE_DATA` moves the workspace folder (meshes, images, environments, exports).
 
 > [!IMPORTANT]
-> **Status:** released. FormSurface is built and bundled for macOS, Windows and Linux and has been tested on all three. Coverage against its reference painter is tracked in [`docs/PARITY.md`](docs/PARITY.md); a few capabilities are partial.
+> **Status:** built and released for macOS, Windows and Linux. Coverage against its reference painter is tracked in [`docs/PARITY.md`](docs/PARITY.md); a few capabilities are partial.
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`CLAUDE.md`](CLAUDE.md).
 
 Repository map: `native/` (Rust engine), `frontend/` (editor), `backend/` (service), `mcp/` (MCP, batch and Python API), `src-tauri/` (desktop shell). Docs: [`docs/PARITY.md`](docs/PARITY.md), [`.docs/wiki`](.docs/wiki), [`CHANGELOG.md`](CHANGELOG.md) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md)

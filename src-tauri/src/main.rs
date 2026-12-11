@@ -9,10 +9,15 @@ use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_updater::UpdaterExt;
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod text_edit;
 mod traffic_lights;
+mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 
@@ -28,6 +33,40 @@ const ENGINE_GONE: &str = "The FormSurface engine stopped while the app was runn
 const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
 const MIN_LOGICAL: (f64, f64) = (1080.0, 680.0);
 const SCREEN_FRACTION: f64 = 0.9;
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formsurface",
+    name: "FormSurface",
+    comment: "FormSurface paints PBR textures on 3D models with layers, masks, fills, intelligent materials, baking and export templates.",
+    categories: "Graphics;3DGraphics;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>, on: bool) -> Result<desktop_entry::Status, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    desktop_entry_status()
+}
 
 fn kill_backend(handle: &tauri::AppHandle) {
     handle.state::<EngineDone>().0.store(true, Ordering::SeqCst);
@@ -264,8 +303,13 @@ fn check_for_updates(handle: tauri::AppHandle) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(desktop_entry::DesktopEntry::default());
+    let app = builder
         .plugin(single_instance())
         .manage(PageListening(AtomicBool::new(false)))
         .manage(ExitGate(AtomicBool::new(false)))
@@ -291,9 +335,15 @@ fn main() {
             confirm_exit,
             traffic_lights::set_window_title,
             reveal::app_ready,
-            text_edit::text_edit
+            text_edit::text_edit,
+            desktop_entry_status,
+            desktop_entry_set,
+            ui_scale::ui_scale_get,
+            ui_scale::ui_scale_set
         ])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            desktop_entry::sync(app.handle(), &DESKTOP);
             let handle = app.handle().clone();
             reveal::round_splash(&handle);
             #[cfg(windows)]
@@ -363,6 +413,7 @@ fn main() {
                         #[cfg(target_os = "macos")]
                         let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
                         let builder = builder.on_page_load(|window, payload| {
+                            ui_scale::apply(window.as_ref());
                             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                                 traffic_lights::place(&window.as_ref().window());
                             }

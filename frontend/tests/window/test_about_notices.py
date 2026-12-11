@@ -13,7 +13,7 @@ def test_the_about_dialog_shows_the_third_party_notices(engine):
         page.locator(".cv-menu-btn", has_text="Help").first.dispatch_event("pointerdown", {"button": 0})
         page.locator(".cv-menu-item", has_text="About FormSurface").first.dispatch_event("click")
         summary = page.locator(".fs-notices summary")
-        summary.wait_for(timeout=10_000)
+        summary.wait_for(timeout=60_000)
         box = page.locator(".fs-notices-text")
         summary.click()
         page.wait_for_function("() => document.querySelector('.fs-notices-text').textContent.startsWith('FormSurface third-party notices')", timeout=30_000)

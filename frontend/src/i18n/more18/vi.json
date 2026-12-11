@@ -1,0 +1,15 @@
+{
+  "Install {program}": "Cài {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Đang cài {program} trong một tab mới. Chương trình sẽ mở ở đây khi xong.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} đã được cài. Lần đầu, chương trình có thể yêu cầu bạn đăng nhập.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} chưa có trên máy tính này. Hãy cài ở đây chỉ với một cú nhấp, hoặc chạy lệnh bên dưới; lần đầu, chương trình sẽ yêu cầu bạn đăng nhập.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code chưa được cài. Hãy cài ở đây chỉ với một cú nhấp, hoặc chạy lệnh bên dưới; lần đầu, chương trình sẽ yêu cầu bạn đăng nhập.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface đã được thêm vào menu ứng dụng của bạn. Bạn có thể gỡ nó ngay bây giờ hoặc tắt tính năng này bất cứ lúc nào trong Tùy chọn.",
+  "Remove": "Gỡ",
+  "Add to the applications menu (AppImage)": "Thêm vào menu ứng dụng (AppImage)",
+  "Interface size": "Kích thước giao diện",
+  "Custom": "Tùy chỉnh",
+  "Zoom In": "Phóng to",
+  "Zoom Out": "Thu nhỏ",
+  "Actual Size": "Kích thước thực"
+}

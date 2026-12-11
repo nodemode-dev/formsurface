@@ -79,6 +79,45 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): small fixes met on the way (`src/shell/home.ts`, `src/i18n/more18/zh-CN.json`)
+
+- Home's Agents row lists five programs in a 250 px side panel, so its text ends in an ellipsis at every interface size (seen at 75% and 150%). The row now carries the full list as its tooltip.
+- The Simplified Chinese notice about the applications menu named the settings 偏好设置; the app calls Preferences 首选项 everywhere else, so the notice does too.
+
+## 0.70.0 (2026-12-11): About reads the version constant (`src/shell/app-shell.ts`)
+
+- About FormSurface showed the text of the status bar's `#version` element, which `main.ts` fills from `VERSION`; it now reads `VERSION` from `src/version.ts` itself, so it never depends on that element being filled first. Home's side panel already opens with the FormSurface mark, its name and "by nodemode.ai" (FormDeck's header), so Home is unchanged.
+
+## 0.70.0 (2026-12-11): 26 themes with FORM-DARK, FORM-DARK and FormSurface's accent for new users (`src/shell/themes.ts`, `src/shell/app-shell.ts`, `index.html`, `src/styles/tokens.css`, `src/main.ts`)
+
+- FormSurface had 29 themes: 16 of the family set and 13 of its own (90s, Duck, the four Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Dark). All 13 of its own stay. FORM-DARK is added first (the family's values mapped onto the app's nine tokens: background, surface, surface 2, border, surface 3, text, muted, faint, canvas), which makes 30, so the last four family dark themes before AMOLED Black (Deep Ocean, Rose Noir, Terminal Green, High Contrast) leave the picker, the Window, Theme menu and the palette (`pickerThemes()`); 26 are offered. Anyone who has one of the four saved keeps it, and it stays in their list. Nine of the 26 are light.
+- AMOLED Black takes the family's values: background and surface `#000000`, the third surface `#0d0d0d`, borders `#1f1f1f` and `#333333`. Under `data-oled` (now set for FORM-DARK too) `--bg-node` and `--surface-1` already follow the background, so dialogs, menus and panel bars are true black.
+- New users (nothing saved under `nodemode_ui_settings`) get FORM-DARK and the accent `#f58f7c` (FormSurface's hue in the family list): the boot script in `index.html` applies FORM-DARK when no theme is saved, `currentTheme()` and `applyTheme` fall back to it, `--accent` in `tokens.css` is `#f58f7c`, and `setTheme` writes that accent for someone who had none saved. A saved theme and accent are applied exactly as before; no storage version changed.
+- Readable text on the accent: `--accent-ink` already means a tinted text colour here, so the black-or-white colour is `--accent-contrast` (the reference's `accentInk()` rule, written into the boot script because the accent is only set there; FormSurface has no accent picker). `--text-on-accent` now uses it. No element draws text on the full accent today (primary buttons use the CTA colours, selected rows a soft wash), so nothing changes on screen.
+- The theme names are not new strings except FORM-DARK, a name kept as it is in every language.
+
+## 0.70.0 (2026-12-11): Interface size in Preferences, Zoom In, Zoom Out and Actual Size (`src/shell/app-shell.ts`, `src/styles/shell.css`)
+
+- Preferences, Interface: "Interface size", a list of the family's presets (75, 90, 100, 110, 125, 150%) and Custom, beside a number field for any value from 50 to 200% (step 5). Choosing a preset applies it at once, as the theme list does; typing a value applies it on change and the list shows Custom unless it is a preset. The field and the list sit in one grid row (`.fs-scale-row`, the number field a fixed 88 px), so nothing moves when the choice changes.
+- Three commands in the View menu after Render to File: Zoom In (Ctrl or Cmd with =, and with Shift and =, the + key), Zoom Out (with -) and Actual Size (with 0). They are commands like every other action, so the palette, the native macOS menu (with accelerators) and Keyboard Shortcuts list them, and they also work on Home. None of these keys was taken: the viewport zooms with the mouse wheel only.
+- Five new strings in every language table (`more18`). The preset labels are numbers.
+
+## 0.70.0 (2026-12-11): the applications menu notice and its Preferences switch (`src/shell/app-shell.ts`)
+
+- In the desktop app the shell asks `desktop_entry_status` once at start. When the answer is `added` (the AppImage wrote its menu entry this start), one toast says so with a Remove button, which calls `desktop_entry_set(false)`. It uses the existing `toast` with an action, so no new overlay: the toast stays 12 s like the other toasts with a button. The sentence says Preferences, the name of the dialog in this app.
+- Preferences, Interface, gets the switch "Add to the applications menu (AppImage)" only when the shell says it runs from an AppImage; the dialog is built after the answer, so the row is there from the first paint and nothing moves. Save turns it on or off when it changed.
+- Three new strings in every language table (`more18`).
+
+## 0.70.0 (2026-12-11): Install buttons and Install commands (`src/shell/dock-adapter.ts`, `src/shell/app-shell.ts`)
+
+- The adapter gives the module `install(kind, {cols, rows})`, which calls the engine's `agents.install` and returns the tab record, so the panel shows its Install buttons. Five commands `agent.install.[kind]` (Install Claude Code, Install Codex, Install Cursor, Install Antigravity, Install Grok) run the panel's own `install`, which opens the panel when it is closed; they are in the palette and at the end of the Agent menu, after a separator, with no submenu so no new heading needs a translation. Their labels are translated through the "Install {program}" pattern in the language tables.
+
+## 0.70.0 (2026-12-11): the shared panel module is 2.3.1 (`src/dock/`, `src/i18n/more18/`)
+
+- All 16 files of the module are the family's 2.3.1 copied whole, `CONTRACT.md` and `MANIFEST.json` included; `setup/agents.py check` finds the folder whole against its manifest. The module now lists Grok, gives a missing program an Install button (shown only when the adapter offers `install`), and opens Claude Code first when the panel opens with no tab.
+- `setup/agents.py` records `grok` in the dock's tab list, and `agents/manifest.json` was written again by `agents sync`.
+- Until now FormSurface had no translations of the panel's own sentences. The five new or changed sentences about installing (the Install button, the installing and installed notes, and the two not-installed notes) are now in every language table, in the new folder `src/i18n/more18` (the loader lists it after `more17`); es-MX and fr-CA carry full copies, as `more17` does. The two changed first-run guide sentences stay English, like the rest of the guide.
+
 ## Unreleased (2026-11-20): the shared panel module is 2.2.1 (`src/dock/`)
 
 - `CONTRACT.md`, `MANIFEST.json` and `strings.ts` are copied byte for byte from FormVis commit 23b01889 (the file `cp`d whole, as the family vendors the module); the other 13 files were already the same bytes. All 16 match FormVis at that commit, and `setup/agents.py check` finds the folder whole against its manifest.
@@ -107,3 +146,7 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - Every `/api` read now needs the key, so the home page fetches each project thumbnail and shows it as an object URL (revoked when the next one replaces it); an `img` element cannot send the key header.
 - The consent dock's "always" button reads "Always allow this tool for outside agents" and is hidden for `run_command`.
 - The in-browser Python worker gets a small `mcp/types.py` with `ToolAnnotations`, because `mcp/server.py` now imports it for the tool hints; without it a Python script stopped at import. `seal()` does nothing under the worker's stand-in server. The window tests now send the window key on every `/api` call and the agent key on `/api/agent` (the engine they start runs with headless allow).
+
+## 0.70.0 (2026-12-11): the About notices check waits as long as the other window waits (`tests/window/test_about_notices.py`)
+
+- The menu bar is ready about half a second after load, and about half a second later the viewport compiles its shaders on the runner's software WebGL. That holds the page's main thread for several seconds, on main as on this branch. The test opens About straight after the menu appears, so its wait for the notices summary runs during that compile. On a slow CI runner the summary was found visible, but the page could not answer within 10 seconds, and the check failed on PR #20. The wait is now 60 seconds, the same as the wait for the Help menu just above it. Nothing else in the test changed.

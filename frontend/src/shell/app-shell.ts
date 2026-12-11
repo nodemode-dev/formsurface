@@ -16,10 +16,12 @@ import { CommandPalette } from './command-palette';
 import { Dialog } from './dialog';
 import { DEMOS } from './demos';
 import { homePrefs, isHomeOpen, showHome } from './home';
-import { THEMES, currentTheme, setTheme } from './themes';
+import { currentTheme, pickerThemes, setTheme } from './themes';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
 import { thirdPartyNotices } from './notices';
+import { VERSION } from '../version';
+import { UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const SHORTCUTS_KEY = 'formsurface.shortcuts';
 const TAB_KEY = 'formsurface.panelTab';
@@ -28,9 +30,24 @@ const PANEL_KEY = 'formsurface.panel';
 const SWATCH_KEY = 'formsurface.swatches';
 const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
-const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'agent.connect', 'help.about']);
+const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
+
+interface DesktopEntry { outcome: string; appimage: boolean; enabled: boolean; path: string }
+
+async function desktopEntry(): Promise<DesktopEntry | null> {
+  if (!inTauri()) return null;
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<DesktopEntry>('desktop_entry_status');
+  } catch { return null; }
+}
+
+async function setDesktopEntry(on: boolean): Promise<DesktopEntry> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<DesktopEntry>('desktop_entry_set', { on });
+}
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 const click = (id: string): void => { byId(id)?.click(); };
@@ -89,6 +106,8 @@ const SAMPLES: Array<[string, string]> = [
   ['sets', 'Figure with Three Texture Sets'], ['pair', 'Sphere Pair with High-Poly'], ['uv2', 'Sphere with a second UV channel'],
 ];
 
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+
 const PANEL_TABS: Array<{ id: string; label: string; sections: string[] }> = [
   { id: 'paint', label: 'Paint', sections: ['Brush', 'Symmetry', 'Stencil', 'Path', 'Text', 'Material'] },
   { id: 'layers', label: 'Layers', sections: ['Texture sets', 'Layers', 'Intelligent materials', 'Fill layer', 'Filter layer'] },
@@ -145,6 +164,14 @@ export class Shell {
     });
     window.addEventListener('keydown', (e) => this.onKey(e), true);
     events.start();
+    void this.desktopEntryNotice();
+  }
+
+  private async desktopEntryNotice(): Promise<void> {
+    const entry = await desktopEntry();
+    if (entry?.outcome !== 'added') return;
+    toast(t('FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.'), 'info',
+      { label: t('Remove'), run: () => { void setDesktopEntry(false).catch(fail); } });
   }
 
   private menus(): MenuDef[] {
@@ -158,9 +185,9 @@ export class Shell {
       { label: 'Tools', items: ['tool.paint', 'tool.erase', 'tool.clone', 'tool.polyfill', 'tool.path', '-', 'tool.mirror', 'tool.quickMask', '-', 'tool.lassoFill', 'tool.rectFill', 'tool.lassoLimit', 'tool.rectLimit', '-', 'tool.brushBigger', 'tool.brushSmaller', 'tool.pickColor'] },
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
-      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', '-', 'agent.link', 'agent.connect'] },
-      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', ...inWindow] },
-      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: THEMES.map(([id]) => `window.theme.${id}`) }] },
+      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
+      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...inWindow] },
+      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
   }
@@ -182,7 +209,7 @@ export class Shell {
         try { localStorage.setItem(MENUS_IN_WINDOW_KEY, menusInWindow() ? '0' : '1'); } catch { return; }
         toast(t(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'), 'info');
       } },
-      ...THEMES.map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
+      ...pickerThemes().map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
     );
   }
 
@@ -277,6 +304,9 @@ export class Shell {
       { id: 'view.hideIsland', label: 'Hide UV Island Under Cursor', keys: ['Shift+H'], run: () => hidePart(3, false) },
       { id: 'view.isolatePart', label: 'Isolate Part Under Cursor', keys: ['Alt+Shift+H'], run: () => hidePart(2, true) },
       { id: 'view.showParts', label: 'Show All Parts', keys: ['Alt+H'], run: () => { byId('canvas')?.dispatchEvent(new Event('fs-show-parts')); } },
+      { id: 'view.zoomIn', label: 'Zoom In', keys: ['Mod+=', 'Shift+Mod+='], run: () => void zoomIn() },
+      { id: 'view.zoomOut', label: 'Zoom Out', keys: ['Mod+-'], run: () => void zoomOut() },
+      { id: 'view.actualSize', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },
       ...PANEL_TABS.map((p, i) => ({ id: `view.tab.${p.id}`, label: `${p.label} Panel`, keys: [`Alt+${i + 1}`], checked: () => this.tab === p.id, run: () => this.showTab(p.id) })),
       { id: 'view.panel', label: 'Show Properties Panel', keys: ['Mod+\\'], checked: () => !this.app.classList.contains('is-panel-hidden'), run: () => this.togglePanel() },
       { id: 'view.terminal', label: 'Terminal', keys: ['Mod+J'], checked: () => this.dock.isOpen(), run: () => this.dock.toggle() },
@@ -286,6 +316,8 @@ export class Shell {
       { id: 'agent.codex', label: 'Codex', checked: () => this.dock.isShowing('codex'), run: () => void this.dock.show('codex') },
       { id: 'agent.cursor', label: 'Cursor', checked: () => this.dock.isShowing('cursor'), run: () => void this.dock.show('cursor') },
       { id: 'agent.antigravity', label: 'Antigravity', checked: () => this.dock.isShowing('antigravity'), run: () => void this.dock.show('antigravity') },
+      { id: 'agent.grok', label: 'Grok', checked: () => this.dock.isShowing('grok'), run: () => void this.dock.show('grok') },
+      ...INSTALLS.map(([kind, name]) => ({ id: `agent.install.${kind}`, label: `Install ${name}`, run: () => void this.dock.install(kind) })),
       btn('agent.link', 'Agent Link', 'agent-link', undefined, { checked: () => pressed('agent-link') }),
       { id: 'agent.connect', label: 'Connect an Outside Agent...', run: () => this.connectHelp() },
       { id: 'help.about', label: 'About FormSurface', run: () => this.about() },
@@ -327,7 +359,7 @@ export class Shell {
     if (this.menuBar.isOpen || (e.target instanceof Element && e.target.closest('.cv-menubar'))) return;
     const cmd = this.commands.forEvent(e);
     if (!cmd || FIELD_KEYS.has(cmd.id)) return;
-    if (isHomeOpen() && !['file.home', 'file.open', 'file.preferences', 'edit.palette', 'edit.shortcuts'].includes(cmd.id)) return;
+    if (isHomeOpen() && !['file.home', 'file.open', 'file.preferences', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize'].includes(cmd.id)) return;
     const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
     if (this.typing(e) && (plain || !['edit.palette', 'view.terminal', 'agent.claude', 'agent.chat'].includes(cmd.id))) return;
     if (document.querySelector('.cv-scrim:not([hidden])') && cmd.id !== 'edit.palette') return;
@@ -490,12 +522,15 @@ export class Shell {
   private async preferences(): Promise<void> {
     const d = new Dialog('Preferences');
     const prefs = await api.cmd<Record<string, string>>('prefs.get').catch(() => ({} as Record<string, string>));
+    const entry = await desktopEntry();
     const form = el<HTMLElement>(`<div class="fs-form">
 <h3>Interface</h3>
 <label class="fs-field"><span>Language</span><select class="fs-lang" translate="no"></select></label>
 <label class="fs-field"><span>Theme</span><select class="fs-theme"></select></label>
+<div class="fs-field"><span>Interface size</span><span class="fs-scale-row"><select class="fs-scale" aria-label="Interface size"></select><input class="fs-scale-custom" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom"></span></div>
 <label class="check"><input class="fs-home-launch" type="checkbox">Show Home screen at launch</label>
 <label class="check"><input class="fs-home-close" type="checkbox">Show Home screen when the last document closes</label>
+${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="checkbox">Add to the applications menu (AppImage)</label>' : ''}
 <h3>AI agents</h3>
 <label class="fs-field"><span>Claude Code program</span><input class="fs-claude-bin" type="text" spellcheck="false" placeholder="Found automatically"></label>
 <label class="fs-field"><span>Starts in folder</span><input class="fs-claude-folder" type="text" spellcheck="false" placeholder="FormSurface Agent folder"></label>
@@ -508,13 +543,31 @@ export class Shell {
     for (const [code, name] of languages()) { const o = document.createElement('option'); o.value = code; o.textContent = name; lang.appendChild(o); }
     lang.value = language();
     const themePick = q<HTMLSelectElement>(form, '.fs-theme');
-    for (const [id, label] of THEMES) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
+    for (const [id, label] of pickerThemes()) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
     themePick.value = currentTheme();
     themePick.addEventListener('change', () => setTheme(themePick.value));
+    const scalePick = q<HTMLSelectElement>(form, '.fs-scale');
+    const scaleCustom = q<HTMLInputElement>(form, '.fs-scale-custom');
+    for (const p of UI_SCALE_PRESETS) { const o = document.createElement('option'); o.value = String(p); o.textContent = `${Math.round(p * 100)}%`; scalePick.appendChild(o); }
+    const custom = document.createElement('option');
+    custom.value = 'custom';
+    custom.textContent = 'Custom';
+    scalePick.appendChild(custom);
+    const showScale = (scale: number): void => {
+      const preset = UI_SCALE_PRESETS.find((p) => Math.abs(p - scale) < 0.001);
+      scalePick.value = preset === undefined ? 'custom' : String(preset);
+      if (document.activeElement !== scaleCustom) scaleCustom.value = String(Math.round(scale * 100));
+    };
+    showScale(readScale());
+    void syncScale().then(showScale);
+    scalePick.addEventListener('change', () => { if (scalePick.value !== 'custom') void setScale(Number(scalePick.value)).then(showScale); else scaleCustom.focus(); });
+    scaleCustom.addEventListener('change', () => { const v = Number(scaleCustom.value); if (Number.isFinite(v) && v > 0) void setScale(v / 100).then((s) => { scaleCustom.value = String(Math.round(s * 100)); showScale(s); }); });
     const homeLaunch = q<HTMLInputElement>(form, '.fs-home-launch');
     const homeClose = q<HTMLInputElement>(form, '.fs-home-close');
     homeLaunch.checked = homePrefs.autoShow();
     homeClose.checked = homePrefs.afterClose();
+    const menuEntry = form.querySelector<HTMLInputElement>('.fs-menu-entry');
+    if (menuEntry) menuEntry.checked = entry?.enabled === true;
     q<HTMLInputElement>(form, '.fs-claude-bin').value = prefs.claudeBin ?? '';
     q<HTMLInputElement>(form, '.fs-claude-folder').value = prefs.claudeFolder ?? '';
     q<HTMLInputElement>(form, '.fs-claude-first').value = prefs.claudeFirstMessage ?? '';
@@ -536,6 +589,7 @@ export class Shell {
       d.close();
       if (homeLaunch.checked !== homePrefs.autoShow()) homePrefs.setAutoShow(homeLaunch.checked);
       if (homeClose.checked !== homePrefs.afterClose()) homePrefs.setAfterClose(homeClose.checked);
+      if (menuEntry && menuEntry.checked !== (entry?.enabled === true)) void setDesktopEntry(menuEntry.checked).catch(fail);
       if (lang.value !== language()) setLanguage(lang.value as Lang);
     }, true);
     d.open();
@@ -544,7 +598,7 @@ export class Shell {
   private connectHelp(): void {
     const d = new Dialog('Connect an Outside Agent');
     const body = el<HTMLElement>(`<div class="fs-form">
-<p>Claude Code, Codex, Cursor and Antigravity drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
+<p>Claude Code, Codex, Cursor, Antigravity and Grok drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
 <pre class="fs-code" translate="no">claude mcp add --scope user formsurface -- /path/to/formsurface/formsurface mcp</pre>
 <p>Inside this repo, the .mcp.json file already registers it for Claude Code. The Terminal, Claude Code and Chat buttons in the title bar start Claude Code right here, already connected.</p>
 </div>`);
@@ -557,7 +611,7 @@ export class Shell {
   private about(): void {
     const d = new Dialog('About FormSurface');
     const body = el<HTMLElement>('<div class="fs-form"><p class="fs-about-version"></p><p translate="no">by nodemode.ai</p><p>3D texture painting on a Rust and WebGPU engine. Apache License 2.0.</p></div>');
-    setText(q(body, '.fs-about-version'), `FormSurface ${byId('version')?.textContent ?? ''}`);
+    setText(q(body, '.fs-about-version'), `FormSurface v${VERSION}`);
     body.appendChild(thirdPartyNotices());
     d.body.appendChild(body);
     d.action('Done', () => d.close(), true);

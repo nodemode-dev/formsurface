@@ -1,0 +1,15 @@
+{
+  "Install {program}": "Instalar {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Instalando {program} en una pestaña nueva. Se abrirá aquí cuando termine.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} está instalado. Puede que te pida iniciar sesión la primera vez.",
+  "{program} is not on this computer yet. Install it here with one click, or run the command below; it asks you to sign in the first time.": "{program} aún no está en esta computadora. Instálalo aquí con un clic o ejecuta el comando de abajo; te pedirá iniciar sesión la primera vez.",
+  "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code no está instalado. Instálalo aquí con un clic o ejecuta el comando de abajo; te pedirá iniciar sesión la primera vez.",
+  "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface se añadió a tu menú de aplicaciones. Puedes quitarlo ahora o desactivar esto en cualquier momento en Preferencias.",
+  "Remove": "Quitar",
+  "Add to the applications menu (AppImage)": "Agregar al menú de aplicaciones (AppImage)",
+  "Interface size": "Tamaño de la interfaz",
+  "Custom": "Personalizado",
+  "Zoom In": "Ampliar",
+  "Zoom Out": "Reducir",
+  "Actual Size": "Tamaño real"
+}

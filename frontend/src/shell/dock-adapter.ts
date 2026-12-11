@@ -6,9 +6,9 @@ import { isMac } from './dom';
 import { onLanguage, t } from '../i18n';
 import { keyMessage } from './window-key';
 
-export type AgentKind = 'antigravity';
+export type AgentKind = 'antigravity' | 'grok';
 export const DOCK_STORE = 'formsurface.agentDock';
-const CONTRACT = '2.2.0';
+const CONTRACT = '2.3.0';
 const EXIT = '{"type": "exit"}';
 const LEAD = "Ask Claude about your model in the line below: texture a material, set up layers, bake maps, export. It works through FormSurface's tools, every change shows here and in the viewport, and each one can be undone.";
 
@@ -103,7 +103,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
     isDockChord: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyJ',
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.altKey && (e.code === 'KeyJ' || e.code === 'KeyK' || (!e.shiftKey && e.key === ',')),
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'] }),
+    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
     classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english),
     onTheme: (handler) => {
@@ -145,6 +145,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
         return old ? { claude: { installed: old.installed, version: old.version, install: '', signedIn: null } } : null;
       }
     },
+    install: (kind, o) => api.cmd<DockTerminal<AgentKind>>('agents.install', { kind, cols: o.cols, rows: o.rows }),
     chat: {
       pane: (box) => {
         const chat = new ChatPane(api);

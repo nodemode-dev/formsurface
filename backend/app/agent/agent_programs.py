@@ -2,20 +2,24 @@ import hmac
 import json
 import os
 import secrets
+import shlex
 import shutil
+import threading
 import time
 import uuid
 from pathlib import Path
 
 from app.agent import agent_lookup, claude_code, config, terminal
 
-CONTRACT = "2.2.0"
+CONTRACT = "2.3.0"
 NOT_INSTALLED = 424
 PROGRAMS = {
     "codex": {"title": "Codex", "override": "FORMSURFACE_CODEX_BIN"},
     "cursor": {"title": "Cursor", "override": "FORMSURFACE_CURSOR_BIN"},
     "antigravity": {"title": "Antigravity", "override": "FORMSURFACE_ANTIGRAVITY_BIN"},
+    "grok": {"title": "Grok", "override": "FORMSURFACE_GROK_BIN"},
 }
+TAB_FILES = {"antigravity": Path(".agents") / "mcp_config.json", "grok": Path(".mcp.json")}
 TAB_ENTRY = "formsurface_tab"
 TOKEN_VAR = "FORMSURFACE_TAB_TOKEN"
 TOKEN_HEADER = "x-formsurface-tab"
@@ -106,19 +110,19 @@ def _entry(env: dict) -> dict:
     return {"command": command, "args": args, "env": env}
 
 
-def antigravity_file(folder: Path) -> Path:
-    return folder / ".agents" / "mcp_config.json"
+def tab_file(folder: Path) -> Path:
+    return folder / TAB_FILES[folder.parent.name]
 
 
 def write_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    path = tab_file(folder)
     data = _servers(path)
     data.setdefault("mcpServers", {})[TAB_ENTRY] = _entry({"FORMSURFACE_SERVICE": config.service_url(), TOKEN_VAR: token})
     _write_private(path, json.dumps(data, indent=2) + "\n")
 
 
 def remove_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    path = tab_file(folder)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(TAB_ENTRY)
@@ -143,11 +147,27 @@ def cursor_config(folder: Path) -> None:
     _write_private(path, json.dumps(data, indent=2) + "\n")
 
 
-def codex_args() -> list[str]:
+def codex_args(literal: bool = False) -> list[str]:
     command, args = claude_code.launcher()
     key = f"mcp_servers.{TAB_ENTRY}"
+    if literal:
+        words = [claude_code.plain(command), *(claude_code.plain(a) for a in args)]
+        if any("'" in w for w in words):
+            raise agent_lookup.CommandLineRefused(f"The engine's path has a ' in it. {agent_lookup.REFUSAL}")
+        listed = ",".join(f"'{a}'" for a in words[1:])
+        return ["-c", f"{key}.command='{words[0]}'", "-c", f"{key}.args=[{listed}]",
+                "-c", f"{key}.env_vars=['FORMSURFACE_SERVICE','{TOKEN_VAR}']", "-c", f"{key}.tool_timeout_sec=1800"]
     return ["-c", f"{key}.command={json.dumps(command)}", "-c", f"{key}.args={json.dumps(args)}",
             "-c", f'{key}.env_vars=["FORMSURFACE_SERVICE","{TOKEN_VAR}"]', "-c", f"{key}.tool_timeout_sec=1800"]
+
+
+def start_words(kind: str, path: str) -> list[str]:
+    try:
+        return agent_lookup.start_argv([path] + (codex_args() if kind == "codex" else []))
+    except agent_lookup.CommandLineRefused:
+        if kind != "codex" or not agent_lookup.windows():
+            raise
+    return agent_lookup.start_argv([claude_code.plain(path)] + codex_args(literal=True))
 
 
 def open_terminal(kind: str, cols: int, rows: int) -> dict:
@@ -158,8 +178,8 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
         found = _located(kind, fresh=True)
     if found.state != "runs":
         raise LookupError(agent_lookup.sentence(found, agent_lookup.install(kind)))
-    argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []))
-    own = tab_folder(kind, secrets.token_hex(6)) if kind == "antigravity" else None
+    argv = start_words(kind, found.path)
+    own = tab_folder(kind, secrets.token_hex(6)) if kind in TAB_FILES else None
     folder = own or claude_code.workdir()
     if kind == "cursor":
         cursor_config(folder)
@@ -177,3 +197,39 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
     if own:
         session.on_close.append(lambda: remove_tab_folder(own, token))
     return session.describe()
+
+
+def title(kind: str) -> str:
+    return "Claude Code" if kind == "claude" else PROGRAMS[kind]["title"]
+
+
+def install_words(kind: str) -> list[str]:
+    words = agent_lookup.install_argv(kind)
+    if not words:
+        raise LookupError(f"FormSurface has no install command for {title(kind)} on this computer")
+    line = words[-1]
+    if agent_lookup.windows():
+        return words[:-1] + [f"Write-Host '> {line.replace(chr(39), chr(39) * 2)}'; {line}"]
+    return words[:-1] + [f"printf '%s\\n' {shlex.quote('$ ' + line)}; {line}"]
+
+
+def _forget_when_done(session: terminal.Session) -> None:
+    def wait() -> None:
+        while session.alive and session.id in terminal.SESSIONS:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+        claude_code._cache["value"] = None
+    threading.Thread(target=wait, name=f"install-{session.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols: int, rows: int) -> dict:
+    if kind != "claude" and kind not in PROGRAMS:
+        raise KeyError(kind)
+    name = f"Install {title(kind)}"
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == name), None)
+    if running is not None:
+        return running.describe()
+    session = terminal.open_session(str(Path.home()), cols, rows, name, install_words(kind), terminal.base_env(), "shell")
+    _forget_when_done(session)
+    return session.describe() | {"install": agent_lookup.install(kind)}
