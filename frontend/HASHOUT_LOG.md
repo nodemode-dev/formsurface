@@ -79,6 +79,11 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): small fixes met on the way (`src/shell/home.ts`, `src/i18n/more18/zh-CN.json`)
+
+- Home's Agents row lists five programs in a 250 px side panel, so its text ends in an ellipsis at every interface size (seen at 75% and 150%). The row now carries the full list as its tooltip.
+- The Simplified Chinese notice about the applications menu named the settings 偏好设置; the app calls Preferences 首选项 everywhere else, so the notice does too.
+
 ## 0.70.0 (2026-12-11): About reads the version constant (`src/shell/app-shell.ts`)
 
 - About FormSurface showed the text of the status bar's `#version` element, which `main.ts` fills from `VERSION`; it now reads `VERSION` from `src/version.ts` itself, so it never depends on that element being filled first. Home's side panel already opens with the FormSurface mark, its name and "by nodemode.ai" (FormDeck's header), so Home is unchanged.
