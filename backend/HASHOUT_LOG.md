@@ -2,6 +2,10 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the README's status badge is a version site (`tests/conftest.py`)
+
+- The family's status badge (`status-Live%20--%20vX.Y.Z`) carries the version, so `VERSION_SITES` reads it (`README.md#status`) and the version tests fail when it falls behind the other sites. It was added in the release commit, with the bump, so no commit in between disagrees.
+
 ## 0.70.0 (2026-12-11): Install buttons (`app/agent/agent_programs.py`, `app/agent/cmd_agents.py`)
 
 - `agents.install {kind, cols, rows}` opens a shell tab titled "Install [program]" in the home folder that runs `agent_lookup.install_argv(kind)`: PowerShell with the maker's line on Windows, the login shell with it elsewhere. Kinds: claude, codex, cursor, antigravity, grok; any other kind is a 400, and a kind with no line for this system is a 404 that says so. A second click while that install tab still runs returns the same tab.

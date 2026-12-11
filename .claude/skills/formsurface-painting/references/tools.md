@@ -1,4 +1,4 @@
-# FormSurface MCP tools (server 0.69.1)
+# FormSurface MCP tools (server 0.70.0)
 
 When this table and the server disagree, the server wins and this file is stale.
 

@@ -40,6 +40,7 @@ MCP_SERVER = REPO / "mcp" / "server.py"
 VERSION_SITES = [
     ("VERSION", r"^v?(\S+)\s*$"),
     ("README.md", r"badge/version-v([0-9.]+)-"),
+    ("README.md#status", r"badge/status-Live%20--%20v([0-9.]+)-"),
     ("formsurface", r"^formsurface (\S+) ·"),
     ("backend/app/main.py", r'^VERSION = "([^"]+)"'),
     ("frontend/package.json", r'^  "version": "([^"]+)"'),
