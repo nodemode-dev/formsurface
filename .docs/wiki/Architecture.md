@@ -13,7 +13,7 @@ formsurface is four parts: a Rust engine that owns the GPU, a TypeScript editor 
 | `frontend/src/i18n` | English source strings and the language tables |
 | `backend/app/main.py` | the FastAPI service: projects, maps, meshes, exports, version |
 | `backend/app/project_library.py`, `backend/app/projects.py` | the project library behind Home |
-| `backend/app/agent` | the command bus: terminals, the agent programs (Claude Code, Codex, Cursor, Antigravity), Chat, preferences, events |
+| `backend/app/agent` | the command bus: terminals, the agent programs (Claude Code, Codex, Cursor, Antigravity, Grok), Chat, preferences, events |
 | `backend/app/local_guard.py` | the loopback, Host and Origin checks on every request |
 | `backend/app/ocio.py`, `backend/app/environments.py` | OpenColorIO and HDR environments |
 | `mcp` | the MCP server, the batch runner and the Python API |

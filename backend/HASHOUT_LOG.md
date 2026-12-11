@@ -2,6 +2,12 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): Grok is the fifth agent program (`app/agent/agent_programs.py`, `app/agent/cmd_agents.py`)
+
+- `PROGRAMS` lists `grok` (override `FORMSURFACE_GROK_BIN`), so `agents.status` reports it and `agents.open` starts it in a terminal tab like Codex, Cursor and Antigravity. The dock contract the engine reports is 2.3.0, and the window's adapter expects the same; an engine and window that disagree show Claude Code only, as before.
+- Grok Build reads MCP servers from a project `.mcp.json` in Claude Code's format, so each Grok tab gets a folder of its own the way each Antigravity tab does (`agent-tabs/grok/[12 hex]`), with the `formsurface_tab` entry and the tab's token in its `.mcp.json` (mode 0600). `TAB_FILES` names the file per kind and `tab_file(folder)` picks it from the folder's kind; it replaces `antigravity_file`. Closing the tab takes the entry out (only while it still carries this tab's token) and removes the folder, as for Antigravity.
+- Not changed: `./formsurface agents install` still registers the server with Claude Code, Codex, Cursor and Antigravity only; Grok's own user-wide settings file is not written (see the sprint bug log).
+
 ## 0.70.0 (2026-12-11): the shared finder is 1.2.0 (`app/agent/agent_lookup.py`, `setup/agents.py`)
 
 - `agent_lookup.py` is the family's 1.2.0 byte for byte (sha256 `83cce4f6...`); `LOOKUP_HASHES` keeps 1.0.0, 1.0.1 and 1.1.0 and adds 1.2.0. New in it: Grok Build (`grok`, folders `~/.grok/bin`, `%USERPROFILE%\.grok\bin`, `%LOCALAPPDATA%\Programs\grok`), each maker's install line for Windows and elsewhere with `install_argv(kind)` to run it, Cursor's Windows line, and the short (8.3) name retry when the program's path and another word both have a space.

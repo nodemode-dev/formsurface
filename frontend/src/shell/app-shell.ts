@@ -158,7 +158,7 @@ export class Shell {
       { label: 'Tools', items: ['tool.paint', 'tool.erase', 'tool.clone', 'tool.polyfill', 'tool.path', '-', 'tool.mirror', 'tool.quickMask', '-', 'tool.lassoFill', 'tool.rectFill', 'tool.lassoLimit', 'tool.rectLimit', '-', 'tool.brushBigger', 'tool.brushSmaller', 'tool.pickColor'] },
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
-      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', '-', 'agent.link', 'agent.connect'] },
+      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect'] },
       { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', ...inWindow] },
       { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: THEMES.map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
@@ -286,6 +286,7 @@ export class Shell {
       { id: 'agent.codex', label: 'Codex', checked: () => this.dock.isShowing('codex'), run: () => void this.dock.show('codex') },
       { id: 'agent.cursor', label: 'Cursor', checked: () => this.dock.isShowing('cursor'), run: () => void this.dock.show('cursor') },
       { id: 'agent.antigravity', label: 'Antigravity', checked: () => this.dock.isShowing('antigravity'), run: () => void this.dock.show('antigravity') },
+      { id: 'agent.grok', label: 'Grok', checked: () => this.dock.isShowing('grok'), run: () => void this.dock.show('grok') },
       btn('agent.link', 'Agent Link', 'agent-link', undefined, { checked: () => pressed('agent-link') }),
       { id: 'agent.connect', label: 'Connect an Outside Agent...', run: () => this.connectHelp() },
       { id: 'help.about', label: 'About FormSurface', run: () => this.about() },
@@ -544,7 +545,7 @@ export class Shell {
   private connectHelp(): void {
     const d = new Dialog('Connect an Outside Agent');
     const body = el<HTMLElement>(`<div class="fs-form">
-<p>Claude Code, Codex, Cursor and Antigravity drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
+<p>Claude Code, Codex, Cursor, Antigravity and Grok drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
 <pre class="fs-code" translate="no">claude mcp add --scope user formsurface -- /path/to/formsurface/formsurface mcp</pre>
 <p>Inside this repo, the .mcp.json file already registers it for Claude Code. The Terminal, Claude Code and Chat buttons in the title bar start Claude Code right here, already connected.</p>
 </div>`);

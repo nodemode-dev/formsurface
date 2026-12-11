@@ -9,13 +9,15 @@ from pathlib import Path
 
 from app.agent import agent_lookup, claude_code, config, terminal
 
-CONTRACT = "2.2.0"
+CONTRACT = "2.3.0"
 NOT_INSTALLED = 424
 PROGRAMS = {
     "codex": {"title": "Codex", "override": "FORMSURFACE_CODEX_BIN"},
     "cursor": {"title": "Cursor", "override": "FORMSURFACE_CURSOR_BIN"},
     "antigravity": {"title": "Antigravity", "override": "FORMSURFACE_ANTIGRAVITY_BIN"},
+    "grok": {"title": "Grok", "override": "FORMSURFACE_GROK_BIN"},
 }
+TAB_FILES = {"antigravity": Path(".agents") / "mcp_config.json", "grok": Path(".mcp.json")}
 TAB_ENTRY = "formsurface_tab"
 TOKEN_VAR = "FORMSURFACE_TAB_TOKEN"
 TOKEN_HEADER = "x-formsurface-tab"
@@ -106,19 +108,19 @@ def _entry(env: dict) -> dict:
     return {"command": command, "args": args, "env": env}
 
 
-def antigravity_file(folder: Path) -> Path:
-    return folder / ".agents" / "mcp_config.json"
+def tab_file(folder: Path) -> Path:
+    return folder / TAB_FILES[folder.parent.name]
 
 
 def write_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    path = tab_file(folder)
     data = _servers(path)
     data.setdefault("mcpServers", {})[TAB_ENTRY] = _entry({"FORMSURFACE_SERVICE": config.service_url(), TOKEN_VAR: token})
     _write_private(path, json.dumps(data, indent=2) + "\n")
 
 
 def remove_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    path = tab_file(folder)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(TAB_ENTRY)
@@ -159,7 +161,7 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
     if found.state != "runs":
         raise LookupError(agent_lookup.sentence(found, agent_lookup.install(kind)))
     argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []))
-    own = tab_folder(kind, secrets.token_hex(6)) if kind == "antigravity" else None
+    own = tab_folder(kind, secrets.token_hex(6)) if kind in TAB_FILES else None
     folder = own or claude_code.workdir()
     if kind == "cursor":
         cursor_config(folder)
