@@ -2,6 +2,12 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the AppImage uses the system's Wayland libraries (`src/system_wayland.rs`, `src/main.rs`)
+
+- `system_wayland.rs` is the family's file (FormVis 2.10.1) with FormSurface's names: `FORMSURFACE_BUNDLED_WAYLAND=1` keeps the AppImage's own copies, and the one message starts `formsurface:`. FormVis's issue number is left out of its first line. `main()` calls `system_wayland::use_system_wayland()` first, on Linux only, before the launch mark and the builder: it starts the window again once with the system's libwayland in `LD_PRELOAD` when it runs from an AppImage (`APPDIR` set) that carries its own copies, and returns at once anywhere else (deb, rpm, Flatpak, macOS and Windows never compile it).
+- Why: with the AppImage's older libwayland-client found first, the system's Mesa EGL driver fails inside WebKitGTK ("Could not create default EGL display: EGL_BAD_PARAMETER") and the window never opens on newer Wayland desktops.
+- Not run here: no AppImage was built and no Wayland desktop is available; `cargo check` on Linux compiles it.
+
 ## 0.70.0 (2026-12-11): the Windows installer ends a running engine first (`windows/hooks.nsh`, `tauri.conf.json`)
 
 - Installing over a running FormSurface, or removing it, met `formsurface-engine.exe` still holding its files, and NSIS stopped with an error. `windows/hooks.nsh` is formpdf's with the engine's name: `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL` run `"$SYSDIR\taskkill.exe" /F /T /IM formsurface-engine.exe` through `nsExec::Exec`, drop its exit code (`Pop $0`; nothing running is not an error) and wait 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. The engine's name is the sidecar's (`externalBin` `binaries/formsurface-engine`, installed without the target triple).
