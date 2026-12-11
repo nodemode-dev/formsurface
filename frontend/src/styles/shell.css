@@ -149,6 +149,7 @@ body { font-size: var(--fs-12); line-height: 1.35; -webkit-font-smoothing: antia
 .fs-field { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: var(--space-3); min-height: var(--ctl-lg); color: var(--text-secondary); }
 .fs-field input, .fs-field select { height: var(--ctl); padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-field); color: var(--text-primary); }
 .fs-field input::placeholder { color: var(--text-faint); }
+.fs-scale-row { display: grid; grid-template-columns: 1fr 88px; gap: var(--space-2); min-width: 0; }
 .fs-code { margin: 0 0 var(--space-2); padding: var(--space-2); border-radius: var(--radius); background: var(--surface-0); font: var(--fs-11) var(--mono); white-space: pre-wrap; word-break: break-all; }
 .fs-notices summary { cursor: pointer; color: var(--text-secondary); min-height: var(--ctl); display: list-item; }
 .fs-notices-text { height: 320px; max-width: min(560px, calc(100vw - 96px)); overflow: auto; margin-top: var(--space-2); white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }

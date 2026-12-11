@@ -79,6 +79,12 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 - The dialog sentence and the tooltip are lookup keys (the page is translated by matching its English text), so each key changed in `strings.json` and in all 23 tables that carry it, with the translation, in the same commit. `es-MX` and `fr-CA` carry neither key and take `es` and `fr`. Home's entry is product names only and has no table entry. No native speaker has read the new translations.
 - The search was for "Cursor" across `src` (outside the shared `dock/` folder) and `index.html`; the remaining hits are the panel module, the menu row named Cursor and the four "Under Cursor" commands, which list no programs.
 
+## 0.70.0 (2026-12-11): Interface size in Preferences, Zoom In, Zoom Out and Actual Size (`src/shell/app-shell.ts`, `src/styles/shell.css`)
+
+- Preferences, Interface: "Interface size", a list of the family's presets (75, 90, 100, 110, 125, 150%) and Custom, beside a number field for any value from 50 to 200% (step 5). Choosing a preset applies it at once, as the theme list does; typing a value applies it on change and the list shows Custom unless it is a preset. The field and the list sit in one grid row (`.fs-scale-row`, the number field a fixed 88 px), so nothing moves when the choice changes.
+- Three commands in the View menu after Render to File: Zoom In (Ctrl or Cmd with =, and with Shift and =, the + key), Zoom Out (with -) and Actual Size (with 0). They are commands like every other action, so the palette, the native macOS menu (with accelerators) and Keyboard Shortcuts list them, and they also work on Home. None of these keys was taken: the viewport zooms with the mouse wheel only.
+- Five new strings in every language table (`more18`). The preset labels are numbers.
+
 ## 0.70.0 (2026-12-11): the applications menu notice and its Preferences switch (`src/shell/app-shell.ts`)
 
 - In the desktop app the shell asks `desktop_entry_status` once at start. When the answer is `added` (the AppImage wrote its menu entry this start), one toast says so with a Remove button, which calls `desktop_entry_set(false)`. It uses the existing `toast` with an action, so no new overlay: the toast stays 12 s like the other toasts with a button. The sentence says Preferences, the name of the dialog in this app.

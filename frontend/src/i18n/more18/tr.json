@@ -6,5 +6,10 @@
   "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code kurulu değil. Tek tıklamayla buradan kurun ya da aşağıdaki komutu çalıştırın; ilk seferde oturum açmanızı ister.",
   "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface uygulamalar menünüze eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler bölümünden kapatabilirsiniz.",
   "Remove": "Kaldır",
-  "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)"
+  "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)",
+  "Interface size": "Arayüz boyutu",
+  "Custom": "Özel",
+  "Zoom In": "Yakınlaştır",
+  "Zoom Out": "Uzaklaştır",
+  "Actual Size": "Gerçek boyut"
 }

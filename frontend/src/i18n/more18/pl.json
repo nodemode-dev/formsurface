@@ -6,5 +6,10 @@
   "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code nie jest zainstalowany. Zainstaluj go tutaj jednym kliknięciem lub uruchom polecenie poniżej; za pierwszym razem poprosi o zalogowanie się.",
   "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface dodano do menu aplikacji. Możesz go teraz usunąć albo w każdej chwili wyłączyć to w Preferencjach.",
   "Remove": "Usuń",
-  "Add to the applications menu (AppImage)": "Dodaj do menu aplikacji (AppImage)"
+  "Add to the applications menu (AppImage)": "Dodaj do menu aplikacji (AppImage)",
+  "Interface size": "Rozmiar interfejsu",
+  "Custom": "Własny",
+  "Zoom In": "Powiększ",
+  "Zoom Out": "Pomniejsz",
+  "Actual Size": "Rzeczywisty rozmiar"
 }

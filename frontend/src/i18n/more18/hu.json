@@ -6,5 +6,10 @@
   "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "A Claude Code nincs telepítve. Telepítse itt egy kattintással, vagy futtassa az alábbi parancsot; első alkalommal bejelentkezést kér.",
   "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "A FormSurface bekerült az alkalmazások menüjébe. Most eltávolíthatja, vagy bármikor kikapcsolhatja ezt a Beállításokban.",
   "Remove": "Eltávolítás",
-  "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazások menüjéhez (AppImage)"
+  "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazások menüjéhez (AppImage)",
+  "Interface size": "Felület mérete",
+  "Custom": "Egyéni",
+  "Zoom In": "Nagyítás",
+  "Zoom Out": "Kicsinyítés",
+  "Actual Size": "Tényleges méret"
 }

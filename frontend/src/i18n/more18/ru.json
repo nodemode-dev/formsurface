@@ -6,5 +6,10 @@
   "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code не установлен. Установите его здесь одним щелчком или выполните команду ниже; при первом запуске он попросит войти.",
   "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface добавлен в меню приложений. Его можно убрать сейчас или в любой момент отключить это в настройках.",
   "Remove": "Убрать",
-  "Add to the applications menu (AppImage)": "Добавить в меню приложений (AppImage)"
+  "Add to the applications menu (AppImage)": "Добавить в меню приложений (AppImage)",
+  "Interface size": "Размер интерфейса",
+  "Custom": "Своё значение",
+  "Zoom In": "Увеличить",
+  "Zoom Out": "Уменьшить",
+  "Actual Size": "Реальный размер"
 }

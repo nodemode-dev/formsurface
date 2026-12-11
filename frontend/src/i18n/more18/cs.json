@@ -6,5 +6,10 @@
   "Claude Code is not installed. Install it here with one click, or run the command below; it asks you to sign in the first time.": "Claude Code není nainstalován. Nainstalujte jej zde jedním kliknutím nebo spusťte příkaz níže; při prvním spuštění vás požádá o přihlášení.",
   "FormSurface was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormSurface byl přidán do nabídky aplikací. Můžete jej nyní odebrat nebo to kdykoli vypnout v Předvolbách.",
   "Remove": "Odebrat",
-  "Add to the applications menu (AppImage)": "Přidat do nabídky aplikací (AppImage)"
+  "Add to the applications menu (AppImage)": "Přidat do nabídky aplikací (AppImage)",
+  "Interface size": "Velikost rozhraní",
+  "Custom": "Vlastní",
+  "Zoom In": "Přiblížit",
+  "Zoom Out": "Oddálit",
+  "Actual Size": "Skutečná velikost"
 }

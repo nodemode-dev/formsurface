@@ -20,6 +20,7 @@ import { THEMES, currentTheme, setTheme } from './themes';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
 import { thirdPartyNotices } from './notices';
+import { UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const SHORTCUTS_KEY = 'formsurface.shortcuts';
 const TAB_KEY = 'formsurface.panelTab';
@@ -28,7 +29,7 @@ const PANEL_KEY = 'formsurface.panel';
 const SWATCH_KEY = 'formsurface.swatches';
 const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
-const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'agent.connect', 'help.about']);
+const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
@@ -184,7 +185,7 @@ export class Shell {
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
       { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
-      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', ...inWindow] },
+      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...inWindow] },
       { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: THEMES.map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
@@ -302,6 +303,9 @@ export class Shell {
       { id: 'view.hideIsland', label: 'Hide UV Island Under Cursor', keys: ['Shift+H'], run: () => hidePart(3, false) },
       { id: 'view.isolatePart', label: 'Isolate Part Under Cursor', keys: ['Alt+Shift+H'], run: () => hidePart(2, true) },
       { id: 'view.showParts', label: 'Show All Parts', keys: ['Alt+H'], run: () => { byId('canvas')?.dispatchEvent(new Event('fs-show-parts')); } },
+      { id: 'view.zoomIn', label: 'Zoom In', keys: ['Mod+=', 'Shift+Mod+='], run: () => void zoomIn() },
+      { id: 'view.zoomOut', label: 'Zoom Out', keys: ['Mod+-'], run: () => void zoomOut() },
+      { id: 'view.actualSize', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },
       ...PANEL_TABS.map((p, i) => ({ id: `view.tab.${p.id}`, label: `${p.label} Panel`, keys: [`Alt+${i + 1}`], checked: () => this.tab === p.id, run: () => this.showTab(p.id) })),
       { id: 'view.panel', label: 'Show Properties Panel', keys: ['Mod+\\'], checked: () => !this.app.classList.contains('is-panel-hidden'), run: () => this.togglePanel() },
       { id: 'view.terminal', label: 'Terminal', keys: ['Mod+J'], checked: () => this.dock.isOpen(), run: () => this.dock.toggle() },
@@ -354,7 +358,7 @@ export class Shell {
     if (this.menuBar.isOpen || (e.target instanceof Element && e.target.closest('.cv-menubar'))) return;
     const cmd = this.commands.forEvent(e);
     if (!cmd || FIELD_KEYS.has(cmd.id)) return;
-    if (isHomeOpen() && !['file.home', 'file.open', 'file.preferences', 'edit.palette', 'edit.shortcuts'].includes(cmd.id)) return;
+    if (isHomeOpen() && !['file.home', 'file.open', 'file.preferences', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize'].includes(cmd.id)) return;
     const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
     if (this.typing(e) && (plain || !['edit.palette', 'view.terminal', 'agent.claude', 'agent.chat'].includes(cmd.id))) return;
     if (document.querySelector('.cv-scrim:not([hidden])') && cmd.id !== 'edit.palette') return;
@@ -522,6 +526,7 @@ export class Shell {
 <h3>Interface</h3>
 <label class="fs-field"><span>Language</span><select class="fs-lang" translate="no"></select></label>
 <label class="fs-field"><span>Theme</span><select class="fs-theme"></select></label>
+<div class="fs-field"><span>Interface size</span><span class="fs-scale-row"><select class="fs-scale" aria-label="Interface size"></select><input class="fs-scale-custom" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom"></span></div>
 <label class="check"><input class="fs-home-launch" type="checkbox">Show Home screen at launch</label>
 <label class="check"><input class="fs-home-close" type="checkbox">Show Home screen when the last document closes</label>
 ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="checkbox">Add to the applications menu (AppImage)</label>' : ''}
@@ -540,6 +545,22 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
     for (const [id, label] of THEMES) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
     themePick.value = currentTheme();
     themePick.addEventListener('change', () => setTheme(themePick.value));
+    const scalePick = q<HTMLSelectElement>(form, '.fs-scale');
+    const scaleCustom = q<HTMLInputElement>(form, '.fs-scale-custom');
+    for (const p of UI_SCALE_PRESETS) { const o = document.createElement('option'); o.value = String(p); o.textContent = `${Math.round(p * 100)}%`; scalePick.appendChild(o); }
+    const custom = document.createElement('option');
+    custom.value = 'custom';
+    custom.textContent = 'Custom';
+    scalePick.appendChild(custom);
+    const showScale = (scale: number): void => {
+      const preset = UI_SCALE_PRESETS.find((p) => Math.abs(p - scale) < 0.001);
+      scalePick.value = preset === undefined ? 'custom' : String(preset);
+      if (document.activeElement !== scaleCustom) scaleCustom.value = String(Math.round(scale * 100));
+    };
+    showScale(readScale());
+    void syncScale().then(showScale);
+    scalePick.addEventListener('change', () => { if (scalePick.value !== 'custom') void setScale(Number(scalePick.value)).then(showScale); else scaleCustom.focus(); });
+    scaleCustom.addEventListener('change', () => { const v = Number(scaleCustom.value); if (Number.isFinite(v) && v > 0) void setScale(v / 100).then((s) => { scaleCustom.value = String(Math.round(s * 100)); showScale(s); }); });
     const homeLaunch = q<HTMLInputElement>(form, '.fs-home-launch');
     const homeClose = q<HTMLInputElement>(form, '.fs-home-close');
     homeLaunch.checked = homePrefs.autoShow();
