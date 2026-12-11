@@ -25,7 +25,7 @@ usage: ./formsurface [command]
   claude [ARGS]   Claude Code in this terminal, connected to the formsurface MCP server
   agents sync|check|install [--dry-run]
                   mirror .claude/skills into .agents/skills and write agents/manifest.json; check
-                  the kit; register FormSurface with Claude Code, Codex, Cursor and Antigravity
+                  the kit; register FormSurface with Claude Code, Codex, Cursor, Antigravity and Grok
   install-desktop install PyInstaller and check the Tauri toolchain
   freeze          freeze the service into the desktop sidecar (src-tauri/binaries)
   desktop dev     run the desktop app from source

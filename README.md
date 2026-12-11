@@ -123,7 +123,7 @@ The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat 
 
 ```sh
 ./formsurface agents install --dry-run       # say what registering the MCP server would change
-./formsurface agents install                 # register it with Claude Code, Codex, Cursor and Antigravity
+./formsurface agents install                 # register it with Claude Code, Codex, Cursor, Antigravity and Grok Build
 ./formsurface agents sync                    # mirror .claude/skills into .agents/skills, write agents/manifest.json
 ./formsurface agents check                   # check the skills, the MCP configs, the manifest and the dock module
 ```
