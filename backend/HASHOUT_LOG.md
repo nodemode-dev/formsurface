@@ -2,6 +2,11 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the shared finder is 1.2.0 (`app/agent/agent_lookup.py`, `setup/agents.py`)
+
+- `agent_lookup.py` is the family's 1.2.0 byte for byte (sha256 `83cce4f6...`); `LOOKUP_HASHES` keeps 1.0.0, 1.0.1 and 1.1.0 and adds 1.2.0. New in it: Grok Build (`grok`, folders `~/.grok/bin`, `%USERPROFILE%\.grok\bin`, `%LOCALAPPDATA%\Programs\grok`), each maker's install line for Windows and elsewhere with `install_argv(kind)` to run it, Cursor's Windows line, and the short (8.3) name retry when the program's path and another word both have a space.
+- `tests/test_windows_start.py`: the case "spaced launcher path and a second spaced or empty word" now expects the refusal only where the short name is the path itself (always on Linux, and on a Windows volume with no short names); otherwise the words start with the short name. Checked both ways, as is and with the family's stand-in for short names: 86 passed each.
+
 ## 0.67.0 (2026-11-20): the start and stop rules are back, and terminal output reaches the socket that asked for it (`app/agent/terminal.py`, `app/agent/router.py`)
 
 - The rules of a30b7af (taken out by 8eb3f84) are back unchanged, beside the 0.66.0 stream guard; the one conflict, the log constants after the guard, was resolved by hand.

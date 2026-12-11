@@ -92,10 +92,14 @@ def test_a_launcher_in_a_folder_with_a_space_refuses_interpreter_characters(tmp_
 
 
 @pytest.mark.parametrize("word", ["make it gold", ""])
-def test_a_launcher_in_a_folder_with_a_space_refuses_a_second_quoted_word(tmp_path, word):
+def test_a_launcher_in_a_folder_with_a_space_takes_a_second_quoted_word_only_by_its_short_name(tmp_path, word):
     shim = unreadable(tmp_path / "Program Files", "claude.bat")
-    with pytest.raises(agent_lookup.CommandLineRefused, match="standard input or a file"):
-        agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
+    short = agent_lookup.short_name(str(shim))
+    if short == str(shim):
+        with pytest.raises(agent_lookup.CommandLineRefused, match="standard input or a file"):
+            agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32")
+    else:
+        assert agent_lookup.start_argv([str(shim), "-p", word], ENV, "win32") == ["cmd.exe", "/c", short, "-p", word]
 
 
 def test_a_launcher_in_a_folder_with_a_space_keeps_plain_words(tmp_path):
@@ -209,4 +213,4 @@ def test_the_shared_finder_matches_the_hash_recorded_for_its_version():
     spec = importlib.util.spec_from_file_location("formsurface_agents_under_test", Path(__file__).resolve().parents[2] / "setup" / "agents.py")
     agents = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(agents)
-    assert agent_lookup.VERSION == "1.1.0" and agents.lookup_problems() == []
+    assert agent_lookup.VERSION == "1.2.0" and agents.lookup_problems() == []
