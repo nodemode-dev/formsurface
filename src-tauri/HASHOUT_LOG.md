@@ -2,6 +2,11 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.70.0 (2026-12-11): the Windows installer ends a running engine first (`windows/hooks.nsh`, `tauri.conf.json`)
+
+- Installing over a running FormSurface, or removing it, met `formsurface-engine.exe` still holding its files, and NSIS stopped with an error. `windows/hooks.nsh` is formpdf's with the engine's name: `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL` run `"$SYSDIR\taskkill.exe" /F /T /IM formsurface-engine.exe` through `nsExec::Exec`, drop its exit code (`Pop $0`; nothing running is not an error) and wait 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. The engine's name is the sidecar's (`externalBin` `binaries/formsurface-engine`, installed without the target triple).
+- Not run here: no Windows build or install was made; the JSON was checked by `cargo check`, which reads the config.
+
 ## 0.66.0 (2026-11-20): the engine is held, and a failed start says why (`src/main.rs`, `src/engine_start.rs`, `src/win_job.rs`, `Cargo.toml`, `Cargo.lock`; `../setup/freeze_backend`, `../formsurface.bat` :freeze)
 
 - The engine is still started through tauri-plugin-shell's `sidecar` (FormVis's and FormSculpt's way), so on Windows `win_job::hold_pid(child.pid())` puts it in a job object right after the spawn; the job ends the engine, and everything it started, when the app ends however it ends, and `kill_backend` also ends the job after the existing kill. `win_job.rs` is FormVis's file at origin/main, unchanged (its `hold` for a standard-library child is not used here). `windows-sys` 0.61 is a Windows-only dependency, already in `Cargo.lock` through Tauri at 0.61.2; the lock gains only the name in formsurface's own list.
