@@ -2,6 +2,14 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.71.0 (2026-12-11): agents install registers FormSurface with Grok Build (`setup/agents.py`)
+
+- `install_grok` writes `[mcp_servers.formsurface]` with `command`, `args` and `enabled = true` into Grok Build's user file, `~/.grok/config.toml` (`$GROK_HOME/config.toml` when GROK_HOME is set; on Windows HOME is the user folder). Format from xai-org/grok-build's docs (`07-mcp-servers.md`). Same approach as formlit 0.59.0.
+- The file is read with `tomllib`. Unreadable TOML, an `mcp_servers` that is not a table, a `formsurface` server whose command is not this launcher (`ours`), or one written in a form the line-level replace cannot reach (an inline table under `[mcp_servers]`) is left alone with a sentence saying so.
+- Only the `[mcp_servers.formsurface]` table and its sub-tables (`grok_spans`, headers matched by their dotted path) are replaced, in place; every other line, comment and table stays as written. The result is parsed again and must equal the old file's data with only FormSurface's entry changed, or nothing is written. Backed up with `backup` (`config.toml.bak-<time>`) and written through a `.part-<pid>` file and `os.replace`, as for Antigravity.
+- Grok gets the MCP server only, no skill copy (Grok also reads `~/.claude.json` and project `.mcp.json`). There is no uninstall or status action in this kit for any client, so none was added for Grok.
+- Seen here with a sandbox HOME: a file with comments, another server, an `env` sub-table under an old FormSurface entry and a later `[ui]` table came out with only FormSurface's table changed and a backup beside it; a second run said "already"; a foreign command, an inline table and broken TOML were each left alone; GROK_HOME was followed.
+
 ## 0.70.0 (2026-12-11): the README's status badge is a version site (`tests/conftest.py`)
 
 - The family's status badge (`status-Live%20--%20vX.Y.Z`) carries the version, so `VERSION_SITES` reads it (`README.md#status`) and the version tests fail when it falls behind the other sites. It was added in the release commit, with the bump, so no commit in between disagrees.

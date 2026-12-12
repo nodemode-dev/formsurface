@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.70.0" src="https://img.shields.io/badge/version-v0.70.0-eef0f4?style=flat-square">
+  <img alt="version 0.71.0" src="https://img.shields.io/badge/version-v0.71.0-eef0f4?style=flat-square">
   <img alt="Rust and wgpu" src="https://img.shields.io/badge/engine-Rust%20%2B%20wgpu-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/editor-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.70.0" src="https://img.shields.io/badge/status-Live%20--%20v0.70.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.71.0" src="https://img.shields.io/badge/status-Live%20--%20v0.71.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -123,7 +123,7 @@ The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat 
 
 ```sh
 ./formsurface agents install --dry-run       # say what registering the MCP server would change
-./formsurface agents install                 # register it with Claude Code, Codex, Cursor and Antigravity
+./formsurface agents install                 # register it with Claude Code, Codex, Cursor, Antigravity and Grok Build
 ./formsurface agents sync                    # mirror .claude/skills into .agents/skills, write agents/manifest.json
 ./formsurface agents check                   # check the skills, the MCP configs, the manifest and the dock module
 ```

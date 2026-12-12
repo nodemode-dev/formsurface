@@ -2,6 +2,14 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.71.0 · 2026-12-11
+
+`./formsurface agents install` registers FormSurface with Grok Build too.
+
+### Added
+
+- `./formsurface agents install` (and `agents install grok`) writes FormSurface's MCP server as `[mcp_servers.formsurface]` in Grok Build's user settings, `~/.grok/config.toml` (or `$GROK_HOME/config.toml`), so Grok started outside the app's own tab and outside this repository has FormSurface's tools. The file is backed up first and only FormSurface's table changes; every other setting, table and comment stays as written. A `formsurface` server that FormSurface did not write, or a file it cannot read, is left alone with a sentence saying so.
+
 ## 0.70.0 · 2026-12-11
 
 Grok is the fifth agent program, every missing agent program installs with one click, and the agent programs, Chat and the Terminal start safely on Windows. The AppImage starts on Wayland desktops and adds itself to the applications menu, the interface has a size setting, and FormSurface offers 26 themes.
