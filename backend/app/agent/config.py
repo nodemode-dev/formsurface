@@ -9,6 +9,10 @@ FROZEN = bool(getattr(sys, "frozen", False))
 _lock = threading.Lock()
 
 
+def android() -> bool:
+    return os.environ.get("FORMSURFACE_PLATFORM") == "android"
+
+
 def port() -> int:
     return int(os.environ.get("FORMSURFACE_PORT", "8766"))
 
