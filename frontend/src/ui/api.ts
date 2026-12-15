@@ -1,7 +1,11 @@
+import { offerFolder, onAndroid } from '../shell/android';
+
 async function post(path: string, body: FormData): Promise<{ folder: string }> {
   const response = await fetch(path, { method: 'POST', body });
   if (!response.ok) throw new Error(`FormSurface service: ${response.status} ${await response.text()}`);
-  return response.json();
+  const saved = await response.json() as { folder: string };
+  if (onAndroid()) void offerFolder(saved.folder);
+  return saved;
 }
 
 export function safeStem(name: string): string {

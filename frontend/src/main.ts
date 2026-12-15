@@ -21,7 +21,8 @@ import { clearOverlay, drawPath, filledCover, pathSamples, ribbonCover, type Vec
 import { newEffect, renderEffects, type MaskEffectSpec } from './ui/mask-effects';
 import { PYTHON_UNSUPPORTED, clickPythonButton, emitPython, pythonLoaded, pythonSupported, runPython, setPythonOutput } from './ui/python';
 import { fontLabel, loadFont, textImage } from './ui/text';
-import { startLanguage, startPageTranslator } from './i18n';
+import { startLanguage, startPageTranslator, t } from './i18n';
+import { mountAndroid, onAndroid } from './shell/android';
 import { startShell } from './shell/app-shell';
 import { DEMOS } from './shell/demos';
 import { Dialog } from './shell/dialog';
@@ -1169,6 +1170,7 @@ async function boot(): Promise<void> {
     $<HTMLOptionElement>('k-method-traced').disabled = webgl;
     for (const id of ['d-path', 'k-method-traced']) $(id).title = webgl ? needsWebGpu : '';
     if (webgl && sel('k-method') === 'traced') $<HTMLSelectElement>('k-method').value = 'depth';
+    if (webgl && onAndroid()) status(t('This Android WebView offers WebGL 2, not WebGPU: painting, baking and export work, the path tracer and the ray-traced bake are off, and large textures are slower.'));
     syncBrush(); syncChannels(); syncBase(); syncView();
     if (sel('d-working') === 'acescg') engine.set_working_space('acescg');
     engine.set_cross_sets(checked('ts-cross'));
@@ -1181,7 +1183,9 @@ async function boot(): Promise<void> {
     if (new URLSearchParams(location.search).get('agent') === '1' && $('agent-link').getAttribute('aria-pressed') !== 'true') agentLink.toggle();
   } catch (error) {
     notice.hidden = false;
-    notice.textContent = `The GPU engine could not start: ${error instanceof Error ? error.message : String(error)}. FormSurface needs a browser with WebGPU (Chrome, Edge, Safari 26 or Firefox on Windows and macOS).`;
+    notice.textContent = onAndroid()
+      ? `${t('The GPU engine could not start: FormSurface for Android paints with WebGPU or WebGL 2 in the Android System WebView, and neither started on this device. Update Android System WebView from the Play Store, then open FormSurface again.')} (${error instanceof Error ? error.message : String(error)})`
+      : `The GPU engine could not start: ${error instanceof Error ? error.message : String(error)}. FormSurface needs a browser with WebGPU (Chrome, Edge, Safari 26 or Firefox on Windows and macOS).`;
     status('GPU engine unavailable', true);
   } finally {
     booting = false;
@@ -3918,4 +3922,12 @@ await boot();
 markSaved();
 engineStarted();
 adoptWorkspace();
+mountAndroid((name) => {
+  void fetch(`/api/meshes/${encodeURIComponent(name)}`)
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
+      await openMeshFiles([new File([await response.arrayBuffer()], name)]);
+    })
+    .catch((error) => status(error instanceof Error ? error.message : String(error), true));
+});
 requestAnimationFrame(tick);

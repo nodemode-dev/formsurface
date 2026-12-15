@@ -1,6 +1,7 @@
 import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockKind, DockTerminal } from '../dock/adapter';
 import { jsonLegacy } from '../dock/state';
 import { api, ApiError } from './api';
+import { onAndroid } from './android';
 import { ChatPane } from './chat-pane';
 import { isMac } from './dom';
 import { onLanguage, t } from '../i18n';
@@ -104,7 +105,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
     isDockChord: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyJ',
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.altKey && (e.code === 'KeyJ' || e.code === 'KeyK' || (!e.shiftKey && e.key === ',')),
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: host.ownTabs() }),
+    tabs: () => ({ builtin: onAndroid() ? [] : ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: host.ownTabs() }),
     classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english),
     onTheme: (handler) => {

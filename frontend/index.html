@@ -8,7 +8,11 @@
     (function () {
       var root = document.documentElement;
       root.classList.add('shell-pending');
-      var shell = '__TAURI_INTERNALS__' in window, bar = window.__FORMSURFACE_TITLEBAR;
+      var shell = '__TAURI_INTERNALS__' in window, bar = window.__FORMSURFACE_TITLEBAR, plat = window.__FORM_PLATFORM__;
+      if (plat && plat.os === 'android') {
+        root.setAttribute('data-platform', 'android');
+        root.setAttribute('data-form', plat.form === 'desktop' || plat.form === 'tablet' ? plat.form : 'phone');
+      }
       if (shell && (bar === 'macos' || /Mac/.test(navigator.platform))) root.classList.add('has-overlay-titlebar', 'has-native-menus');
       else if (shell && bar !== 'desktop') {
         root.classList.add('has-own-titlebar');
@@ -95,6 +99,7 @@
   </style>
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/app.css">
+  <link rel="stylesheet" href="/src/styles/android.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -7,6 +7,9 @@ import { Dock } from '../dock/dock';
 import type { DockAppTab } from '../dock/adapter';
 import { mountAssistant } from './assistant';
 import { providersSection } from './providers-prefs';
+import { onAndroid } from './android';
+import { mountTermux } from './termux';
+import { mountOllama } from './ollama-tab';
 import { formsurfaceDock, type AgentKind } from './dock-adapter';
 import { api } from './api';
 import { Commands, comboOf, formatKeys, type Command } from './commands';
@@ -37,6 +40,9 @@ const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
 const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
+const ANDROID_OFF = /^(view\.newTerminal|agent\.(claude|chat|codex|opencode|grok|cursor|antigravity|ollama|install\.))/;
+const ANDROID_WHY = 'Not available on Android: agents run in Termux, from the Termux tab of the dock';
+const ANDROID_EXTERNAL = 'Not available on Android: FormSurface cannot open a layer in another app there';
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
 interface DesktopEntry { outcome: string; appimage: boolean; enabled: boolean; path: string }
@@ -142,6 +148,11 @@ export class Shell {
     this.app = q(document, '.app');
     this.titlebar = new Titlebar(q(this.app, '.topbar'));
     this.ownTabs = [{ id: 'assistant', label: t('Assistant'), icon: icon('sparkle', 14), mount: (host) => mountAssistant(host, this.commands, () => this.menuList, () => void this.preferences()) }];
+    if (onAndroid()) {
+      this.ownTabs.push({ id: 'termux', label: 'Termux', icon: icon('terminal', 14), mount: mountTermux },
+        { id: 'ollama', label: 'Ollama', icon: icon('agent', 14), mount: (host) => mountOllama(host, () => void this.preferences()) });
+      this.commands.blocked = (cmd) => (ANDROID_OFF.test(cmd.id) ? t(ANDROID_WHY) : cmd.id === 'layer.editExternal' ? t(ANDROID_EXTERNAL) : '');
+    }
     this.dock = new Dock(formsurfaceDock({
       ownTabs: () => this.ownTabs,
       linkAgent: () => this.linkAgent(),
@@ -197,7 +208,7 @@ export class Shell {
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
       { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.opencode', 'agent.grok', 'agent.cursor', 'agent.antigravity', 'agent.ollama', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
       { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...titlebar] },
-      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
+      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', ...(onAndroid() ? ['window.termux', 'window.ollama'] : []), '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
   }
@@ -330,6 +341,8 @@ export class Shell {
       ...INSTALLS.map(([kind, name]) => ({ id: `agent.install.${kind}`, label: `Install ${name}`, run: () => void this.dock.install(kind) })),
       btn('agent.link', 'Agent Link', 'agent-link', undefined, { checked: () => pressed('agent-link') }),
       { id: 'agent.connect', label: 'Connect an Outside Agent...', run: () => this.connectHelp() },
+      { id: 'window.termux', label: 'Termux Agents', enabled: onAndroid, run: () => this.showOwnTab('termux') },
+      { id: 'window.ollama', label: 'Ollama by Address', enabled: onAndroid, run: () => this.showOwnTab('ollama') },
       { id: 'window.assistant', label: 'Assistant', description: "Opens the Assistant in the agent dock: it runs FormSurface's own commands with the provider chosen in Preferences, Providers.", run: () => this.showOwnTab('assistant') },
       { id: 'help.about', label: 'About FormSurface', run: () => this.about() },
     );

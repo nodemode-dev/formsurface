@@ -1,0 +1,32 @@
+:root[data-platform="android"] .topbar > * { flex: none; }
+:root[data-platform="android"] .topbar > .spacer { flex: 1 1 0; }
+:root[data-platform="android"] .cv-menubar { flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+:root[data-platform="android"] .cv-menubar::-webkit-scrollbar { display: none; }
+:root[data-platform="android"] .cv-menu-btn { flex: none; }
+:root[data-platform="android"] .topbar [data-cmd="view.terminal"], :root[data-platform="android"] .topbar [data-cmd="agent.claude"], :root[data-platform="android"] .topbar [data-cmd="agent.chat"] { display: none; }
+
+:root[data-form="tablet"], :root[data-form="phone"] { --bar-h: 48px; }
+:root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { height: 40px; padding: 0 var(--space-3); font-size: var(--fs-13); }
+:root[data-form="tablet"] .cv-menu-item, :root[data-form="phone"] .cv-menu-item { min-height: 40px; }
+:root[data-form="tablet"] .btn, :root[data-form="phone"] .btn { min-height: 36px; }
+:root[data-form="tablet"] .icon-btn, :root[data-form="phone"] .icon-btn { min-width: 40px; min-height: 40px; }
+:root[data-form="tablet"] .tools .icon-btn, :root[data-form="phone"] .tools .icon-btn { width: 44px; height: 44px; }
+:root[data-form="tablet"] { --tools-w: 56px; --panel-w: 340px; }
+
+:root[data-form="phone"] .topbar .row, :root[data-form="phone"] .topbar .version, :root[data-form="phone"] .topbar #agent-label, :root[data-form="phone"] .topbar .sep { display: none; }
+:root[data-form="phone"] .topbar #export { gap: 0; font-size: 0; }
+:root[data-form="phone"] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-h) auto minmax(0, 1fr) minmax(0, 0.8fr) var(--fs-dock-h, 0px) var(--status-h); }
+:root[data-form="phone"] .app.is-panel-hidden { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-h) auto minmax(0, 1fr) 0 var(--fs-dock-h, 0px) var(--status-h); }
+:root[data-form="phone"][data-ft-dock="open"] .app { --fs-dock-h: min(var(--ft-dock-size), 50vh); --fs-dock-w: 0px; }
+:root[data-form="phone"] .tools { grid-row: 2; flex-direction: row; overflow-x: auto; padding: 0 var(--space-2); border-right: 0; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+:root[data-form="phone"] .tools hr { width: 0; height: 24px; margin: 0 var(--space-1); border: 0; border-left: 1px solid var(--border); }
+:root[data-form="phone"] .viewport { grid-row: 3; }
+:root[data-form="phone"] .panel { grid-row: 4; border-left: 0; border-top: 1px solid var(--border); }
+:root[data-form="phone"] .app > .ft-dock, :root[data-form="phone"][data-ft-dock-side="right"] .app > .ft-dock { grid-area: 5 / 1 / 6 / -1; }
+:root[data-form="phone"] .status { grid-row: 6; }
+
+.fs-termux { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-height: 0; padding: var(--space-2) var(--space-3); overflow-y: auto; box-sizing: border-box; }
+.fs-termux p, .fs-termux ol { margin: 0; }
+.fs-termux [hidden] { display: none; }
+.fs-termux-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fs-termux-steps { padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-12); }
