@@ -11,6 +11,8 @@ metadata:
 
 The tools give an agent hands; this skill gives the order of work. FormSurface is a projection painter: strokes project onto the visible surface from the current camera and land in UV textures, on the active layer, with the current brush and paint material.
 
+The MCP server runs on a computer (`./formsurface mcp` from source, `formsurface mcp` from the installed app). FormSurface for Android has none; there the person uses the Assistant tab, which runs the window's own commands with the provider chosen in Preferences, Providers.
+
 ## Before anything
 
 1. Call `formsurface_status`. If it fails with "No FormSurface editor is linked", ask the person to open the editor from the claim link `./formsurface` printed and press Agent link in the top bar; if the service is not running, ask them to run `./formsurface`. Do not retry blindly. Reading tools run at once; every other tool first asks the person in the FormSurface window (deny, allow once, or always allow that tool; run_command is never always allowed) and waits up to 90 s. If the result says they declined or nobody answered, tell the person and do not retry unless they ask.

@@ -154,6 +154,7 @@
     {
       "name": "formsurface-harness",
       "sub_skills": [
+        "android-providers-menus",
         "editor",
         "engine",
         "release",
