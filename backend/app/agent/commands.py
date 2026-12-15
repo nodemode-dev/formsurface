@@ -2,6 +2,8 @@ import inspect
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from app.agent import android
+
 
 class CommandError(Exception):
     def __init__(self, message: str, status: int = 400):
@@ -35,6 +37,9 @@ def dispatch(cid: str, params: dict) -> Any:
     spec = REGISTRY.get(cid)
     if spec is None:
         raise CommandError(f"Unknown command {cid}; GET /api/commands lists them", 404)
+    said = android.refused(cid)
+    if said:
+        raise CommandError(said, 501)
     known = {k: v for k, v in params.items() if k in spec.params}
     for key, value in known.items():
         want = TYPES.get(spec.params[key].get("type"))

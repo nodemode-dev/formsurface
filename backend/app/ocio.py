@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 try:
@@ -26,6 +27,8 @@ def builtin_names() -> list[str]:
 
 
 def load(name: str, folder: Path):
+    if not OCIO and os.environ.get("FORMSURFACE_PLATFORM") == "android":
+        raise RuntimeError("OpenColorIO configs are not available in FormSurface for Android: its library is not built for Android. The viewport's own colour management works here.")
     if not OCIO:
         raise RuntimeError("OpenColorIO is not installed in the FormSurface service (pip install opencolorio)")
     if name.endswith(".ocio"):

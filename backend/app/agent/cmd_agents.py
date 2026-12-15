@@ -1,4 +1,4 @@
-from app.agent import agent_programs
+from app.agent import agent_programs, config
 from app.agent.commands import CommandError, command
 
 KINDS = ", ".join(agent_programs.PROGRAMS)
@@ -7,6 +7,8 @@ KINDS = ", ".join(agent_programs.PROGRAMS)
 @command("agents.status", "Agent Programs", {"fresh": {"type": "boolean"}}, mutates=False,
          description="Whether Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama are installed on this computer, each with its version and an install line, and the dock contract version.")
 def status(fresh: bool | None = None) -> dict:
+    if config.android():
+        return {"contract": agent_programs.CONTRACT}
     return agent_programs.status(bool(fresh))
 
 
