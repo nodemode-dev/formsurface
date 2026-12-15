@@ -40,7 +40,7 @@ const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
 const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
-const ANDROID_OFF = /^(view\.newTerminal|agent\.(claude|chat|codex|opencode|grok|cursor|antigravity|ollama|install\.))/;
+const ANDROID_OFF = /^(view\.newTerminal|agent\.(claude|chat|codex|opencode|grok|cursor|antigravity|ollama|link|connect|install\.))/;
 const ANDROID_WHY = 'Not available on Android: agents run in Termux, from the Termux tab of the dock';
 const ANDROID_EXTERNAL = 'Not available on Android: FormSurface cannot open a layer in another app there';
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;

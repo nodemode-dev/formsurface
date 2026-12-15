@@ -1170,7 +1170,11 @@ async function boot(): Promise<void> {
     $<HTMLOptionElement>('k-method-traced').disabled = webgl;
     for (const id of ['d-path', 'k-method-traced']) $(id).title = webgl ? needsWebGpu : '';
     if (webgl && sel('k-method') === 'traced') $<HTMLSelectElement>('k-method').value = 'depth';
-    if (webgl && onAndroid()) status(t('This Android WebView offers WebGL 2, not WebGPU: painting, baking and export work, the path tracer and the ray-traced bake are off, and large textures are slower.'));
+    if (webgl && onAndroid()) {
+      const said = t('This Android WebView offers WebGL 2, not WebGPU: painting, baking and export work, the path tracer and the ray-traced bake are off, and large textures are slower.');
+      $('gpu-info').title = said;
+      status(said);
+    }
     syncBrush(); syncChannels(); syncBase(); syncView();
     if (sel('d-working') === 'acescg') engine.set_working_space('acescg');
     engine.set_cross_sets(checked('ts-cross'));

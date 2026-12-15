@@ -3,7 +3,7 @@
 :root[data-platform="android"] .cv-menubar { flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 :root[data-platform="android"] .cv-menubar::-webkit-scrollbar { display: none; }
 :root[data-platform="android"] .cv-menu-btn { flex: none; }
-:root[data-platform="android"] .topbar [data-cmd="view.terminal"], :root[data-platform="android"] .topbar [data-cmd="agent.claude"], :root[data-platform="android"] .topbar [data-cmd="agent.chat"] { display: none; }
+:root[data-platform="android"] .topbar [data-cmd="view.terminal"], :root[data-platform="android"] .topbar [data-cmd="agent.claude"], :root[data-platform="android"] .topbar [data-cmd="agent.chat"], :root[data-platform="android"] .topbar #agent-link { display: none; }
 
 :root[data-form="tablet"], :root[data-form="phone"] { --bar-h: 48px; }
 :root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { height: 40px; padding: 0 var(--space-3); font-size: var(--fs-13); }
@@ -14,7 +14,8 @@
 :root[data-form="tablet"] { --tools-w: 56px; --panel-w: 340px; }
 
 :root[data-form="phone"] .topbar .row, :root[data-form="phone"] .topbar .version, :root[data-form="phone"] .topbar #agent-label, :root[data-form="phone"] .topbar .sep { display: none; }
-:root[data-form="phone"] .topbar #export { gap: 0; font-size: 0; }
+:root[data-form="phone"] .topbar #export, :root[data-form="phone"] .topbar .brand { gap: 0; font-size: 0; margin-right: 0; }
+:root[data-form="phone"] .topbar [data-cmd="edit.palette"] { display: none; }
 :root[data-form="phone"] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-h) auto minmax(0, 1fr) minmax(0, 0.8fr) var(--fs-dock-h, 0px) var(--status-h); }
 :root[data-form="phone"] .app.is-panel-hidden { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-h) auto minmax(0, 1fr) 0 var(--fs-dock-h, 0px) var(--status-h); }
 :root[data-form="phone"][data-ft-dock="open"] .app { --fs-dock-h: min(var(--ft-dock-size), 50vh); --fs-dock-w: 0px; }
