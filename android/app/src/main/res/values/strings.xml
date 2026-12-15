@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormSurface</string>
+    <string name="engine_failed">FormSurface could not start its engine: %1$s</string>
+    <string name="webview_old">FormSurface needs a newer Android System WebView. Update it from the Play Store, then open FormSurface again.</string>
+    <string name="open_failed">FormSurface could not read that file. It opens glTF, GLB, OBJ, FBX, USD, USDA, USDC, USDZ, PLY and Collada meshes up to 1 GB.</string>
+</resources>
