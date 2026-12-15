@@ -18,7 +18,7 @@ An agent paints in the editor the person has open. Nothing reaches the editor un
 2. Press Agent link in the top bar.
 3. Start the agent in this folder. Claude Code reads `.mcp.json`, Codex reads `.codex/config.toml`, Cursor reads `.cursor/mcp.json`; each runs `./formsurface mcp`. `./formsurface claude` starts Claude Code already connected, with a 30 minute limit per tool call.
 
-To use an agent outside this folder, `./formsurface agents install` registers the server for your user with Claude Code, Codex, Cursor, Antigravity and Grok Build (Grok's entry goes in `~/.grok/config.toml`, backed up first; `--dry-run` first says what it would change). Inside the window, the agent dock (Ctrl+J, Cmd+J on a Mac) runs the same five programs in tabs, each connected with a token that ends when its tab closes, and opening one turns Agent link on.
+To use an agent outside this folder, `./formsurface agents install` registers the server for your user with Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build (Grok's entry goes in `~/.grok/config.toml` and OpenCode's in `~/.config/opencode/opencode.json`, each backed up first; `--dry-run` first says what it would change). Inside the window, the agent dock (Ctrl+J, Cmd+J on a Mac) runs the same six programs in tabs, each connected with a token that ends when its tab closes, and opening one turns Agent link on; it also runs Ollama with the model chosen in Preferences, Providers, and holds the Assistant, which drives the window's own commands through a language model provider. On Android the dock offers the Assistant, the agents Termux has, and Ollama by its address.
 
 ## The flow
 
