@@ -14,7 +14,8 @@ import { el, isMac, q, revealApp, setClass, setHidden, setText } from './dom';
 import { events } from './events';
 import { icon } from './icons';
 import { MenuBar, type MenuDef, type MenuItem } from './menu';
-import { MENUS_IN_WINDOW_KEY, NativeMenus, isMacDesktop, menusInWindow, textFieldFocused, wantsNativeMenus } from './native-menu';
+import { NativeMenus, isMacDesktop, textFieldFocused, wantsNativeMenus } from './native-menu';
+import { Titlebar, onLinuxDesktop } from './titlebar';
 import { toast } from './toast';
 import { CommandPalette } from './command-palette';
 import { Dialog } from './dialog';
@@ -34,7 +35,7 @@ const PANEL_KEY = 'formsurface.panel';
 const SWATCH_KEY = 'formsurface.swatches';
 const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
-const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
+const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
@@ -134,10 +135,12 @@ export class Shell {
   private native: NativeMenus | null = null;
   private quitDialog: Dialog | null = null;
   private readonly ownTabs: DockAppTab[];
+  private readonly titlebar: Titlebar;
   unsavedWork: () => boolean = () => false;
 
   constructor() {
     this.app = q(document, '.app');
+    this.titlebar = new Titlebar(q(this.app, '.topbar'));
     this.ownTabs = [{ id: 'assistant', label: t('Assistant'), icon: icon('sparkle', 14), mount: (host) => mountAssistant(host, this.commands, () => this.menuList, () => void this.preferences()) }];
     this.dock = new Dock(formsurfaceDock({
       ownTabs: () => this.ownTabs,
@@ -184,7 +187,7 @@ export class Shell {
   private menus(): MenuDef[] {
     const sample: MenuItem = { label: 'Sample Mesh', items: SAMPLES.map(([id]) => `file.sample.${id}`) };
     const exit: MenuItem[] = inTauri() ? ['-', 'file.exit'] : [];
-    const inWindow: MenuItem[] = isMacDesktop() ? ['-', 'view.menusInWindow'] : [];
+    const titlebar: MenuItem[] = onLinuxDesktop() ? ['-', 'view.desktopTitlebar'] : [];
     const demos: MenuItem[] = DEMOS.length ? [{ label: 'Demos', items: DEMOS.map((d) => d.command) }] : [];
     return [
       { label: 'File', items: ['file.home', '-', 'file.open', sample, '-', 'file.save', 'file.screenshot', '-', 'file.exportMaps', 'file.exportMesh', '-', 'file.close', ...exit] },
@@ -193,7 +196,7 @@ export class Shell {
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
       { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.opencode', 'agent.grok', 'agent.cursor', 'agent.antigravity', 'agent.ollama', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
-      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...inWindow] },
+      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...titlebar] },
       { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
@@ -212,10 +215,8 @@ export class Shell {
       { id: 'edit.paste', label: 'Paste', keys: ['Mod+V'], enabled: textFieldFocused, run: paste },
       { id: 'edit.selectAll', label: 'Select All', keys: ['Mod+A'], enabled: textFieldFocused, run: () => edit('selectAll') },
       { id: 'file.exit', label: 'Exit', keys: inTauri() && !isMacDesktop() ? ['Mod+Q'] : [], enabled: inTauri, run: () => { void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().close()).catch(fail); } },
-      { id: 'view.menusInWindow', label: 'Menus in Window', enabled: isMacDesktop, checked: menusInWindow, run: () => {
-        try { localStorage.setItem(MENUS_IN_WINDOW_KEY, menusInWindow() ? '0' : '1'); } catch { return; }
-        toast(t(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'), 'info');
-      } },
+      { id: 'view.desktopTitlebar', label: "Use the Desktop's Titlebar", enabled: () => this.titlebar.state.setting, checked: () => this.titlebar.state.desktop,
+        run: () => { void this.titlebar.useDesktopTitlebar(!this.titlebar.state.desktop); } },
       ...pickerThemes().map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
     );
   }

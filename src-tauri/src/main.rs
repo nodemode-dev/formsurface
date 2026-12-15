@@ -16,6 +16,7 @@ mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod text_edit;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -339,7 +340,9 @@ fn main() {
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,
-            ui_scale::ui_scale_set
+            ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]
@@ -401,6 +404,8 @@ fn main() {
                             .title("FormSurface")
                             .visible(reveal::BUILD_VISIBLE)
                             .background_color(reveal::BACKGROUND)
+                            .decorations(titlebar::decorated(&handle))
+                            .initialization_script(titlebar::script(&handle))
                             .inner_size(width, height)
                             .min_inner_size(MIN_LOGICAL.0, MIN_LOGICAL.1)
                             .center();
