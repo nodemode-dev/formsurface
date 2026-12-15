@@ -9,13 +9,13 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisco
 from fastapi.responses import FileResponse, StreamingResponse
 
 from app import outside_agents, window_key
-from app.agent import claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_terminal, config, events, external, keys, terminal
+from app.agent import claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_providers, cmd_terminal, config, events, external, keys, terminal
 from app.agent.commands import REGISTRY, CommandError, dispatch
 
 router = APIRouter()
 router.include_router(external.router)
 LOCAL = ("localhost", "127.0.0.1", "::1", "tauri.localhost")
-MODULES = (claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_terminal)
+MODULES = (claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_providers, cmd_terminal)
 TAB_HEADER = "x-formsurface-tab"
 WINDOW_ONLY = "This route belongs to the FormSurface window; an agent tab's token is not accepted here."
 

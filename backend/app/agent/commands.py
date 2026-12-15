@@ -19,7 +19,7 @@ class Spec:
 
 
 REGISTRY: dict[str, Spec] = {}
-TYPES = {"string": str, "integer": int, "boolean": bool, "object": dict}
+TYPES = {"string": str, "integer": int, "boolean": bool, "object": dict, "array": list}
 
 
 def command(cid: str, label: str, params: dict[str, dict] | None = None, description: str = "", mutates: bool = False) -> Callable:

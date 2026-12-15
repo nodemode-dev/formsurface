@@ -49,6 +49,23 @@ def load_prefs() -> dict:
     return value if isinstance(value, dict) else {}
 
 
+SECTIONS = ("providers", "assistant")
+
+
+def section(name: str) -> dict:
+    value = load_prefs().get(name) if name in SECTIONS else None
+    return value if isinstance(value, dict) else {}
+
+
+def save_sections(patch: dict) -> None:
+    unknown = sorted(set(patch) - set(SECTIONS))
+    if unknown:
+        raise ValueError(f"unknown section {', '.join(unknown)}")
+    with _lock:
+        merged = load_prefs() | {k: v for k, v in patch.items() if isinstance(v, dict)}
+        _prefs_path().write_text(json.dumps(merged, indent=1), encoding="utf-8")
+
+
 def save_prefs(values: dict) -> dict:
     with _lock:
         merged = load_prefs() | {k: v for k, v in values.items() if isinstance(v, (str, int, float, bool))}
