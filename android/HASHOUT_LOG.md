@@ -2,6 +2,10 @@
 
 Decisions, reasons and anything left out, newest first. Times are US Eastern.
 
+## 0.72.1 (2026-12-16): the build on a clean runner
+
+- `setup/android_wheels.py` takes the Chaquopy runtime zip from Maven Central and, when that fails, from Google's mirror of Maven Central, and checks it against a pinned SHA-256 for 3.13.16-0 either way. In the first formai-build run 37 Android builds asked Maven Central for the same zip at once and several got 429 Too Many Requests (once 404); the mirror serves the identical file, so the hash keeps the second source honest.
+
 ## 0.72.0 (2026-12-15): FormSurface for Android
 
 - The shell is FormPDF's, as FormRig and FormPath carry it, with FormSurface's names: `ai.nodemode.formsurface` (the `catalog.identifier` in formcompiler's `apps/formsurface.json`), minSdk 34, targetSdk and compileSdk 35, arm64-v8a, AGP 8.13.2, Kotlin 2.2.21, Chaquopy 17.2.0 with Python 3.13, Gradle 8.14.3, Java 17.
