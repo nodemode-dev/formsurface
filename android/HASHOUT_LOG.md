@@ -5,6 +5,7 @@ Decisions, reasons and anything left out, newest first. Times are US Eastern.
 ## 0.72.1 (2026-12-16): the build on a clean runner
 
 - `setup/android_wheels.py` takes the Chaquopy runtime zip from Maven Central and, when that fails, from Google's mirror of Maven Central, and checks it against a pinned SHA-256 for 3.13.16-0 either way. In the first formai-build run 37 Android builds asked Maven Central for the same zip at once and several got 429 Too Many Requests (once 404); the mirror serves the identical file, so the hash keeps the second source honest.
+- `setup/build_android` runs `setup/install_engine` itself when the WebAssembly engine is not built and `wasm-bindgen` is missing, the way it adds the aarch64 Rust target and installs the NDK, and stops only if `wasm-bindgen` is still not on PATH after that. On formcompiler's clean runner it had stopped at "wasm-bindgen is not on PATH; run setup/install_engine first".
 
 ## 0.72.0 (2026-12-15): FormSurface for Android
 
