@@ -2,6 +2,15 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.72.1 · 2026-12-16
+
+A small fix release.
+
+### Fixed
+
+- The Android app builds again: the Python runtime it is built with now also comes from a second, identical source when the first is busy, and is checked against a fixed fingerprint either way.
+- The Android app builds on a fresh build machine: the build now sets up the tools for the paint engine itself when they are missing, instead of stopping.
+
 ## 0.72.0 · 2026-12-15
 
 FormSurface comes to Android, language model providers and an Assistant join the agent dock, OpenCode and Ollama run beside the other agent programs, and on Linux and Windows FormSurface draws its own titlebar with the menus inside it.
