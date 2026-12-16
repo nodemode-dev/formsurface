@@ -2,6 +2,28 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.72.0 (2026-12-15): titlebar and menus (`index.html`, `src/shell/titlebar.ts`, `src/shell/native-menu.ts`, `src/styles/app.css`)
+
+- The boot script decides before the first paint: macOS in the desktop app gets `has-overlay-titlebar` and `has-native-menus` (the menus are never drawn in the window, even if the native menu fails to build; `native-menu.ts` no longer removes the class); Linux and Windows get `has-own-titlebar` unless the shell said `desktop`, and Linux `has-resize-edges`. Menus in Window and its key are gone.
+- The caption buttons, the centred title and the resize edges are static markup in `index.html`, styled in `app.css` (loaded in the head), so they hold their place from the first paint. The same drag-region script the macOS overlay used marks the empty titlebar, which also gives double-click to maximise.
+- `titlebar.ts` only wires clicks, the maximised state (`is-maximized`, the restore glyph) and the title from `document.title`, and asks the shell for the Linux setting.
+
+## 0.72.0 (2026-12-15): providers, the Assistant and the dock (`src/shell/providers.ts`, `providers-prefs.ts`, `assistant.ts`, `dock-adapter.ts`)
+
+- Preferences gains a Providers section; each change saves at once, like the theme. The Assistant is an own tab of the dock module (module unchanged, hash-locked), opened from Window, Assistant by clicking its tab.
+- OpenCode and Ollama are extra program kinds of the adapter; Grok's label comes from the adapter's `strings`. The dock's first-run tour text still names four programs (module strings, English only).
+
+## 0.72.0 (2026-12-15): Android (`src/shell/android.ts`, `termux.ts`, `ollama-tab.ts`, `src/styles/android.css`, `src/ui/api.ts`, `src/main.ts`)
+
+- `data-platform` and `data-form` are set in the boot script from `__FORM_PLATFORM__`, so the layout is right on the first paint; `android.ts` repaints them on `form-platform`. Tablet: touch sizes and a wider panel. Phone: one column (tools as a row, viewport, panel, dock, status), the dock always at the bottom.
+- The full menu row stays on every form factor and scrolls sideways; on a phone the agent buttons, Agent link, the palette button, the version and the texture size label leave the row to give it room. Checked at 400 px wide in headless Chrome: nine menus, row 503 px of content in 272 px, scrolling.
+- Exports to the service are offered to the device after they are written (`saveFolder`); blob downloads (screenshot, layer, mask, asset) are routed to `saveData` by a wrapper on `HTMLAnchorElement.click`, Android only.
+- On WebGL 2 the status line and the GPU readout's tooltip say what is off and slower. The GPU failure notice names the WebView instead of desktop browsers.
+
+## 0.72.0 (2026-12-15): translations (`src/i18n/more19`)
+
+- 79 new strings in `strings.json` and in all 25 tables of `more19`, which the loader reads after `more18`; es-MX and fr-CA carry full copies. Placeholders checked to match in every table. Translations are mine; no native speaker has read them. The old Grok sentences' keys are left in their tables, unused.
+
 ## 0.69.0 (2026-11-30): bar menus open below the bar's bottom edge (`src/shell/menu.ts`)
 
 - The bar buttons are shorter than the title bar and centred in it, so `r.bottom + 4` from the button put a menu's top at 40 in a bar whose bottom edge (`.cv-menubar`) is at 43: the menu covered the bar's last pixels and its border. Measured in headless Chromium at 1280x800 and 1000x480. `MenuBar.open` now opens at `Math.max(r.bottom + 4, barFloor())`, the same floor right-click menus use, so every menu's top is 47 there. Removed:

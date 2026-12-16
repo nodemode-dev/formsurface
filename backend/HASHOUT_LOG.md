@@ -2,6 +2,32 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.72.0 (2026-12-15): the shared key store (`app/form_secrets.py`, `app/agent/keys.py`, `requirements*.txt`)
+
+- `form_secrets.py` is the sprint's shared copy, unchanged. `keys.py` is the only door to it: `start()` runs in the router's lifespan before any key is read (on Android, `formsurface_android.start` runs it first with the Keystore-wrapped data key, and the lifespan skips it). FormSurface kept no keys before this release, so there is nothing to migrate.
+- `cryptography` (50.0.2, the version already frozen in through PyJWT) and `keyring` 25.7.0 are required in `requirements.txt` and `requirements_macos.txt`; the freeze collects keyring's backends. THIRD-PARTY-NOTICES.txt gained keyring, jaraco.classes, jaraco.context, jaraco.functools, more-itertools, SecretStorage, jeepney and pywin32-ctypes (rendered by `setup/notices.py`'s own renderer, so the shared-text numbers moved); NOTICE lists them.
+- Seen here with no keychain (keyring's fail backend): `secrets.sealed` written 0600 in the data folder, its key in `$XDG_CONFIG_HOME/formsurface/secrets.key`, a key read back, deleted and gone.
+
+## 0.72.0 (2026-12-15): providers and the Assistant (`app/agent/providers.py`, `app/agent/cmd_providers.py`, `app/agent/config.py`)
+
+- C2's shape is stored in `prefs.json` beside the scalar preferences, as the `providers` and `assistant` sections (`config.section`, `config.save_sections`); `prefs.get` and `prefs.set` still see only their four keys.
+- The window reaches it over the command bus, which is window-key only and refuses agent tab tokens, so no agent can read or set a provider key. `providers.get` returns `present` and the last four characters, never a key. `commands.TYPES` gained `array` for `assistant.ask`.
+- `providers.py` follows formrig's: the nine presets, OpenCode at `https://opencode.ai/inference/openai/v1` with its model list at `/inference/v1/models`, `gpt-` models on `/responses`, Anthropic-compatible ones on `/inference/anthropic/v1/messages`, a stored `/zen/v1` kept. A key goes only over https or to loopback; Ollama or LM Studio on the network over plain http works without a key. FormSurface has no Local only mode, so formrig's outbound gate is not carried.
+- The Assistant's tools are the window's menu commands with no required parameters, minus the ones that open dialogs, agents or the app's own panes (`LEFT_OUT` in `shell/assistant.ts`) and those marked risky; the engine keeps eight conversations.
+
+## 0.72.0 (2026-12-15): OpenCode, Ollama and Grok Build (`app/agent/agent_extra.py`, `app/agent/agent_programs.py`, `setup/agents.py`)
+
+- `agent_lookup.py` stays the family's 1.2.0 byte for byte; `agent_extra.register` adds `opencode` and `ollama` to its table at import and renames Grok's title to Grok Build, so its sentences say Grok Build too.
+- An OpenCode tab gets its own folder under `agent-tabs/opencode/` with an `opencode.json` holding `formsurface_tab` (command, environment with the tab token, enabled), pointed at by `OPENCODE_CONFIG`; the folder goes when the tab closes. An Ollama tab runs `ollama run` with the model chosen for the Ollama provider, else the first model `ollama list` shows, else `ollama list`; it has no MCP entry. When the program is missing but a server answers at the provider's address, its row says so.
+- `agents install` writes `mcp.formsurface` into `~/.config/opencode/opencode.json` (`$XDG_CONFIG_HOME` honoured), keeps every other entry, backs the file up, and leaves alone an entry it did not write. Seen here with a sandbox HOME: written, then "already" on a second run.
+
+## 0.72.0 (2026-12-15): the engine on Android (`formsurface_android.py`, `app/agent/android.py`, `app/ocio.py`, `requirements_android.txt`)
+
+- `formsurface_android.start(home, secret_key)` sets the data folder (`files/FormSurface`), the static window, the notices and `FORMSURFACE_PLATFORM=android`, starts the keys with the Keystore key, then serves uvicorn on a free loopback port in a thread (h11, wsproto) and answers the address and `window_key.KEY`. `FORMSURFACE_WINDOW_KEY_STDOUT=1` keeps the claim link quiet.
+- `commands.dispatch` refuses the terminal, Claude Code, Chat and agent program commands on Android with one sentence (501); `agents.status` reports only the contract there. OpenColorIO has no Android build, so `ocio.load` says so in FormSurface's words; the viewport's own color management still works.
+- Seen here: started with a random 32-byte key, health answered, `terminal.open` refused with the sentence, a provider key sealed in `secrets.sealed` with no key file written, stopped.
+- The packaged `formsurface-engine` takes `mcp` as well as `--mcp`, and from source finds the repository's `mcp/` folder; `formsurface_engine.py mcp` answered `initialize` (2025-06-18, server formsurface) and `tools/list` (68 tools).
+
 ## 0.71.0 (2026-12-11): agents install registers FormSurface with Grok Build (`setup/agents.py`)
 
 - `install_grok` writes `[mcp_servers.formsurface]` with `command`, `args` and `enabled = true` into Grok Build's user file, `~/.grok/config.toml` (`$GROK_HOME/config.toml` when GROK_HOME is set; on Windows HOME is the user folder). Format from xai-org/grok-build's docs (`07-mcp-servers.md`). Same approach as formlit 0.59.0.

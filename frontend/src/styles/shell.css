@@ -58,6 +58,10 @@ body { font-size: var(--fs-12); line-height: 1.35; -webkit-font-smoothing: antia
 @media (max-width: 1319px) { html.has-overlay-titlebar:is(:lang(ru), :lang(uk), :lang(nl), :lang(hu), :lang(es), :lang(ja), :lang(cs)):not(.has-native-menus) .topbar #export { gap: 0; font-size: 0; } }
 @media (max-width: 1219px) { html.has-overlay-titlebar:is(:lang(ru), :lang(uk), :lang(nl), :lang(hu), :lang(es), :lang(ja), :lang(cs)):not(.has-native-menus) .topbar .row label { font-size: 0; } html.has-overlay-titlebar:is(:lang(ru), :lang(uk), :lang(nl), :lang(hu), :lang(es), :lang(ja), :lang(cs)):not(.has-native-menus) .cv-menu-btn { padding: 0 6px; } }
 @media (max-width: 1129px) { html.has-overlay-titlebar:is(:lang(ru), :lang(uk), :lang(nl), :lang(hu), :lang(es), :lang(ja), :lang(cs)):not(.has-native-menus) .topbar .brand { gap: 0; font-size: 0; } }
+@media (max-width: 1419px) { html.has-own-titlebar .topbar .version { display: none; } }
+@media (max-width: 1369px) { html.has-own-titlebar .topbar #agent-label { display: none; } }
+@media (max-width: 1269px) { html.has-own-titlebar .topbar #export { gap: 0; font-size: 0; } }
+@media (max-width: 1219px) { html.has-own-titlebar .topbar .row label { font-size: 0; } html.has-own-titlebar .cv-menu-btn { padding: 0 6px; } }
 
 #overlay-root { position: fixed; inset: 0; z-index: var(--z-overlay-root); pointer-events: none; }
 #overlay-root > * { pointer-events: auto; }

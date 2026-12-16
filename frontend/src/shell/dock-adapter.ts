@@ -1,18 +1,20 @@
-import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal } from '../dock/adapter';
+import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockKind, DockTerminal } from '../dock/adapter';
 import { jsonLegacy } from '../dock/state';
 import { api, ApiError } from './api';
+import { onAndroid } from './android';
 import { ChatPane } from './chat-pane';
 import { isMac } from './dom';
 import { onLanguage, t } from '../i18n';
 import { keyMessage } from './window-key';
 
-export type AgentKind = 'antigravity' | 'grok';
+export type AgentKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 export const DOCK_STORE = 'formsurface.agentDock';
 const CONTRACT = '2.3.0';
 const EXIT = '{"type": "exit"}';
 const LEAD = "Ask Claude about your model in the line below: texture a material, set up layers, bake maps, export. It works through FormSurface's tools, every change shows here and in the viewport, and each one can be undone.";
 
 export interface DockHost {
+  ownTabs(): DockAppTab[];
   linkAgent(): void;
   context(): string;
   fail(err: unknown): void;
@@ -93,7 +95,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
   };
   return {
     words: { app: 'FormSurface', noun: 'model', lead: LEAD, example: 'give the body a worn painted metal look', start: './formsurface' },
-    strings: { consentAlwaysAll: 'Always allow this tool for outside agents' },
+    strings: { consentAlwaysAll: 'Always allow this tool for outside agents', grok: 'Grok Build' },
     consent: { subscribe: watchConsent, answer: answerConsent },
     placement: {
       mode: 'own',
@@ -103,7 +105,7 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
     isDockChord: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyJ',
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.altKey && (e.code === 'KeyJ' || e.code === 'KeyK' || (!e.shiftKey && e.key === ',')),
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
+    tabs: () => ({ builtin: onAndroid() ? [] : ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: host.ownTabs() }),
     classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english),
     onTheme: (handler) => {

@@ -41,6 +41,9 @@ The service is frozen with PyInstaller `--onefile` (`setup/freeze_backend`). The
 | pywinpty 3.0.5 (Windows) | MIT |
 | pywin32 (Windows, a dependency of mcp) | PSF-2.0 |
 | truststore, httpcore2 (dependencies of httpx2) | MIT (truststore), BSD-3-Clause (httpcore2) |
+| cryptography 50.0.2 and keyring 25.7.0 (the shared key store, `backend/app/form_secrets.py`, since 0.72.0), with jaraco.classes, jaraco.context, jaraco.functools and more-itertools | Apache-2.0 OR BSD-3-Clause (cryptography), MIT (keyring and the others) |
+| SecretStorage and jeepney (Linux, keyring's Secret Service backend) | BSD-3-Clause (SecretStorage), MIT (jeepney) |
+| pywin32-ctypes (Windows, keyring's Credential Manager backend) | BSD-3-Clause |
 
 ## Desktop shell: crates under other licences
 

@@ -8,9 +8,17 @@
     (function () {
       var root = document.documentElement;
       root.classList.add('shell-pending');
-      if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) root.classList.add('has-overlay-titlebar');
+      var shell = '__TAURI_INTERNALS__' in window, bar = window.__FORMSURFACE_TITLEBAR, plat = window.__FORM_PLATFORM__;
+      if (plat && plat.os === 'android') {
+        root.setAttribute('data-platform', 'android');
+        root.setAttribute('data-form', plat.form === 'desktop' || plat.form === 'tablet' ? plat.form : 'phone');
+      }
+      if (shell && (bar === 'macos' || /Mac/.test(navigator.platform))) root.classList.add('has-overlay-titlebar', 'has-native-menus');
+      else if (shell && bar !== 'desktop') {
+        root.classList.add('has-own-titlebar');
+        if (/Linux/.test(navigator.platform)) root.classList.add('has-resize-edges');
+      }
       try {
-        if (root.classList.contains('has-overlay-titlebar') && localStorage.getItem('formsurface.menusInWindow') !== '1') root.classList.add('has-native-menus');
         var lang = localStorage.getItem('formsurface.language');
         if (lang && lang !== 'en') { root.classList.add('i18n-pending'); root.lang = lang; }
       } catch (e) { root.classList.remove('i18n-pending'); }
@@ -91,6 +99,7 @@
   </style>
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/app.css">
+  <link rel="stylesheet" href="/src/styles/android.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -141,25 +150,31 @@
     <div class="row" style="grid-template-columns:auto 96px;width:auto;gap:6px"><label for="tex-size">Texture</label>
       <select id="tex-size"><option value="1024">1024</option><option value="2048" selected>2048</option><option value="4096">4096</option></select>
     </div>
-    <div class="spacer"></div>
+    <div class="spacer"><span class="fs-tb-title" translate="no">FormSurface</span></div>
     <button class="icon-btn" data-cmd="edit.palette" title="Command Palette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
     <button class="icon-btn" data-cmd="view.terminal" title="Terminal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/></svg></button>
     <button class="icon-btn" data-cmd="agent.claude" title="Claude Code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7.5" width="16" height="12" rx="4"/><path d="M12 7.5V4.5"/><circle cx="12" cy="3.6" r="1.1"/><circle cx="9.3" cy="13.3" r="1.35" fill="currentColor" stroke="none"/><circle cx="14.7" cy="13.3" r="1.35" fill="currentColor" stroke="none"/><path d="M2 12.2v2.8M22 12.2v2.8"/></svg></button>
     <button class="icon-btn" data-cmd="agent.chat" title="Chat with Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h12a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-3.5 3.5h-6.5L7 21v-3.5H6A3.5 3.5 0 0 1 2.5 14V8A3.5 3.5 0 0 1 6 4.5z"/><circle cx="9.2" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     <button class="icon-btn" data-cmd="file.preferences" title="Preferences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
-    <button class="btn" id="agent-link" aria-pressed="false" title="Let MCP agents (Claude Code, Codex, Cursor, Antigravity, Grok) drive this editor through the local service"><svg><use href="#i-link"/></svg><span id="agent-label">Agent link off</span></button>
+    <button class="btn" id="agent-link" aria-pressed="false" title="Let MCP agents (Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity) drive this editor through the local service"><svg><use href="#i-link"/></svg><span id="agent-label">Agent link off</span></button>
     <button class="btn" id="screenshot" title="Save a PNG of the viewport"><svg><use href="#i-frame"/></svg>Screenshot</button>
     <button class="btn" id="save-project" title="Save textures to the local FormSurface service"><svg><use href="#i-save"/></svg>Save</button>
     <button class="btn primary" id="export" title="Export texture maps as PNG"><svg><use href="#i-export"/></svg>Export maps</button>
     <span class="version" id="version"></span>
     <input type="file" id="mesh-file" accept=".glb,.gltf,.obj,.fbx,.usd,.usda,.usdc,.usdz,.ply,.dae" hidden>
     <input type="file" id="image-file" accept="image/*" hidden>
+    <div class="fs-caption" role="group" aria-label="Window">
+      <button type="button" class="fs-caption-btn" data-cap="min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button type="button" class="fs-caption-btn" data-cap="max" title="Maximize" aria-label="Maximize"><svg class="fs-cap-max" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><svg class="fs-cap-restore" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button type="button" class="fs-caption-btn is-close" data-cap="close" title="Close" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
   </header>
+  <div class="fs-resize-edges" aria-hidden="true"><div class="fs-edge" data-edge="North"></div><div class="fs-edge" data-edge="South"></div><div class="fs-edge" data-edge="East"></div><div class="fs-edge" data-edge="West"></div><div class="fs-edge" data-edge="NorthEast"></div><div class="fs-edge" data-edge="NorthWest"></div><div class="fs-edge" data-edge="SouthEast"></div><div class="fs-edge" data-edge="SouthWest"></div></div>
   <script>
-    if (document.documentElement.classList.contains('has-overlay-titlebar')) {
+    if (/(^| )has-(overlay|own)-titlebar( |$)/.test(document.documentElement.className)) {
       var bar = document.querySelector('.topbar');
-      [bar].concat(Array.prototype.slice.call(bar.querySelectorAll('.spacer, .sep, .version'))).forEach(function (n) { n.setAttribute('data-tauri-drag-region', ''); });
+      [bar].concat(Array.prototype.slice.call(bar.querySelectorAll('.spacer, .sep, .version, .fs-tb-title'))).forEach(function (n) { n.setAttribute('data-tauri-drag-region', ''); });
     }
   </script>
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formsurface_background">#000000</color>
+
+    <style name="Theme.Formsurface" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formsurface_background</item>
+        <item name="android:statusBarColor">@color/formsurface_background</item>
+        <item name="android:navigationBarColor">@color/formsurface_background</item>
+        <item name="colorPrimary">@color/formsurface_background</item>
+        <item name="colorAccent">#F58F7C</item>
+    </style>
+</resources>

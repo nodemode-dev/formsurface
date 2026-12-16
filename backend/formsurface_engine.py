@@ -23,7 +23,7 @@ def resource_dir() -> str:
 def selfcheck() -> int:
     info = {"python": sys.version.split()[0]}
     missing = []
-    for name in ("fastapi", "uvicorn", "httpx", "mcp", "PyOpenColorIO", "app.main", "app.agent.router", "app.agent.terminal"):
+    for name in ("fastapi", "uvicorn", "httpx", "mcp", "PyOpenColorIO", "cryptography", "keyring", "app.main", "app.agent.router", "app.agent.terminal"):
         try:
             __import__(name)
         except Exception as exc:
@@ -54,6 +54,8 @@ def free_port() -> int:
 
 def run_mcp() -> int:
     folder = os.path.join(resource_dir(), "mcp")
+    if not os.path.isfile(os.path.join(folder, "server.py")):
+        folder = os.path.join(os.path.dirname(resource_dir()), "mcp")
     sys.path.insert(0, folder)
     sys.argv = [os.path.join(folder, "server.py")]
     runpy.run_path(sys.argv[0], run_name="__main__")
@@ -174,7 +176,7 @@ def stop_on_request(app) -> None:
 def main() -> int:
     if "--selfcheck" in sys.argv:
         return selfcheck()
-    if "--mcp" in sys.argv:
+    if "--mcp" in sys.argv or sys.argv[1:2] == ["mcp"]:
         return run_mcp()
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):

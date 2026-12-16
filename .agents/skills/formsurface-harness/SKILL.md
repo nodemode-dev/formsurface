@@ -1,9 +1,9 @@
 ---
 name: formsurface-harness
-description: Use when building, fixing or extending the FormSurface repo, the Form family 3D texture painter (Rust wgpu engine in WebAssembly, TypeScript and Vite editor, FastAPI service, MCP server). Use whenever work touches the FormSurface repo, including continue formsurface, fix formsurface painting, brush or stroke bugs, projection painting, seams, layers, blend modes, undo, the PBR viewport, export maps, mesh import, the agent link relay, formsurface MCP tools, formsurface releases, the planning sidecar, or Substance Painter parity rows. Also trigger on fs-engine, fs-core, setup/build_engine, ./formsurface mcp or formsurface-harness. Not for using FormSurface to paint a model through MCP, which is the formsurface-painting skill, and not for FormVis or FormCut.
+description: Use when building, fixing or extending the FormSurface repo, the Form family 3D texture painter (Rust wgpu engine in WebAssembly, TypeScript and Vite editor, FastAPI service, MCP server, Android app). Use whenever work touches the FormSurface repo, including continue formsurface, fix formsurface painting, brush or stroke bugs, projection painting, seams, layers, blend modes, undo, the PBR viewport, export maps, mesh import, the agent link relay, formsurface MCP tools, formsurface for Android, providers and the Assistant, the titlebar and menus, formsurface releases, the planning sidecar, or Substance Painter parity rows. Also trigger on fs-engine, fs-core, setup/build_engine, ./formsurface mcp or formsurface-harness. Not for using FormSurface to paint a model through MCP, which is the formsurface-painting skill, and not for FormVis or FormCut.
 license: Apache-2.0
 metadata:
-  version: "0.71.0"
+  version: "0.72.0"
   author: nodemode-ai
 ---
 
@@ -19,6 +19,8 @@ native/fs-engine   wgpu 30 on WebGPU: paint pass, apply, composite, dilation, PB
 frontend/          vanilla TS + Vite; calls the Engine class from frontend/src/engine/pkg
 backend/app        FastAPI on 127.0.0.1:8766: projects, exports, /api/live relay, /api/agent
 mcp/server.py      MCPServer (mcp 2.3.0) over stdio, tools call /api/agent
+src-tauri          desktop shell: own titlebar on Linux and Windows, global menu on macOS, formsurface mcp handover
+android            Kotlin shell: Chaquopy runs backend/formsurface_android.py, a WebView shows the window
 ```
 
 The editor never paints. Pointer samples go to `stroke_begin`, `stroke_to` and `stroke_end`; the engine raycasts through its BVH, spaces stamps in world units and paints in UV space on the GPU. Agents reach the same engine calls through the relay, so a hand stroke and an agent stroke are the same operation and undo covers both.
@@ -31,6 +33,7 @@ The editor never paints. Pointer samples go to `stroke_begin`, `stroke_to` and `
 | Editor UI, panels, pointer handling, mesh loaders, DOM stability, the Agent link button | `sub-skills/editor/SUB-SKILL.md` |
 | FastAPI service, the WebSocket relay, MCP tools, `.mcp.json`, `./formsurface mcp` | `sub-skills/service-mcp/SUB-SKILL.md` |
 | Versions, commits, the two zips, the planning sidecar, parity grading, skill packs | `sub-skills/release/SUB-SKILL.md` |
+| Android (`android/`, `setup/build_android`), providers and the Assistant, OpenCode, Ollama and Termux agents, the titlebar and menus per system | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 Load one specialist for a narrow change; for a feature that crosses layers (a new engine capability exposed to agents, for example) load engine, then editor, then service-mcp, in that order, because each layer consumes the one before it.
 

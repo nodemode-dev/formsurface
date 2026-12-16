@@ -27,7 +27,7 @@ Home is the start screen over the project library. It follows the Form family's 
 
 ## The menu bar and quitting
 
-One list in `frontend/src/shell/app-shell.ts` feeds the menu bar in the window, the command palette and, in the desktop app on macOS, the native menu bar. The order is File, Edit, Tools, Layer, Bake, Agent, View, Window, Help. Menus in Window (View menu, macOS desktop only) keeps the bar in the window. In the desktop app Quit, Cmd+Q and the window's close button ask first only when the open document has changes that are not saved; the window title marks such a document with a dot.
+One list in `frontend/src/shell/app-shell.ts` feeds the menu bar in the window, the command palette and, in the desktop app on macOS, the native menu bar. The order is File, Edit, Tools, Layer, Bake, Agent, View, Window, Help. On macOS the menus are only in the menu bar at the top of the screen. On Linux and Windows the bar sits in FormSurface's own titlebar, beside the minimise, maximise and close buttons; on Linux, View, Use the Desktop's Titlebar brings the desktop's titlebar back with the menus in a row under it. On Android the full row shows on every screen size and scrolls sideways on a phone. In the desktop app Quit, Cmd+Q and the window's close button ask first only when the open document has changes that are not saved; the window title marks such a document with a dot.
 
 ## Contract for changes here
 

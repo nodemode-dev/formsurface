@@ -2,6 +2,27 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.72.0 · 2026-12-15
+
+FormSurface comes to Android, language model providers and an Assistant join the agent dock, OpenCode and Ollama run beside the other agent programs, and on Linux and Windows FormSurface draws its own titlebar with the menus inside it.
+
+### Added
+
+- FormSurface for Android (Android 14 and newer, arm64): the same window and engine in an Android app. Wide windows with a mouse get the desktop layout, tablets a touch-sized one and phones a single column, and the full menu row is on every size, scrolling sideways on a narrow phone. Painting runs on the GPU through WebGPU where the Android System WebView offers it and WebGL 2 otherwise; on WebGL 2 the path tracer and the ray-traced bake are off and large textures are slower, and the status bar says so. Meshes open from the Files app or from Share, exports are copied to a folder you pick, and screenshots and single files are saved where you choose.
+- On Android, Claude Code, Codex, OpenCode and Grok Build run in Termux: the dock's Termux tab lists the ones Termux has and starts them, or shows the two steps Termux needs first. Ollama is reached by its address, on another computer or in Termux.
+- Preferences, Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, and any OpenAI-compatible address of your own, each with its model (typed, or picked from its list) and its key.
+- The Assistant (Window, Assistant), a tab of the agent dock: ask it in words and it runs FormSurface's own commands, the ones in the menus, in the open window, where you see every change and can undo it. It is off until you turn it on in Preferences, Providers.
+- OpenCode and Ollama in the agent dock, the Agent menu and the Install commands. An OpenCode tab is connected to FormSurface's tools on its own; an Ollama tab runs the model chosen for Ollama in Preferences, Providers. `./formsurface agents install` registers FormSurface with OpenCode too.
+- Linux and Windows: FormSurface's own titlebar, with the app icon, the menus, the project's name, and minimise, maximise or restore and close. Drag it by its empty space, double-click it to maximise, and on Linux resize the window from any edge.
+- Linux: View, Use the Desktop's Titlebar brings back your desktop's titlebar, with the menus in a row under it.
+- The installed desktop app answers `formsurface mcp`: its MCP server starts on stdio with no window.
+
+### Changed
+
+- Grok is shown as Grok Build everywhere.
+- macOS: the menus are only in the menu bar at the top of the screen. Menus in Window is gone.
+- Keys for language model providers are kept in your system's password store; where there is none, in an encrypted file only your account can read, with its key kept apart in your config folder. A key is sent only to its own provider's address.
+
 ## 0.71.0 · 2026-12-11
 
 `./formsurface agents install` registers FormSurface with Grok Build too.

@@ -154,6 +154,7 @@
     {
       "name": "formsurface-harness",
       "sub_skills": [
+        "android-providers-menus",
         "editor",
         "engine",
         "release",
@@ -176,9 +177,12 @@
       "terminal",
       "claude-code",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok"
+      "ollama",
+      "assistant"
     ]
   },
   "extensions": null

@@ -2,7 +2,14 @@ import '../styles/shell.css';
 import '../styles/chat.css';
 import '../dock/dock.css';
 import '../styles/dock-tokens.css';
+import '../styles/assistant.css';
 import { Dock } from '../dock/dock';
+import type { DockAppTab } from '../dock/adapter';
+import { mountAssistant } from './assistant';
+import { providersSection } from './providers-prefs';
+import { onAndroid } from './android';
+import { mountTermux } from './termux';
+import { mountOllama } from './ollama-tab';
 import { formsurfaceDock, type AgentKind } from './dock-adapter';
 import { api } from './api';
 import { Commands, comboOf, formatKeys, type Command } from './commands';
@@ -10,7 +17,8 @@ import { el, isMac, q, revealApp, setClass, setHidden, setText } from './dom';
 import { events } from './events';
 import { icon } from './icons';
 import { MenuBar, type MenuDef, type MenuItem } from './menu';
-import { MENUS_IN_WINDOW_KEY, NativeMenus, isMacDesktop, menusInWindow, textFieldFocused, wantsNativeMenus } from './native-menu';
+import { NativeMenus, isMacDesktop, textFieldFocused, wantsNativeMenus } from './native-menu';
+import { Titlebar, onLinuxDesktop } from './titlebar';
 import { toast } from './toast';
 import { CommandPalette } from './command-palette';
 import { Dialog } from './dialog';
@@ -30,8 +38,11 @@ const PANEL_KEY = 'formsurface.panel';
 const SWATCH_KEY = 'formsurface.swatches';
 const SWATCH_LOCK_KEY = 'formsurface.swatchesLocked';
 const SWATCHES = 12;
-const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.menusInWindow', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
+const HOME_MENU = new Set(['file.home', 'file.open', 'file.preferences', 'file.exit', 'edit.palette', 'edit.shortcuts', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', 'agent.connect', 'help.about']);
 const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectAll']);
+const ANDROID_OFF = /^(view\.newTerminal|agent\.(claude|chat|codex|opencode|grok|cursor|antigravity|ollama|link|connect|install\.))/;
+const ANDROID_WHY = 'Not available on Android: agents run in Termux, from the Termux tab of the dock';
+const ANDROID_EXTERNAL = 'Not available on Android: FormSurface cannot open a layer in another app there';
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
 interface DesktopEntry { outcome: string; appimage: boolean; enabled: boolean; path: string }
@@ -106,7 +117,7 @@ const SAMPLES: Array<[string, string]> = [
   ['sets', 'Figure with Three Texture Sets'], ['pair', 'Sphere Pair with High-Poly'], ['uv2', 'Sphere with a second UV channel'],
 ];
 
-const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 
 const PANEL_TABS: Array<{ id: string; label: string; sections: string[] }> = [
   { id: 'paint', label: 'Paint', sections: ['Brush', 'Symmetry', 'Stencil', 'Path', 'Text', 'Material'] },
@@ -129,11 +140,21 @@ export class Shell {
   private readonly menuBar: MenuBar;
   private native: NativeMenus | null = null;
   private quitDialog: Dialog | null = null;
+  private readonly ownTabs: DockAppTab[];
+  private readonly titlebar: Titlebar;
   unsavedWork: () => boolean = () => false;
 
   constructor() {
     this.app = q(document, '.app');
+    this.titlebar = new Titlebar(q(this.app, '.topbar'));
+    this.ownTabs = [{ id: 'assistant', label: t('Assistant'), icon: icon('sparkle', 14), mount: (host) => mountAssistant(host, this.commands, () => this.menuList, () => void this.preferences()) }];
+    if (onAndroid()) {
+      this.ownTabs.push({ id: 'termux', label: 'Termux', icon: icon('terminal', 14), mount: mountTermux },
+        { id: 'ollama', label: 'Ollama', icon: icon('agent', 14), mount: (host) => mountOllama(host, () => void this.preferences()) });
+      this.commands.blocked = (cmd) => (ANDROID_OFF.test(cmd.id) ? t(ANDROID_WHY) : cmd.id === 'layer.editExternal' ? t(ANDROID_EXTERNAL) : '');
+    }
     this.dock = new Dock(formsurfaceDock({
+      ownTabs: () => this.ownTabs,
       linkAgent: () => this.linkAgent(),
       context: () => {
         const set = document.querySelector('.set-row.active .name')?.textContent ?? '';
@@ -177,7 +198,7 @@ export class Shell {
   private menus(): MenuDef[] {
     const sample: MenuItem = { label: 'Sample Mesh', items: SAMPLES.map(([id]) => `file.sample.${id}`) };
     const exit: MenuItem[] = inTauri() ? ['-', 'file.exit'] : [];
-    const inWindow: MenuItem[] = isMacDesktop() ? ['-', 'view.menusInWindow'] : [];
+    const titlebar: MenuItem[] = onLinuxDesktop() ? ['-', 'view.desktopTitlebar'] : [];
     const demos: MenuItem[] = DEMOS.length ? [{ label: 'Demos', items: DEMOS.map((d) => d.command) }] : [];
     return [
       { label: 'File', items: ['file.home', '-', 'file.open', sample, '-', 'file.save', 'file.screenshot', '-', 'file.exportMaps', 'file.exportMesh', '-', 'file.close', ...exit] },
@@ -185,9 +206,9 @@ export class Shell {
       { label: 'Tools', items: ['tool.paint', 'tool.erase', 'tool.clone', 'tool.polyfill', 'tool.path', '-', 'tool.mirror', 'tool.quickMask', '-', 'tool.lassoFill', 'tool.rectFill', 'tool.lassoLimit', 'tool.rectLimit', '-', 'tool.brushBigger', 'tool.brushSmaller', 'tool.pickColor'] },
       { label: 'Layer', items: ['layer.addPaint', 'layer.addFill', 'layer.addFillBlack', 'layer.addFilter', 'layer.addFolder', '-', 'layer.maskBlack', 'layer.maskWhite', 'layer.maskNone', '-', 'layer.pickUnderCursor', '-', 'layer.mergeDown', 'layer.flattenFolder', 'layer.flatten', '-', 'layer.export', 'layer.exportMask', 'layer.editExternal', '-', 'layer.delete'] },
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
-      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.cursor', 'agent.antigravity', 'agent.grok', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
-      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...inWindow] },
-      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
+      { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.opencode', 'agent.grok', 'agent.cursor', 'agent.antigravity', 'agent.ollama', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
+      { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...titlebar] },
+      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', ...(onAndroid() ? ['window.termux', 'window.ollama'] : []), '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
   }
@@ -205,10 +226,8 @@ export class Shell {
       { id: 'edit.paste', label: 'Paste', keys: ['Mod+V'], enabled: textFieldFocused, run: paste },
       { id: 'edit.selectAll', label: 'Select All', keys: ['Mod+A'], enabled: textFieldFocused, run: () => edit('selectAll') },
       { id: 'file.exit', label: 'Exit', keys: inTauri() && !isMacDesktop() ? ['Mod+Q'] : [], enabled: inTauri, run: () => { void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().close()).catch(fail); } },
-      { id: 'view.menusInWindow', label: 'Menus in Window', enabled: isMacDesktop, checked: menusInWindow, run: () => {
-        try { localStorage.setItem(MENUS_IN_WINDOW_KEY, menusInWindow() ? '0' : '1'); } catch { return; }
-        toast(t(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'), 'info');
-      } },
+      { id: 'view.desktopTitlebar', label: "Use the Desktop's Titlebar", enabled: () => this.titlebar.state.setting, checked: () => this.titlebar.state.desktop,
+        run: () => { void this.titlebar.useDesktopTitlebar(!this.titlebar.state.desktop); } },
       ...pickerThemes().map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
     );
   }
@@ -316,10 +335,15 @@ export class Shell {
       { id: 'agent.codex', label: 'Codex', checked: () => this.dock.isShowing('codex'), run: () => void this.dock.show('codex') },
       { id: 'agent.cursor', label: 'Cursor', checked: () => this.dock.isShowing('cursor'), run: () => void this.dock.show('cursor') },
       { id: 'agent.antigravity', label: 'Antigravity', checked: () => this.dock.isShowing('antigravity'), run: () => void this.dock.show('antigravity') },
-      { id: 'agent.grok', label: 'Grok', checked: () => this.dock.isShowing('grok'), run: () => void this.dock.show('grok') },
+      { id: 'agent.grok', label: 'Grok Build', checked: () => this.dock.isShowing('grok'), run: () => void this.dock.show('grok') },
+      { id: 'agent.opencode', label: 'OpenCode', checked: () => this.dock.isShowing('opencode'), run: () => void this.dock.show('opencode') },
+      { id: 'agent.ollama', label: 'Ollama', checked: () => this.dock.isShowing('ollama'), run: () => void this.dock.show('ollama') },
       ...INSTALLS.map(([kind, name]) => ({ id: `agent.install.${kind}`, label: `Install ${name}`, run: () => void this.dock.install(kind) })),
       btn('agent.link', 'Agent Link', 'agent-link', undefined, { checked: () => pressed('agent-link') }),
       { id: 'agent.connect', label: 'Connect an Outside Agent...', run: () => this.connectHelp() },
+      { id: 'window.termux', label: 'Termux Agents', enabled: onAndroid, run: () => this.showOwnTab('termux') },
+      { id: 'window.ollama', label: 'Ollama by Address', enabled: onAndroid, run: () => this.showOwnTab('ollama') },
+      { id: 'window.assistant', label: 'Assistant', description: "Opens the Assistant in the agent dock: it runs FormSurface's own commands with the provider chosen in Preferences, Providers.", run: () => this.showOwnTab('assistant') },
       { id: 'help.about', label: 'About FormSurface', run: () => this.about() },
     );
   }
@@ -343,6 +367,13 @@ export class Shell {
 
   private linkAgent(): void {
     if (!pressed('agent-link')) click('agent-link');
+  }
+
+  private showOwnTab(id: string): void {
+    const at = this.ownTabs.findIndex((tab) => tab.id === id);
+    if (at < 0) return;
+    if (!this.dock.isOpen()) this.dock.toggle(true, 'none');
+    this.app.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')[at]?.click();
   }
 
   private typing(e: KeyboardEvent): boolean {
@@ -535,6 +566,8 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
 <label class="fs-field"><span>Claude Code program</span><input class="fs-claude-bin" type="text" spellcheck="false" placeholder="Found automatically"></label>
 <label class="fs-field"><span>Starts in folder</span><input class="fs-claude-folder" type="text" spellcheck="false" placeholder="FormSurface Agent folder"></label>
 <label class="fs-field"><span>Start with message</span><input class="fs-claude-first" type="text" spellcheck="false" placeholder="Nothing"></label>
+<h3>Providers</h3>
+<div class="fs-pv-host"></div>
 <h3>Other apps</h3>
 <label class="fs-field"><span>External image editor</span><input class="fs-external" type="text" spellcheck="false" placeholder="The default app for PNG files"></label>
 <p class="cv-note fs-claude-state"></p>
@@ -572,6 +605,9 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
     q<HTMLInputElement>(form, '.fs-claude-folder').value = prefs.claudeFolder ?? '';
     q<HTMLInputElement>(form, '.fs-claude-first').value = prefs.claudeFirstMessage ?? '';
     q<HTMLInputElement>(form, '.fs-external').value = prefs.externalEditor ?? '';
+    const providers = providersSection();
+    q(form, '.fs-pv-host').replaceWith(providers.node);
+    d.onClose = providers.stop;
     d.body.appendChild(form);
     void api.cmd<{ installed: boolean; path: string | null; version: string | null; folder: string }>('claudecode.status').then((s) => {
       setText(q(form, '.fs-claude-state'), s.installed ? `${t('Claude Code')} ${s.version ?? ''} · ${s.path ?? ''} · ${s.folder}` : t('Claude Code was not found on this computer: install it from claude.com/claude-code and sign in once in a terminal.'));
@@ -598,7 +634,7 @@ ${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="che
   private connectHelp(): void {
     const d = new Dialog('Connect an Outside Agent');
     const body = el<HTMLElement>(`<div class="fs-form">
-<p>Claude Code, Codex, Cursor, Antigravity and Grok drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
+<p>Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity drive FormSurface through its MCP server. Turn on Agent Link in this window, then register the server once:</p>
 <pre class="fs-code" translate="no">claude mcp add --scope user formsurface -- /path/to/formsurface/formsurface mcp</pre>
 <p>Inside this repo, the .mcp.json file already registers it for Claude Code. The Terminal, Claude Code and Chat buttons in the title bar start Claude Code right here, already connected.</p>
 </div>`);

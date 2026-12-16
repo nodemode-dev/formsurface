@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 import urllib.parse
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,13 +9,13 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisco
 from fastapi.responses import FileResponse, StreamingResponse
 
 from app import outside_agents, window_key
-from app.agent import claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_terminal, config, events, external, terminal
+from app.agent import claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_providers, cmd_terminal, config, events, external, keys, terminal
 from app.agent.commands import REGISTRY, CommandError, dispatch
 
 router = APIRouter()
 router.include_router(external.router)
 LOCAL = ("localhost", "127.0.0.1", "::1", "tauri.localhost")
-MODULES = (claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_terminal)
+MODULES = (claude_code, cmd_agents, cmd_chat, cmd_prefs, cmd_providers, cmd_terminal)
 TAB_HEADER = "x-formsurface-tab"
 WINDOW_ONLY = "This route belongs to the FormSurface window; an agent tab's token is not accepted here."
 
@@ -27,6 +28,11 @@ def _local(origin: str | None) -> bool:
 
 @asynccontextmanager
 async def lifespan(_app):
+    if not keys.started() and not config.android():
+        try:
+            keys.start()
+        except keys.SecretsError as err:
+            print(f"formsurface: keys: {err}", file=sys.stderr, flush=True)
     events.bind(asyncio.get_running_loop())
     outside_agents.write_key()
     window_key.announce()

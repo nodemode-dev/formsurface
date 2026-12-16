@@ -14,5 +14,6 @@ src-tauri/binaries/*
 backend/build/
 backend/dist-engine/
 build_app.log
+release-dist/
 .env
 .DS_Store
