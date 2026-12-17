@@ -23,7 +23,7 @@ Home is the start screen over the project library. It follows the Form family's 
 
 ## Where the data lives
 
-`projects/` in the workspace folder holds one folder per project: the project file, a summary, a preview picture and the mesh. Trash is the `.trash` folder inside `projects/`. Nothing outside `projects/` is moved or deleted by Home.
+The projects folder in the workspace folder (created at run time, not in the repository) holds one folder per project: the project file, a summary, a preview picture and the mesh. Trash is the `.trash` folder inside it. Nothing outside the projects folder is moved or deleted by Home.
 
 ## The menu bar and quitting
 
@@ -33,6 +33,6 @@ One list in `frontend/src/shell/app-shell.ts` feeds the menu bar in the window, 
 
 - Home is built once and patched in place: set text, classes and hidden state, or patch a list by key. Never rebuild a live container, and reserve the box of anything that loads later (previews, counts).
 - New Home, menu and shell styles use the family token names; the app's older token names keep their meaning outside Home.
-- A new library route validates the project name, writes atomically, and never follows a path outside `projects/`.
+- A new library route validates the project name, writes atomically, and never follows a path outside the projects folder.
 - A Demos section and a Help, Demos submenu appear only when the list in `frontend/src/shell/demos.ts` is not empty.
 - A new menu item is a command first; a bare-key or Alt-only shortcut is never registered as a native accelerator.
