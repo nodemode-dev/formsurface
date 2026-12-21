@@ -2,6 +2,10 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.0 (2026-12-21): the window's settings survive a new address (`src/window_store.rs`, `src/main.rs`, `build.rs`, `capabilities/engine-page.json`)
+
+- The engine picks a free port, and the web view keeps settings per address, so a new port lost the theme, the layout and the dock's tour mark. `window_store.rs` (the family's) keeps a copy in the app's config folder and an init script puts it back before the page's own script runs, once per window session: the page reloads when the language changes, and a second restore would undo that choice.
+
 ## 0.73.0 (2026-12-21): the Windows engine is a folder, and `run mcp` (`tauri.windows.conf.json`, `src/packaged.rs`; `../setup/freeze_backend`, `../setup/desktop_dev`, `../formsurface.bat`, `../formsurface`)
 
 - A one-file engine unpacks itself into %TEMP% at every start, and antivirus can hold it past the window's 90 seconds (FormWav 2.48.5 had this). On Windows both freeze paths now use `--onedir --contents-directory formsurface-engine-files`, run `--selfcheck` where the folder is beside the program, then copy the program to `binaries/formsurface-engine-<triple>.exe` and the folder to `binaries/formsurface-engine-files`. `tauri.windows.conf.json` packs that folder beside the engine; Tauri merges its `resources` map into the one in `tauri.conf.json`. Linux and macOS keep `--onefile`. The dev commands freeze again when the folder is missing, or Tauri would stop on a missing resource.
