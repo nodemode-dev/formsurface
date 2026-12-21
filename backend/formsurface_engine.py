@@ -11,6 +11,8 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
+import engine_start
+
 LOG_NAME = "formsurface-engine.log"
 LOG_BYTES = 1_048_576
 LOG_KEEP = 3
@@ -29,7 +31,7 @@ def selfcheck() -> int:
         except Exception as exc:
             missing.append(f"{name}: {exc}")
     info["frontend_bundled"] = os.path.isfile(os.path.join(resource_dir(), "frontend_dist", "index.html"))
-    info["mcp_bundled"] = os.path.isfile(os.path.join(resource_dir(), "mcp", "server.py"))
+    info["mcp_bundled"] = all(os.path.isfile(os.path.join(resource_dir(), *parts)) for parts in (("mcp", "server.py"), ("VERSION",)))
     info["notices_bundled"] = os.path.isfile(os.path.join(resource_dir(), "THIRD-PARTY-NOTICES.txt"))
     info["missing"] = missing
     print(json.dumps(info))
@@ -174,10 +176,10 @@ def stop_on_request(app) -> None:
 
 
 def main() -> int:
+    if engine_start.prepare(["--mcp"]) or "--mcp" in sys.argv:
+        return run_mcp()
     if "--selfcheck" in sys.argv:
         return selfcheck()
-    if "--mcp" in sys.argv or sys.argv[1:2] == ["mcp"]:
-        return run_mcp()
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):
         os.environ.setdefault("FORMSURFACE_STATIC", bundled)
@@ -194,6 +196,7 @@ def main() -> int:
         print(f"formsurface cannot use its data folder: {err}", file=sys.stderr)
         return 5
     startup.keep_errors(logs)
+    starting = engine_start.watch_start("formsurface")
     log = logging.getLogger("formsurface")
     if startup.alone():
         beside = startup.app_beside(Path(sys.executable))
@@ -224,6 +227,7 @@ def main() -> int:
     port = usable_port(int(os.environ.get("FORMSURFACE_PORT", "8766") or 8766)) or free_port()
     os.environ["FORMSURFACE_PORT"] = str(port)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host="127.0.0.1", port=port, log_level="info", timeout_graceful_shutdown=1))
+    starting.set()
     try:
         server.run()
     finally:

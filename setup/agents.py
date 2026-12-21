@@ -112,6 +112,16 @@ def skill_list():
     return found
 
 
+def launch():
+    bins = json.loads(read_bytes(os.path.join(ROOT, "src-tauri", "tauri.conf.json")))["bundle"]["externalBin"]
+    entry = read_bytes(os.path.join(ROOT, "backend", "formsurface_engine.py")).decode("utf-8")
+    words = re.search(r'\(\["(\w+)", "(\w+)"\]', read_bytes(os.path.join(ROOT, "backend", "engine_start.py")).decode("utf-8"))
+    engine = next((os.path.basename(b) for b in bins if b.endswith("-engine")), None)
+    if not engine or not words or not re.search(r"(?m)^\s*if engine_start\.prepare\(.*\n\s*return run_mcp\(\)", entry):
+        raise ValueError("backend/formsurface_engine.py does not answer the MCP words, or no engine is bundled")
+    return {"binary": engine, "args": list(words.groups())}
+
+
 def build_manifest():
     tools = engine_tools()
     names = [t["name"] for t in tools]
@@ -127,6 +137,7 @@ def build_manifest():
             "approval_gated": [n for n in names if n not in read_only],
             "gate": "agent-link",
             "transports": transports,
+            "launch": launch(),
         },
         "skills": skill_list(),
         "dock": DOCK,

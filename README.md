@@ -130,10 +130,11 @@ An MCP server with 68 `formsurface_*` tools drives the editor you have open; a J
 ./formsurface batch job.json                 # run a list of tool calls against the linked editor
 ./formsurface batch --headless job.json      # start the service, editor and a windowless browser, run, stop
 ./formsurface script job.py                  # Python with the formsurface_api package importable
-./formsurface mcp                            # MCP server on stdio for Claude Code and other clients
+./formsurface run mcp                        # MCP server on stdio for Claude Code and other clients (./formsurface mcp is the same)
+./formsurface run mcp --check                # one line of JSON: that server's name, version, tool count and transports
 ```
 
-The installed desktop app answers the same way: `formsurface mcp` (`FormSurface.app/Contents/MacOS/formsurface mcp` on a Mac) starts its MCP server on stdio with no window.
+The installed desktop app answers the same way: `formsurface run mcp` (`FormSurface.app/Contents/MacOS/formsurface run mcp` on a Mac) starts its MCP server on stdio with no window.
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the skills live in `.claude/skills` and `.agents/skills`. Press **Agent link** in the editor to let agents in; it is off by default. See [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
 

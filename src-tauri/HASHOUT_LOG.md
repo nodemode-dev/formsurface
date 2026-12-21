@@ -2,6 +2,13 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.0 (2026-12-21): the Windows engine is a folder, and `run mcp` (`tauri.windows.conf.json`, `src/packaged.rs`; `../setup/freeze_backend`, `../setup/desktop_dev`, `../formsurface.bat`, `../formsurface`)
+
+- A one-file engine unpacks itself into %TEMP% at every start, and antivirus can hold it past the window's 90 seconds (FormWav 2.48.5 had this). On Windows both freeze paths now use `--onedir --contents-directory formsurface-engine-files`, run `--selfcheck` where the folder is beside the program, then copy the program to `binaries/formsurface-engine-<triple>.exe` and the folder to `binaries/formsurface-engine-files`. `tauri.windows.conf.json` packs that folder beside the engine; Tauri merges its `resources` map into the one in `tauri.conf.json`. Linux and macOS keep `--onefile`. The dev commands freeze again when the folder is missing, or Tauri would stop on a missing resource.
+- `VERSION` is packed beside `mcp/`, where `mcp/server.py` reads it.
+- `packaged.rs` hands `run mcp` over as it does `mcp` and `--mcp`, and gives the engine `run mcp` and the rest of the words, so `--check` works through the app too.
+- No Windows build was made here; the `.bat` was read, the bash scripts passed `bash -n`.
+
 ## 0.72.0 (2026-12-15): own titlebar and the MCP handover (`src/titlebar.rs`, `src/packaged.rs`, `src/main.rs`, `build.rs`, `capabilities/engine-page.json`)
 
 - `titlebar.rs` is formpath's with FormSurface's names. The main window is built with `decorations(titlebar::decorated())`: true on macOS (traffic lights, overlay style as before) and on Linux when `titlebar.json` in the config folder says `desktop`, false otherwise; the init script tells the page which. `titlebar_set` writes the file and changes the live window's decorations.

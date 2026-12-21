@@ -6,9 +6,13 @@ const ENGINE: &str = if cfg!(windows) { "formsurface-engine.exe" } else { "forms
 pub fn command_line() -> Option<i32> {
     let mut args = std::env::args_os().skip(1);
     let first = args.next()?;
-    let rest: Vec<OsString> = args.collect();
+    let mut rest: Vec<OsString> = args.collect();
     match first.to_str()? {
         "mcp" | "--mcp" => Some(hand_over(rest)),
+        "run" if rest.first().is_some_and(|word| word == "mcp") => {
+            rest.remove(0);
+            Some(hand_over(rest))
+        }
         "--version" | "version" => {
             println!("formsurface {}", env!("CARGO_PKG_VERSION"));
             Some(0)
@@ -29,7 +33,7 @@ fn hand_over(rest: Vec<OsString>) -> i32 {
         return 1;
     };
     let mut command = Command::new(program);
-    command.arg("--mcp").args(rest);
+    command.args(["run", "mcp"]).args(rest);
     run(command)
 }
 

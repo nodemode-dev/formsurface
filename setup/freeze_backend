@@ -10,19 +10,28 @@ cd "$FORMSURFACE_ROOT/backend"
 sep=":"
 [ "$(fs_os)" = windows ] && sep=";"
 ext="$(fs_exe)"
+files="formsurface-engine-files"
+built="dist-engine"
+form=(--onefile)
+if [ "$(fs_os)" = windows ]; then form=(--onedir --contents-directory "$files"); built="dist-engine/formsurface-engine"; fi
 rm -rf build/pyinstaller dist-engine
-pyinstaller --noconfirm --clean --onefile --name formsurface-engine \
+pyinstaller --noconfirm --clean "${form[@]}" --name formsurface-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller --paths "$FORMSURFACE_ROOT/backend" \
   --add-data "$FORMSURFACE_ROOT/frontend/dist${sep}frontend_dist" \
   --add-data "$FORMSURFACE_ROOT/mcp${sep}mcp" \
   --add-data "$FORMSURFACE_ROOT/THIRD-PARTY-NOTICES.txt${sep}." \
+  --add-data "$FORMSURFACE_ROOT/VERSION${sep}." \
   --hidden-import app.agent.router --hidden-import app.agent.cmd_terminal --hidden-import app.agent.claude_code \
   --hidden-import app.agent.cmd_chat --hidden-import app.agent.cmd_prefs --hidden-import ptyprocess \
   --collect-submodules uvicorn --collect-submodules app --collect-submodules mcp.server --collect-submodules mcp.shared --collect-submodules mcp_types --collect-submodules httpx --collect-submodules keyring --collect-all PyOpenColorIO \
   $([ "$(fs_os)" = windows ] && [ "${FORMSURFACE_ENGINE_WINDOWED:-1}" != 0 ] && echo --noconsole) \
   "$FORMSURFACE_ROOT/backend/formsurface_engine.py"
-"dist-engine/formsurface-engine${ext}" --selfcheck || fs_die "the frozen engine failed its selfcheck; nothing was copied to src-tauri/binaries"
+"$built/formsurface-engine${ext}" --selfcheck || fs_die "the frozen engine failed its selfcheck; nothing was copied to src-tauri/binaries"
 mkdir -p "$FORMSURFACE_ROOT/src-tauri/binaries"
 out="$FORMSURFACE_ROOT/src-tauri/binaries/formsurface-engine-${triple}${ext}"
-cp "dist-engine/formsurface-engine${ext}" "$out"
+cp "$built/formsurface-engine${ext}" "$out"
+if [ "$(fs_os)" = windows ]; then
+  rm -rf "$FORMSURFACE_ROOT/src-tauri/binaries/$files"
+  cp -R "$built/$files" "$FORMSURFACE_ROOT/src-tauri/binaries/$files"
+fi
 fs_say "sidecar ready: $out"

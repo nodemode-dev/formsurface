@@ -12,7 +12,8 @@ usage: ./formsurface [command]
   engine          rebuild the Rust engine into frontend/src/engine/pkg
   backend         boot the backend only
   frontend        boot the frontend only
-  mcp             FormSurface over MCP's stdio transport (starts the service if needed)
+  run mcp         FormSurface over MCP's stdio transport (starts the service if needed); mcp is the
+                  same; run mcp --check prints its name, version and tool count
   batch FILE      run a JSON batch script of formsurface_* tool calls against the linked editor
                   (--wait SECONDS for the Agent link, --out DIR for screenshots, --pause SECONDS
                   between steps, --keep-going; --headless [--size 1024|2048|4096] starts the
@@ -41,7 +42,11 @@ case "$cmd" in
   engine) exec setup/build_engine ;;
   backend) cd backend && exec ./boot_backend ;;
   frontend) cd frontend && exec ./boot_frontend ;;
-  mcp) exec mcp/launch ;;
+  mcp|--mcp|run)
+    [ "$cmd" != run ] || { shift; [ "${1:-}" = mcp ] || { usage; exit 2; }; }
+    shift
+    [ "${1:-}" != --check ] || { [ -x backend/venv/bin/python ] || { echo "Run ./formsurface install first" >&2; exit 1; }; exec backend/venv/bin/python backend/formsurface_engine.py run mcp --check; }
+    exec mcp/launch ;;
   batch) shift; [ -x backend/venv/bin/python ] || { echo "Run ./formsurface install first" >&2; exit 1; }; exec backend/venv/bin/python -I mcp/batch.py "$@" ;;
   script) shift; [ -x backend/venv/bin/python ] || { echo "Run ./formsurface install first" >&2; exit 1; }; exec backend/venv/bin/python -I mcp/run_script.py "$@" ;;
   build) exec setup/build_frontend ;;

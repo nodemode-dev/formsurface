@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": {
+      "binaries/formsurface-engine-files": "formsurface-engine-files"
+    }
+  }
+}

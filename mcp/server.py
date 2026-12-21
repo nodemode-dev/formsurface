@@ -49,6 +49,7 @@ class FormSurfaceServer(MCPServer):
 
 server = FormSurfaceServer(
     "formsurface",
+    version=(Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip(),
     instructions=(
         "Drive the FormSurface 3D texture painter that is open in the person's browser. "
         "Call formsurface_status first. Painting happens on the active layer with the current brush and material; "

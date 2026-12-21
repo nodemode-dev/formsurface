@@ -2,6 +2,14 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.0 (2026-12-21): the engine's first step, and one command for MCP (`engine_start.py`, `formsurface_engine.py`; `../mcp/server.py`, `../setup/agents.py`, `../formsurface`, `../formsurface.bat`)
+
+- `engine_start.py` is the family's shared file, unchanged. `prepare(["--mcp"])` is the first call in `main()`: Python 3.12's `platform` asks WMI on Windows with no time limit, and on a PC whose WMI never answers the engine hung and the app never opened. It also takes `run mcp`, `mcp` and `--mcp` as one, and runs `--check` itself. `--mcp` anywhere in the arguments still works, as before.
+- `watch_start("formsurface")` runs from the moment the log is open until just before the server runs; after 30 seconds it writes the place the start is stuck at.
+- `mcp/server.py` told clients an empty version: `MCPServer` was made without one. It now reads the repository's `VERSION`, one folder up in the source tree and in the packaged engine.
+- `agents/manifest.json` names the command that starts the packaged server (`mcp.launch`), built from `externalBin`, the engine's entry and `MCP_WORDS`; `agents check` fails when they part.
+- `.github/workflows/ci.yml`: the Apt mirror step deleted the fastest mirror and pinned one slow one. `formcompiler/actions/linux-packages` measures the mirrors and keeps packages and Playwright's browsers between runs.
+
 ## 0.72.0 (2026-12-15): the shared key store (`app/form_secrets.py`, `app/agent/keys.py`, `requirements*.txt`)
 
 - `form_secrets.py` is the sprint's shared copy, unchanged. `keys.py` is the only door to it: `start()` runs in the router's lifespan before any key is read (on Android, `formsurface_android.start` runs it first with the Keystore-wrapped data key, and the lifespan skips it). FormSurface kept no keys before this release, so there is nothing to migrate.
