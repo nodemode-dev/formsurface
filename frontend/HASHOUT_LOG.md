@@ -24,6 +24,10 @@ Decisions, reasons and anything left out, newest first. Code carries no comments
 
 - 232 px to begin with, as FormDeck; the seam takes focus, arrow keys (Shift for bigger steps), Home, End and Enter, says its width to screen readers, and a double-click puts it back. Focus goes to the other arrow when the panel is folded or opened. A saved width is kept.
 
+## 0.73.0 (2026-12-21): the version file for scripts in the window (`src/ui/python-worker.ts`, `src/python/mcpserver.py`)
+
+- The Export tab's Python runs `mcp/server.py` itself, and that file now reads `VERSION` one folder up. The worker writes the window's version there, and the stand-in server class takes the `version` argument. Found by `tests/window/test_python_scripts.py`, which failed without it.
+
 ## 0.73.0 (2026-12-21): translations (`src/i18n/more20`)
 
 - 18 new strings in `strings.json` and all 25 tables; es-MX and fr-CA carry full copies. Translations are mine; no native speaker has read them.

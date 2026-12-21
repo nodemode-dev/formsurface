@@ -15,8 +15,9 @@ class Image:
 
 
 class MCPServer:
-    def __init__(self, name, instructions=""):
+    def __init__(self, name, instructions="", version=""):
         self.name = name
+        self.version = version
         self.instructions = instructions
         self.registry = {}
 
