@@ -13,7 +13,7 @@ Decisions, reasons and anything left out, newest first. Code carries no comments
 ## 0.73.0 (2026-12-21): saying whether a key is kept without opening the keychain (`app/key_index.py`, `app/agent/keys.py`, `providers.py`, `cmd_providers.py`)
 
 - `providers.get` read every key to say whether it was there, so a locked keychain could ask for its password when the window opened. `key_index.py` keeps the names and the last four letters in `keys.json` in the data folder, never the key; the state now comes from there. The key itself is read only when a request is sent to its provider.
-- Keys saved before 0.73.0 have no entry. `adopt()` lists their names once, only when Preferences opens (`providers.get` with `settings`); their last four letters stay unknown until the key is saved again.
+- Keys saved before 0.73.0 have no entry. `adopt()` lists their names once: the first time in a run that `summary()` is asked, so a saved key is never reported missing after an update, and again when Preferences opens (`providers.get` with `settings`) if the keychain refused. It reads names, never keys; their last four letters stay unknown until the key is saved again.
 
 ## 0.72.0 (2026-12-15): the shared key store (`app/form_secrets.py`, `app/agent/keys.py`, `requirements*.txt`)
 
