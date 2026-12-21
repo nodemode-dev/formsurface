@@ -3,7 +3,8 @@ const TOKENS = ['--bg', '--surface', '--surface-2', '--border', '--surface-3', '
 const OLED: Record<string, true> = { 'form-dark': true, amoled: true };
 const DEFAULT_THEME = 'form-dark';
 const DEFAULT_ACCENT = '#f58f7c';
-const OUT_OF_PICKER = new Set(['ocean', 'rose', 'terminal', 'contrast']);
+const FAMILY = 26;
+export const THEME_EVENT = 'nm:ui-settings-changed';
 
 export const THEMES: Array<[string, string, boolean, readonly string[]]> = [
   ['form-dark', 'FORM-DARK', false, ['#000000', '#000000', '#141414', '#262626', '#3a3a3a', '#ededed', '#a6a6a6', '#858585', '#000000']],
@@ -23,6 +24,15 @@ export const THEMES: Array<[string, string, boolean, readonly string[]]> = [
   ['terminal', 'Terminal Green', false, ['#050d05', '#0a140a', '#102010', '#1f3d1f', '#2b522b', '#d8f5d8', '#8fce8f', '#568a56', '#050d05']],
   ['contrast', 'High Contrast', false, ['#000000', '#0a0a0a', '#161616', '#555555', '#777777', '#ffffff', '#d8d8d8', '#9a9a9a', '#000000']],
   ['amoled', 'AMOLED Black', false, ['#000000', '#000000', '#0d0d0d', '#1f1f1f', '#333333', '#f2f2f2', '#a6a6a6', '#7a7a7a', '#000000']],
+  ['paper', 'Paper (light)', true, ['#f4f4f2', '#ffffff', '#ebebe8', '#dadad6', '#c6c6c1', '#1d1d1b', '#46463f', '#85857c', '#efefec']],
+  ['mist', 'Mist (light)', true, ['#e6eaef', '#f3f6f9', '#dbe1e8', '#c7d0da', '#b2bcc8', '#1c232b', '#3f4955', '#7a8592', '#e1e6ec']],
+  ['sage', 'Sage (light)', true, ['#e5ebe2', '#f3f7f1', '#d9e1d5', '#c4cfbf', '#afbca9', '#1d261b', '#3f4b3c', '#7a8676', '#e0e7dc']],
+  ['blossom', 'Blossom (light)', true, ['#f1e6e8', '#fbf4f5', '#e8dadd', '#dbc6cb', '#c9b0b6', '#2a1d21', '#523f44', '#8f7a80', '#ede1e4']],
+  ['graphite', 'Graphite', false, ['#16171a', '#1c1d21', '#26282d', '#30333a', '#3d4048', '#eceef1', '#a3a7af', '#71757d', '#1a1b1f']],
+  ['dusk', 'Dusk', false, ['#15121c', '#1c1826', '#272236', '#352e4a', '#443b5c', '#f0ecf7', '#aaa2bd', '#776f8c', '#19151f']],
+  ['fjord', 'Fjord', false, ['#1b212b', '#222936', '#2c3544', '#384356', '#465268', '#e9eef5', '#a7b2c2', '#76839a', '#1f2531']],
+  ['aurora', 'Aurora', false, ['#0a1716', '#0f1f1e', '#172d2b', '#21403d', '#2c524e', '#e7f5f3', '#9dbdb8', '#6a8c87', '#0d1b1a']],
+  ['cocoa', 'Cocoa', false, ['#1a1411', '#221a16', '#2e241f', '#3d3029', '#4d3d34', '#f4ece7', '#b9a89e', '#87766c', '#1e1714']],
   ['nineties', '90s', true, ['#c0c0c0', '#d4d0c8', '#b4b0a8', '#808080', '#ffffff', '#000000', '#202020', '#585858', '#008080']],
   ['duck', 'Duck', true, ['#e9e4f7', '#f4f1fc', '#d9d2ef', '#c7bde6', '#b3a6dc', '#2b2540', '#4f4770', '#7a7299', '#e2dcf2']],
   ['pro-dark', 'Pro Dark', false, ['#1f1f1f', '#2b2b2b', '#363636', '#4a4a4a', '#818181', '#ececec', '#bdbdbd', '#a0a0a0', '#181818']],
@@ -54,10 +64,8 @@ export function currentTheme(): string {
   return THEMES.some(([key]) => key === id) ? (id as string) : DEFAULT_THEME;
 }
 
-export function pickerThemes(): Array<[string, string, boolean, readonly string[]]> {
-  const now = currentTheme();
-  return THEMES.filter(([id]) => !OUT_OF_PICKER.has(id) || id === now);
-}
+export const familyThemes = (): typeof THEMES => THEMES.slice(0, FAMILY);
+export const ownThemes = (): typeof THEMES => THEMES.slice(FAMILY);
 
 export function applyTheme(id: string): void {
   const entry = THEMES.find(([key]) => key === id) ?? THEMES[0];
@@ -82,4 +90,5 @@ export function setTheme(id: string): void {
     void 0;
   }
   applyTheme(id);
+  document.dispatchEvent(new CustomEvent(THEME_EVENT));
 }

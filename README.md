@@ -104,7 +104,7 @@
 - **Formats:** opens glTF, GLB, OBJ, FBX, USD, PLY, Collada (meshes need UVs) · saves PNG, TIFF, EXR, HDR, JPEG, PSD
 - **Home and projects:** Home with recent projects and their previews · seven starting templates · a project library with duplicate, Trash and restore · projects keep their mesh
 
-The interface is available in English and 25 more languages, with 26 themes (FORM-DARK first) and an interface size from 50 to 200%, and every command is in one registry shared by the menus, the palette, the keyboard and the Assistant.
+The interface is available in English and 25 more languages, with the family's 26 themes (FORM-DARK first), 13 more looks and an interface size from 50 to 200%, and every command is in one registry shared by the menus, the palette, the keyboard and the Assistant.
 
 ### Menus and the titlebar
 

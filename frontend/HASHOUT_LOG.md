@@ -2,6 +2,33 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.0 (2026-12-21): Preferences as a window and a wired rail (`src/shell/settings-window.ts`, `preferences.ts`, `desktop-entry.ts`, `select-list.ts`, `app-shell.ts`, `src/styles/settings-window.css`, `select-list.css`, `index.html`)
+
+- `settings-window.ts` is the family's two-panel frame with FormSurface's names: a rail of tabs, a wire drawn in SVG from the current tab to a port on the window's edge, folding sections, a scroll spy, drag by the head, a focus trap, and arrow keys, Home and End on the rail. It is built once, at the first open, and hidden after that, so opening it again rebuilds nothing.
+- `preferences.ts` took the settings out of `app-shell.ts`. Save and Cancel are gone: every change applies and is saved at once, as the theme and the providers already were. A program path or a message is sent when its field is left; when the engine refuses it, the saved value comes back. The language still reloads the page.
+- `typing()` counts the new window as a dialog, so a plain key pressed there never reaches the tools.
+- Lists open as the family's glass list (`select-list.ts`): the select stays the control and gets the usual `change`, so nothing that reads one changed. Sixteen rows or more get a search field. Android keeps its own picker. `data-native` on a select leaves it alone.
+- The titlebar's and Home's settings buttons use the family's gear, and each carries `data-prefs-open` with `aria-expanded`.
+
+## 0.73.0 (2026-12-21): themes (`src/shell/themes.ts`, `index.html`)
+
+- The family's 26 come first and in the family's order; the nine missing ones were added to both tables (the boot script's and the module's), with the family's values. Deep Ocean, Rose Noir, Terminal Green and High Contrast were kept out of the picker before and are offered again. The other 13 stay under More looks. No id changed, so a saved theme still opens.
+- `setTheme` now sends `nm:ui-settings-changed`. The dock listened for it and nothing sent it, so an open terminal kept the old colours until it was opened again.
+
+## 0.73.0 (2026-12-21): the dock's tour once (`src/shell/dock-tour.ts`, `dock-adapter.ts`)
+
+- The dock module marked the tour as seen only when it closed. `firstRun` now writes the mark when the tour starts, so quitting in the middle does not bring it back, and it waits while Home or a dialog covers the dock. The close button says Skip. `src/dock` is unchanged.
+- The mark is in the dock's own record (`formsurface.agentDock`), which the shell's `window_store.rs` keeps across restarts and updates.
+
+## 0.73.0 (2026-12-21): Home's side panel (`src/shell/home.ts`, `src/styles/home.css`)
+
+- 232 px to begin with, as FormDeck; the seam takes focus, arrow keys (Shift for bigger steps), Home, End and Enter, says its width to screen readers, and a double-click puts it back. Focus goes to the other arrow when the panel is folded or opened. A saved width is kept.
+
+## 0.73.0 (2026-12-21): translations (`src/i18n/more20`)
+
+- 18 new strings in `strings.json` and all 25 tables; es-MX and fr-CA carry full copies. Translations are mine; no native speaker has read them.
+- Checked in headless Chrome with a stand-in for the GPU engine (the WebAssembly engine was not built here): Home, Preferences in dark, light and German, the Theme menu, the glass list, the tour first, skipped, and shown again.
+
 ## 0.72.0 (2026-12-15): titlebar and menus (`index.html`, `src/shell/titlebar.ts`, `src/shell/native-menu.ts`, `src/styles/app.css`)
 
 - The boot script decides before the first paint: macOS in the desktop app gets `has-overlay-titlebar` and `has-native-menus` (the menus are never drawn in the window, even if the native menu fails to build; `native-menu.ts` no longer removes the class); Linux and Windows get `has-own-titlebar` unless the shell said `desktop`, and Linux `has-resize-edges`. Menus in Window and its key are gone.

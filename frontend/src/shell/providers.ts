@@ -18,7 +18,8 @@ function take(view: ProvidersView): ProvidersView {
   return view;
 }
 
-export function loadProviders(): Promise<ProvidersView> {
+export function loadProviders(settings = false): Promise<ProvidersView> {
+  if (settings) return api.cmd<ProvidersView>('providers.get', { settings }).then(take);
   asking ??= api.cmd<ProvidersView>('providers.get').then(take).finally(() => { asking = null; });
   return asking;
 }

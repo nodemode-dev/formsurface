@@ -26,6 +26,10 @@ export interface HomeHooks {
 
 const NAV_KEY = 'formsurface.homeNav';
 const NAV_HIDDEN_KEY = 'formsurface.homeNavHidden';
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
+const NAV_COLLAPSE = 120;
 const PREF_LAUNCH = 'formsurface.autoShowHome';
 const PREF_CLOSE = 'formsurface.homeOnLastClose';
 
@@ -107,7 +111,7 @@ export class Home {
     this.root = el(`<section class="fs-home fs-family" aria-label="Home" tabindex="-1" hidden>
 <div class="fs-home-drag" data-tauri-drag-region></div>
 <nav class="fs-home-nav" aria-label="Home">
-<div class="fs-home-brand" translate="no">${brandMark(26)}FormSurface <span>by nodemode.ai</span></div>
+<div class="fs-home-brand" translate="no">${brandMark(26)}<span class="fs-home-brand-text"><b>FormSurface</b><span>by nodemode.ai</span></span></div>
 ${nav('start', 'home', 'Start')}${nav('recent', 'layers', 'Recent projects', 'fs-project-count')}${nav('templates', 'template', 'Templates', 'fs-tpl-count')}${nav('trash', 'trash', 'Trash', 'fs-trash-count')}
 <div class="fs-home-open" hidden><div class="fs-home-nav-sep"></div><div class="fs-home-nav-title">Open project</div><div class="fs-home-open-list"></div></div>
 <div class="fs-home-nav-sep"></div>
@@ -116,9 +120,9 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'layers', 'Recent projects', 'fs
 <div class="fs-home-nav-foot">
 <button class="fs-home-nav-item fs-home-back" type="button" data-a="back" hidden>${icon('chevronLeft', 16)}<span>Back to Workspace</span></button>
 <button class="fs-home-nav-item" type="button" data-a="local" title="Your projects stay on this computer">${icon('cloudOff', 16)}<span>Local only</span></button>
-<button class="fs-home-nav-item" type="button" data-a="prefs">${icon('settings', 16)}<span>Preferences</span></button>
+<button class="fs-home-nav-item" type="button" data-a="prefs" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}<span>Preferences</span></button>
 </div></nav>
-<div class="fs-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+<div class="fs-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" aria-valuenow="${NAV_DEFAULT}" title="Drag to resize, double-click to reset"></div>
 <button class="fs-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft', 14)}</button>
 <button class="fs-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight', 14)}</button>
 <div class="fs-home-main">
@@ -170,30 +174,58 @@ ${demos}
     const root = this.root;
     const bar = root.querySelector<HTMLElement>('.fs-home-resizer');
     if (!bar) return;
+    let width = NAV_DEFAULT;
+    const paint = (w: number): void => {
+      width = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, w)));
+      const px = `${width}px`;
+      if (root.style.getPropertyValue('--fs-home-nav-w') !== px) root.style.setProperty('--fs-home-nav-w', px);
+      if (bar.getAttribute('aria-valuenow') !== String(width)) bar.setAttribute('aria-valuenow', String(width));
+    };
     const save = (): void => {
       try {
-        localStorage.setItem(NAV_KEY, root.style.getPropertyValue('--fs-home-nav-w'));
+        localStorage.setItem(NAV_KEY, `${width}px`);
         localStorage.setItem(NAV_HIDDEN_KEY, root.classList.contains('is-nav-hidden') ? '1' : '0');
       } catch { return; }
     };
     const hide = (on: boolean): void => { setClass(root, 'is-nav-hidden', on); save(); };
     try {
-      const w = localStorage.getItem(NAV_KEY);
-      if (w && /^\d{2,4}px$/.test(w.trim())) root.style.setProperty('--fs-home-nav-w', `${Math.max(180, Math.min(420, parseInt(w, 10)))}px`);
+      const w = parseFloat(localStorage.getItem(NAV_KEY) ?? '');
+      if (Number.isFinite(w)) paint(w);
       if (localStorage.getItem(NAV_HIDDEN_KEY) === '1') root.classList.add('is-nav-hidden');
     } catch { void 0; }
-    root.querySelector('.fs-home-nav-hide')?.addEventListener('click', () => hide(true));
-    root.querySelector('.fs-home-nav-show')?.addEventListener('click', () => hide(false));
+    const hideButton = root.querySelector<HTMLElement>('.fs-home-nav-hide');
+    const showButton = root.querySelector<HTMLElement>('.fs-home-nav-show');
+    hideButton?.addEventListener('click', () => {
+      hide(true);
+      showButton?.focus({ preventScroll: true });
+    });
+    showButton?.addEventListener('click', () => {
+      hide(false);
+      hideButton?.focus({ preventScroll: true });
+    });
+    bar.addEventListener('dblclick', () => {
+      paint(NAV_DEFAULT);
+      save();
+    });
+    bar.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 32 : 8;
+      const to = e.key === 'ArrowRight' ? width + step : e.key === 'ArrowLeft' ? width - step : e.key === 'Home' ? NAV_MIN : e.key === 'End' ? NAV_MAX : e.key === 'Enter' ? NAV_DEFAULT : NaN;
+      if (Number.isNaN(to)) return;
+      e.preventDefault();
+      paint(to);
+      save();
+    });
     bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
       e.preventDefault();
       const x0 = e.clientX;
-      const start = root.querySelector('.fs-home-nav')?.getBoundingClientRect().width || 250;
+      const start = root.querySelector('.fs-home-nav')?.getBoundingClientRect().width || width;
       bar.classList.add('is-dragging');
       const mv = (ev: PointerEvent): void => {
         const raw = start + ev.clientX - x0;
-        const collapse = raw < 120;
+        const collapse = raw < NAV_COLLAPSE;
         if (root.classList.contains('is-nav-hidden') !== collapse) setClass(root, 'is-nav-hidden', collapse);
-        if (!collapse) root.style.setProperty('--fs-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+        paint(collapse ? start : raw);
       };
       const up = (): void => {
         bar.classList.remove('is-dragging');

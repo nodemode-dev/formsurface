@@ -1,0 +1,20 @@
+{
+  "Paper (light)": "페이퍼(라이트)",
+  "Mist (light)": "미스트(라이트)",
+  "Sage (light)": "세이지(라이트)",
+  "Blossom (light)": "블러섬(라이트)",
+  "Graphite": "그래파이트",
+  "Dusk": "더스크",
+  "Fjord": "피오르",
+  "Aurora": "오로라",
+  "Cocoa": "코코아",
+  "Agent dock tour": "에이전트 독 둘러보기",
+  "Show agent dock tour again": "에이전트 독 둘러보기 다시 보기",
+  "The tour starts the next time you open the agent dock.": "다음에 에이전트 독을 열 때 둘러보기가 시작됩니다.",
+  "Skip": "건너뛰기",
+  "Collapse tabs": "탭 접기",
+  "Expand tabs": "탭 펼치기",
+  "More looks": "다른 모양",
+  "Drag to resize, double-click to reset": "드래그하여 크기 조절, 두 번 클릭하여 초기화",
+  "Search": "검색"
+}

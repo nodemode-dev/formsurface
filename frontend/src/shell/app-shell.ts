@@ -6,7 +6,10 @@ import '../styles/assistant.css';
 import { Dock } from '../dock/dock';
 import type { DockAppTab } from '../dock/adapter';
 import { mountAssistant } from './assistant';
-import { providersSection } from './providers-prefs';
+import { desktopEntry, inTauri, setDesktopEntry } from './desktop-entry';
+import { onTourAgain, setDockTourSeen } from './dock-tour';
+import { Preferences } from './preferences';
+import { startSelectLists } from './select-list';
 import { onAndroid } from './android';
 import { mountTermux } from './termux';
 import { mountOllama } from './ollama-tab';
@@ -24,12 +27,12 @@ import { CommandPalette } from './command-palette';
 import { Dialog } from './dialog';
 import { DEMOS } from './demos';
 import { homePrefs, isHomeOpen, showHome } from './home';
-import { currentTheme, pickerThemes, setTheme } from './themes';
-import { language, languages, onLanguage, setLanguage, t, type Lang } from '../i18n';
+import { currentTheme, familyThemes, ownThemes, setTheme } from './themes';
+import { onLanguage, t } from '../i18n';
 import { mountColorWheel } from '../ui/color-wheel';
 import { thirdPartyNotices } from './notices';
 import { VERSION } from '../version';
-import { UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
+import { zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const SHORTCUTS_KEY = 'formsurface.shortcuts';
 const TAB_KEY = 'formsurface.panelTab';
@@ -43,22 +46,6 @@ const FIELD_KEYS = new Set(['edit.cut', 'edit.copy', 'edit.paste', 'edit.selectA
 const ANDROID_OFF = /^(view\.newTerminal|agent\.(claude|chat|codex|opencode|grok|cursor|antigravity|ollama|link|connect|install\.))/;
 const ANDROID_WHY = 'Not available on Android: agents run in Termux, from the Termux tab of the dock';
 const ANDROID_EXTERNAL = 'Not available on Android: FormSurface cannot open a layer in another app there';
-const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
-
-interface DesktopEntry { outcome: string; appimage: boolean; enabled: boolean; path: string }
-
-async function desktopEntry(): Promise<DesktopEntry | null> {
-  if (!inTauri()) return null;
-  try {
-    const { invoke } = await import('@tauri-apps/api/core');
-    return await invoke<DesktopEntry>('desktop_entry_status');
-  } catch { return null; }
-}
-
-async function setDesktopEntry(on: boolean): Promise<DesktopEntry> {
-  const { invoke } = await import('@tauri-apps/api/core');
-  return invoke<DesktopEntry>('desktop_entry_set', { on });
-}
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 const click = (id: string): void => { byId(id)?.click(); };
@@ -140,6 +127,7 @@ export class Shell {
   private readonly menuBar: MenuBar;
   private native: NativeMenus | null = null;
   private quitDialog: Dialog | null = null;
+  private prefs: Preferences | null = null;
   private readonly ownTabs: DockAppTab[];
   private readonly titlebar: Titlebar;
   unsavedWork: () => boolean = () => false;
@@ -147,10 +135,10 @@ export class Shell {
   constructor() {
     this.app = q(document, '.app');
     this.titlebar = new Titlebar(q(this.app, '.topbar'));
-    this.ownTabs = [{ id: 'assistant', label: t('Assistant'), icon: icon('sparkle', 14), mount: (host) => mountAssistant(host, this.commands, () => this.menuList, () => void this.preferences()) }];
+    this.ownTabs = [{ id: 'assistant', label: t('Assistant'), icon: icon('sparkle', 14), mount: (host) => mountAssistant(host, this.commands, () => this.menuList, () => this.preferences('providers')) }];
     if (onAndroid()) {
       this.ownTabs.push({ id: 'termux', label: 'Termux', icon: icon('terminal', 14), mount: mountTermux },
-        { id: 'ollama', label: 'Ollama', icon: icon('agent', 14), mount: (host) => mountOllama(host, () => void this.preferences()) });
+        { id: 'ollama', label: 'Ollama', icon: icon('agent', 14), mount: (host) => mountOllama(host, () => this.preferences('providers')) });
       this.commands.blocked = (cmd) => (ANDROID_OFF.test(cmd.id) ? t(ANDROID_WHY) : cmd.id === 'layer.editExternal' ? t(ANDROID_EXTERNAL) : '');
     }
     this.dock = new Dock(formsurfaceDock({
@@ -167,6 +155,13 @@ export class Shell {
     }));
     this.dock.onTab = () => this.native?.refresh();
     this.dock.mount(this.app, q(this.app, ':scope > .status'));
+    if (!onAndroid()) startSelectLists();
+    onTourAgain(() => {
+      if (!this.dock.isOpen() || isHomeOpen()) return false;
+      setDockTourSeen(true);
+      void this.dock.guide();
+      return true;
+    });
     this.register();
     this.registerShell();
     this.loadKeys();
@@ -208,7 +203,7 @@ export class Shell {
       { label: 'Bake', items: ['bake.mesh', 'bake.loadHigh', 'bake.high'] },
       { label: 'Agent', items: ['view.terminal', 'view.newTerminal', 'agent.claude', 'agent.chat', 'agent.codex', 'agent.opencode', 'agent.grok', 'agent.cursor', 'agent.antigravity', 'agent.ollama', '-', 'agent.link', 'agent.connect', '-', ...INSTALLS.map(([kind]) => `agent.install.${kind}`)] },
       { label: 'View', items: ['view.frame', 'view.2d', '-', 'view.hidePart', 'view.hideIsland', 'view.isolatePart', 'view.showParts', '-', 'view.render', '-', 'view.zoomIn', 'view.zoomOut', 'view.actualSize', ...titlebar] },
-      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', ...(onAndroid() ? ['window.termux', 'window.ollama'] : []), '-', { label: 'Theme', items: pickerThemes().map(([id]) => `window.theme.${id}`) }] },
+      { label: 'Window', items: [...PANEL_TABS.map((p) => `view.tab.${p.id}`), 'view.panel', '-', 'window.assistant', ...(onAndroid() ? ['window.termux', 'window.ollama'] : []), '-', { label: 'Theme', items: [...familyThemes().map(([id]) => `window.theme.${id}`), '-', ...ownThemes().map(([id]) => `window.theme.${id}`)] }] },
       { label: 'Help', items: [...demos, 'edit.shortcuts', 'agent.connect', '-', 'help.about'] },
     ];
   }
@@ -228,7 +223,7 @@ export class Shell {
       { id: 'file.exit', label: 'Exit', keys: inTauri() && !isMacDesktop() ? ['Mod+Q'] : [], enabled: inTauri, run: () => { void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().close()).catch(fail); } },
       { id: 'view.desktopTitlebar', label: "Use the Desktop's Titlebar", enabled: () => this.titlebar.state.setting, checked: () => this.titlebar.state.desktop,
         run: () => { void this.titlebar.useDesktopTitlebar(!this.titlebar.state.desktop); } },
-      ...pickerThemes().map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
+      ...[...familyThemes(), ...ownThemes()].map(([id, label]) => ({ id: `window.theme.${id}`, label, checked: () => currentTheme() === id, run: () => setTheme(id) })),
     );
   }
 
@@ -379,7 +374,7 @@ export class Shell {
   private typing(e: KeyboardEvent): boolean {
     const target = e.target as HTMLElement | null;
     if (!target) return false;
-    if (target.closest('.cv-dialog, .cv-palette')) return true;
+    if (target.closest('.cv-dialog, .cv-palette, .fs-pw')) return true;
     if (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return true;
     return target.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'button'].includes((target as HTMLInputElement).type);
   }
@@ -550,85 +545,9 @@ export class Shell {
     d.open();
   }
 
-  private async preferences(): Promise<void> {
-    const d = new Dialog('Preferences');
-    const prefs = await api.cmd<Record<string, string>>('prefs.get').catch(() => ({} as Record<string, string>));
-    const entry = await desktopEntry();
-    const form = el<HTMLElement>(`<div class="fs-form">
-<h3>Interface</h3>
-<label class="fs-field"><span>Language</span><select class="fs-lang" translate="no"></select></label>
-<label class="fs-field"><span>Theme</span><select class="fs-theme"></select></label>
-<div class="fs-field"><span>Interface size</span><span class="fs-scale-row"><select class="fs-scale" aria-label="Interface size"></select><input class="fs-scale-custom" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom"></span></div>
-<label class="check"><input class="fs-home-launch" type="checkbox">Show Home screen at launch</label>
-<label class="check"><input class="fs-home-close" type="checkbox">Show Home screen when the last document closes</label>
-${entry?.appimage ? '<label class="check"><input class="fs-menu-entry" type="checkbox">Add to the applications menu (AppImage)</label>' : ''}
-<h3>AI agents</h3>
-<label class="fs-field"><span>Claude Code program</span><input class="fs-claude-bin" type="text" spellcheck="false" placeholder="Found automatically"></label>
-<label class="fs-field"><span>Starts in folder</span><input class="fs-claude-folder" type="text" spellcheck="false" placeholder="FormSurface Agent folder"></label>
-<label class="fs-field"><span>Start with message</span><input class="fs-claude-first" type="text" spellcheck="false" placeholder="Nothing"></label>
-<h3>Providers</h3>
-<div class="fs-pv-host"></div>
-<h3>Other apps</h3>
-<label class="fs-field"><span>External image editor</span><input class="fs-external" type="text" spellcheck="false" placeholder="The default app for PNG files"></label>
-<p class="cv-note fs-claude-state"></p>
-</div>`);
-    const lang = q<HTMLSelectElement>(form, '.fs-lang');
-    for (const [code, name] of languages()) { const o = document.createElement('option'); o.value = code; o.textContent = name; lang.appendChild(o); }
-    lang.value = language();
-    const themePick = q<HTMLSelectElement>(form, '.fs-theme');
-    for (const [id, label] of pickerThemes()) { const o = document.createElement('option'); o.value = id; o.textContent = label; themePick.appendChild(o); }
-    themePick.value = currentTheme();
-    themePick.addEventListener('change', () => setTheme(themePick.value));
-    const scalePick = q<HTMLSelectElement>(form, '.fs-scale');
-    const scaleCustom = q<HTMLInputElement>(form, '.fs-scale-custom');
-    for (const p of UI_SCALE_PRESETS) { const o = document.createElement('option'); o.value = String(p); o.textContent = `${Math.round(p * 100)}%`; scalePick.appendChild(o); }
-    const custom = document.createElement('option');
-    custom.value = 'custom';
-    custom.textContent = 'Custom';
-    scalePick.appendChild(custom);
-    const showScale = (scale: number): void => {
-      const preset = UI_SCALE_PRESETS.find((p) => Math.abs(p - scale) < 0.001);
-      scalePick.value = preset === undefined ? 'custom' : String(preset);
-      if (document.activeElement !== scaleCustom) scaleCustom.value = String(Math.round(scale * 100));
-    };
-    showScale(readScale());
-    void syncScale().then(showScale);
-    scalePick.addEventListener('change', () => { if (scalePick.value !== 'custom') void setScale(Number(scalePick.value)).then(showScale); else scaleCustom.focus(); });
-    scaleCustom.addEventListener('change', () => { const v = Number(scaleCustom.value); if (Number.isFinite(v) && v > 0) void setScale(v / 100).then((s) => { scaleCustom.value = String(Math.round(s * 100)); showScale(s); }); });
-    const homeLaunch = q<HTMLInputElement>(form, '.fs-home-launch');
-    const homeClose = q<HTMLInputElement>(form, '.fs-home-close');
-    homeLaunch.checked = homePrefs.autoShow();
-    homeClose.checked = homePrefs.afterClose();
-    const menuEntry = form.querySelector<HTMLInputElement>('.fs-menu-entry');
-    if (menuEntry) menuEntry.checked = entry?.enabled === true;
-    q<HTMLInputElement>(form, '.fs-claude-bin').value = prefs.claudeBin ?? '';
-    q<HTMLInputElement>(form, '.fs-claude-folder').value = prefs.claudeFolder ?? '';
-    q<HTMLInputElement>(form, '.fs-claude-first').value = prefs.claudeFirstMessage ?? '';
-    q<HTMLInputElement>(form, '.fs-external').value = prefs.externalEditor ?? '';
-    const providers = providersSection();
-    q(form, '.fs-pv-host').replaceWith(providers.node);
-    d.onClose = providers.stop;
-    d.body.appendChild(form);
-    void api.cmd<{ installed: boolean; path: string | null; version: string | null; folder: string }>('claudecode.status').then((s) => {
-      setText(q(form, '.fs-claude-state'), s.installed ? `${t('Claude Code')} ${s.version ?? ''} · ${s.path ?? ''} · ${s.folder}` : t('Claude Code was not found on this computer: install it from claude.com/claude-code and sign in once in a terminal.'));
-    }).catch(() => undefined);
-    d.action('Cancel', () => d.close(), false);
-    d.action('Save', async () => {
-      try {
-        await api.cmd('prefs.set', { values: {
-          claudeBin: q<HTMLInputElement>(form, '.fs-claude-bin').value.trim(),
-          claudeFolder: q<HTMLInputElement>(form, '.fs-claude-folder').value.trim(),
-          claudeFirstMessage: q<HTMLInputElement>(form, '.fs-claude-first').value.trim(),
-          externalEditor: q<HTMLInputElement>(form, '.fs-external').value.trim(),
-        } });
-      } catch (err) { fail(err); }
-      d.close();
-      if (homeLaunch.checked !== homePrefs.autoShow()) homePrefs.setAutoShow(homeLaunch.checked);
-      if (homeClose.checked !== homePrefs.afterClose()) homePrefs.setAfterClose(homeClose.checked);
-      if (menuEntry && menuEntry.checked !== (entry?.enabled === true)) void setDesktopEntry(menuEntry.checked).catch(fail);
-      if (lang.value !== language()) setLanguage(lang.value as Lang);
-    }, true);
-    d.open();
+  private preferences(section = ''): void {
+    this.prefs ??= new Preferences({ shortcuts: () => { this.commands.run('edit.shortcuts'); }, fail });
+    this.prefs.open(section);
   }
 
   private connectHelp(): void {

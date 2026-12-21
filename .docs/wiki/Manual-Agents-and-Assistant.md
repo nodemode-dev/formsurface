@@ -21,7 +21,7 @@ Asking an AI to paint for you: the Assistant, the agent dock, Agent link and out
 
 A program that is not installed has an Install command in the Agent menu (Install Claude Code, Install Codex, Install OpenCode, Install Grok Build, Install Cursor, Install Antigravity, Install Ollama): it runs the maker's installer in a new terminal tab, with the command shown, and opens the program when it is done.
 
-Preferences > AI agents sets the Claude Code program, the folder it starts in, and a first message.
+Preferences > AI agents sets the Claude Code program, the folder it starts in, and a first message. The dock's short tour shows once, the first time you open the dock; **Show agent dock tour again** in the same section brings it back.
 
 ## The Assistant
 
