@@ -34,9 +34,11 @@ def _known(pid: str | None) -> tuple[dict, dict, dict]:
     return data, assistant, found
 
 
-@command("providers.get", "Language Model Providers",
+@command("providers.get", "Language Model Providers", {"settings": {"type": "boolean"}},
          description="The language model providers (the presets and your own), the one in use, whether each has a key (never the key itself) and whether the Assistant is on. The window only.")
-def get() -> dict:
+def get(settings: bool = False) -> dict:
+    if settings:
+        llm.keys.adopt()
     return _view(*_stored())
 
 

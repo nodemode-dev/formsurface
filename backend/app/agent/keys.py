@@ -4,7 +4,7 @@ start() runs once when the engine starts, before any key is read. FormSurface ke
 nothing to migrate. On Android the app hands start() the data key it unwrapped with the Android Keystore.
 """
 
-from app import form_secrets
+from app import form_secrets, key_index
 from app.agent import config
 
 APP_ID = "formsurface"
@@ -31,22 +31,35 @@ def _ready() -> None:
 
 def get(name: str) -> str | None:
     _ready()
-    return form_secrets.get(name) or None
+    return key_index.get(name) or None
 
 
 def put(name: str, value: str) -> None:
     _ready()
-    form_secrets.set(name, value)
+    key_index.put(name, value)
 
 
 def delete(name: str) -> None:
     _ready()
-    form_secrets.delete(name)
+    key_index.delete(name)
+
+
+def summary(name: str) -> tuple[bool, str]:
+    _ready()
+    return key_index.summary(name)
+
+
+def adopt() -> None:
+    _ready()
+    try:
+        key_index.adopt()
+    except (SecretsError, OSError):
+        return
 
 
 def where() -> dict:
     _ready()
-    found = form_secrets.where()
+    found = {"store": key_index.store()}
     if found["store"] == "system":
         return {**found, "message": "Keys are kept in this computer's password store."}
     if config.android():

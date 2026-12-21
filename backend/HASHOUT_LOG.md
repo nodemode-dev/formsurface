@@ -10,6 +10,11 @@ Decisions, reasons and anything left out, newest first. Code carries no comments
 - `agents/manifest.json` names the command that starts the packaged server (`mcp.launch`), built from `externalBin`, the engine's entry and `MCP_WORDS`; `agents check` fails when they part.
 - `.github/workflows/ci.yml`: the Apt mirror step deleted the fastest mirror and pinned one slow one. `formcompiler/actions/linux-packages` measures the mirrors and keeps packages and Playwright's browsers between runs.
 
+## 0.73.0 (2026-12-21): saying whether a key is kept without opening the keychain (`app/key_index.py`, `app/agent/keys.py`, `providers.py`, `cmd_providers.py`)
+
+- `providers.get` read every key to say whether it was there, so a locked keychain could ask for its password when the window opened. `key_index.py` keeps the names and the last four letters in `keys.json` in the data folder, never the key; the state now comes from there. The key itself is read only when a request is sent to its provider.
+- Keys saved before 0.73.0 have no entry. `adopt()` lists their names once, only when Preferences opens (`providers.get` with `settings`); their last four letters stay unknown until the key is saved again.
+
 ## 0.72.0 (2026-12-15): the shared key store (`app/form_secrets.py`, `app/agent/keys.py`, `requirements*.txt`)
 
 - `form_secrets.py` is the sprint's shared copy, unchanged. `keys.py` is the only door to it: `start()` runs in the router's lifespan before any key is read (on Android, `formsurface_android.start` runs it first with the Keystore-wrapped data key, and the lifespan skips it). FormSurface kept no keys before this release, so there is nothing to migrate.
