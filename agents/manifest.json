@@ -148,7 +148,14 @@
     "gate": "agent-link",
     "transports": [
       "stdio"
-    ]
+    ],
+    "launch": {
+      "binary": "formsurface-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

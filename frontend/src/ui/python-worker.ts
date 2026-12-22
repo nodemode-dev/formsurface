@@ -1,5 +1,6 @@
 import { loadPyodide } from 'pyodide';
 import serverPy from '../../../mcp/server.py?raw';
+import { VERSION } from '../version';
 import projectPy from '../../../mcp/formsurface_api/project.py?raw';
 import textureSetPy from '../../../mcp/formsurface_api/textureset.py?raw';
 import layerStackPy from '../../../mcp/formsurface_api/layerstack.py?raw';
@@ -25,7 +26,7 @@ interface Pyodide {
 }
 
 const FILES: [string, string][] = [
-  ['server.py', serverPy], ['httpx.py', httpxPy], ['pydantic.py', pydanticPy],
+  ['server.py', serverPy], ['../VERSION', VERSION], ['httpx.py', httpxPy], ['pydantic.py', pydanticPy],
   ['mcp/__init__.py', ''], ['mcp/types.py', 'class ToolAnnotations:\n    def __init__(self, **hints):\n        self.__dict__.update(hints)\n'], ['mcp/server/__init__.py', ''], ['mcp/server/mcpserver/__init__.py', 'from ._impl import Image, MCPServer\n'],
   ['mcp/server/mcpserver/_impl.py', mcpServerPy], ['mcp/server/mcpserver/exceptions.py', 'from ._impl import ToolError\n'],
   ['formsurface_api/__init__.py', initPy], ['formsurface_api/project.py', projectPy], ['formsurface_api/textureset.py', textureSetPy],

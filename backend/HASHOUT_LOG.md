@@ -2,6 +2,20 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.0 (2026-12-21): the engine's first step, and one command for MCP (`engine_start.py`, `formsurface_engine.py`; `../mcp/server.py`, `../setup/agents.py`, `../formsurface`, `../formsurface.bat`)
+
+- The pipe from the window (2026-12-21): `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+- `engine_start.py` is the family's shared file, unchanged. `prepare(["--mcp"])` is the first call in `main()`: Python 3.12's `platform` asks WMI on Windows with no time limit, and on a PC whose WMI never answers the engine hung and the app never opened. It also takes `run mcp`, `mcp` and `--mcp` as one, and runs `--check` itself. `--mcp` anywhere in the arguments still works, as before.
+- `watch_start("formsurface")` runs from the moment the log is open until just before the server runs; after 30 seconds it writes the place the start is stuck at.
+- `mcp/server.py` told clients an empty version: `MCPServer` was made without one. It now reads the repository's `VERSION`, one folder up in the source tree and in the packaged engine.
+- `agents/manifest.json` names the command that starts the packaged server (`mcp.launch`), built from `externalBin`, the engine's entry and `MCP_WORDS`; `agents check` fails when they part.
+- `.github/workflows/ci.yml`: the Apt mirror step deleted the fastest mirror and pinned one slow one. `formcompiler/actions/linux-packages` measures the mirrors and keeps packages and Playwright's browsers between runs.
+
+## 0.73.0 (2026-12-21): saying whether a key is kept without opening the keychain (`app/key_index.py`, `app/agent/keys.py`, `providers.py`, `cmd_providers.py`)
+
+- `providers.get` read every key to say whether it was there, so a locked keychain could ask for its password when the window opened. `key_index.py` keeps the names and the last four letters in `keys.json` in the data folder, never the key; the state now comes from there. The key itself is read only when a request is sent to its provider.
+- Keys saved before 0.73.0 have no entry. `adopt()` lists their names once: the first time in a run that `summary()` is asked, so a saved key is never reported missing after an update, and again when Preferences opens (`providers.get` with `settings`) if the keychain refused. It reads names, never keys; their last four letters stay unknown until the key is saved again.
+
 ## 0.72.0 (2026-12-15): the shared key store (`app/form_secrets.py`, `app/agent/keys.py`, `requirements*.txt`)
 
 - `form_secrets.py` is the sprint's shared copy, unchanged. `keys.py` is the only door to it: `start()` runs in the router's lifespan before any key is read (on Android, `formsurface_android.start` runs it first with the Keystore-wrapped data key, and the lifespan skips it). FormSurface kept no keys before this release, so there is nothing to migrate.

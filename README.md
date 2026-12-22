@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.72.1" src="https://img.shields.io/badge/version-v0.72.1-eef0f4?style=flat-square">
+  <img alt="version 0.73.0" src="https://img.shields.io/badge/version-v0.73.0-eef0f4?style=flat-square">
   <img alt="Rust and wgpu" src="https://img.shields.io/badge/engine-Rust%20%2B%20wgpu-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/editor-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.72.1" src="https://img.shields.io/badge/status-Live%20--%20v0.72.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.73.0" src="https://img.shields.io/badge/status-Live%20--%20v0.73.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -104,7 +104,7 @@
 - **Formats:** opens glTF, GLB, OBJ, FBX, USD, PLY, Collada (meshes need UVs) · saves PNG, TIFF, EXR, HDR, JPEG, PSD
 - **Home and projects:** Home with recent projects and their previews · seven starting templates · a project library with duplicate, Trash and restore · projects keep their mesh
 
-The interface is available in English and 25 more languages, with 26 themes (FORM-DARK first) and an interface size from 50 to 200%, and every command is in one registry shared by the menus, the palette, the keyboard and the Assistant.
+The interface is available in English and 25 more languages, with the family's 26 themes (FORM-DARK first), 13 more looks and an interface size from 50 to 200%, and every command is in one registry shared by the menus, the palette, the keyboard and the Assistant.
 
 ### Menus and the titlebar
 
@@ -130,10 +130,11 @@ An MCP server with 68 `formsurface_*` tools drives the editor you have open; a J
 ./formsurface batch job.json                 # run a list of tool calls against the linked editor
 ./formsurface batch --headless job.json      # start the service, editor and a windowless browser, run, stop
 ./formsurface script job.py                  # Python with the formsurface_api package importable
-./formsurface mcp                            # MCP server on stdio for Claude Code and other clients
+./formsurface run mcp                        # MCP server on stdio for Claude Code and other clients (./formsurface mcp is the same)
+./formsurface run mcp --check                # one line of JSON: that server's name, version, tool count and transports
 ```
 
-The installed desktop app answers the same way: `formsurface mcp` (`FormSurface.app/Contents/MacOS/formsurface mcp` on a Mac) starts its MCP server on stdio with no window.
+The installed desktop app answers the same way: `formsurface run mcp` (`FormSurface.app/Contents/MacOS/formsurface run mcp` on a Mac) starts its MCP server on stdio with no window.
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the skills live in `.claude/skills` and `.agents/skills`. Press **Agent link** in the editor to let agents in; it is off by default. See [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
 

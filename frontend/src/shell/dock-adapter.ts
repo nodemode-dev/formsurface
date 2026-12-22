@@ -3,12 +3,13 @@ import { jsonLegacy } from '../dock/state';
 import { api, ApiError } from './api';
 import { onAndroid } from './android';
 import { ChatPane } from './chat-pane';
+import { DOCK_KEY, setDockTourSeen } from './dock-tour';
 import { isMac } from './dom';
+import { isHomeOpen } from './home';
 import { onLanguage, t } from '../i18n';
 import { keyMessage } from './window-key';
 
 export type AgentKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
-export const DOCK_STORE = 'formsurface.agentDock';
 const CONTRACT = '2.3.0';
 const EXIT = '{"type": "exit"}';
 const LEAD = "Ask Claude about your model in the line below: texture a material, set up layers, bake maps, export. It works through FormSurface's tools, every change shows here and in the viewport, and each one can be undone.";
@@ -95,11 +96,16 @@ export function formsurfaceDock(host: DockHost): DockAdapter<AgentKind> {
   };
   return {
     words: { app: 'FormSurface', noun: 'model', lead: LEAD, example: 'give the body a worn painted metal look', start: './formsurface' },
-    strings: { consentAlwaysAll: 'Always allow this tool for outside agents', grok: 'Grok Build' },
+    strings: { consentAlwaysAll: 'Always allow this tool for outside agents', grok: 'Grok Build', tourClose: t('Skip') },
+    firstRun: () => {
+      if (isHomeOpen() || onAndroid() || document.querySelector('.cv-scrim:not([hidden])')) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     consent: { subscribe: watchConsent, answer: answerConsent },
     placement: {
       mode: 'own',
-      storage: { key: DOCK_STORE, legacy: jsonLegacy(['formsurface.dock'], true) },
+      storage: { key: DOCK_KEY, legacy: jsonLegacy(['formsurface.dock'], true) },
       sizes: { minHeight: 140, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.5, defaultWidth: 440 },
     },
     isDockChord: (e) => (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyJ',

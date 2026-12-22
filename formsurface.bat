@@ -6,6 +6,8 @@ if "%1"=="engine" goto engine
 if "%1"=="build" goto build
 if "%1"=="serve" goto serve
 if "%1"=="mcp" goto mcp
+if "%1"=="--mcp" goto mcp
+if "%1"=="run" if "%2"=="mcp" (shift & goto mcp)
 if "%1"=="claude" goto claude
 if "%1"=="doctor" goto doctor
 if "%1"=="install-desktop" goto installdesktop
@@ -49,6 +51,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8766
 popd
 goto :eof
 :mcp
+if "%2"=="--check" (backend\venv\Scripts\python.exe backend\formsurface_engine.py run mcp --check & goto :eof)
 backend\venv\Scripts\python.exe -I mcp\server.py
 goto :eof
 :backend
@@ -106,10 +109,12 @@ for /f "tokens=2" %%t in ('rustc -vV ^| findstr host') do set TRIPLE=%%t
 if not defined TRIPLE (echo [formsurface] error: rustc not found, install Rust from https://rustup.rs 1>&2 & popd & exit /b 1)
 set "FORMSURFACE_CONSOLE=--noconsole"
 if "%FORMSURFACE_ENGINE_WINDOWED%"=="0" set "FORMSURFACE_CONSOLE="
-pyinstaller --noconfirm --clean --onefile --name formsurface-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --paths "%~dp0backend" --add-data "%~dp0frontend\dist;frontend_dist" --add-data "%~dp0mcp;mcp" --add-data "%~dp0THIRD-PARTY-NOTICES.txt;." --hidden-import app.agent.router --hidden-import app.agent.cmd_terminal --hidden-import app.agent.claude_code --hidden-import app.agent.cmd_chat --hidden-import app.agent.cmd_prefs --hidden-import winpty --collect-all winpty --collect-submodules uvicorn --collect-submodules app --collect-submodules mcp.server --collect-submodules mcp.shared --collect-submodules mcp_types --collect-submodules httpx --collect-submodules keyring --collect-all PyOpenColorIO %FORMSURFACE_CONSOLE% "%~dp0backend\formsurface_engine.py" || (popd & exit /b 1)
-dist-engine\formsurface-engine.exe --selfcheck || (popd & exit /b 1)
+pyinstaller --noconfirm --clean --onedir --contents-directory formsurface-engine-files --name formsurface-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --paths "%~dp0backend" --add-data "%~dp0frontend\dist;frontend_dist" --add-data "%~dp0mcp;mcp" --add-data "%~dp0THIRD-PARTY-NOTICES.txt;." --add-data "%~dp0VERSION;." --hidden-import app.agent.router --hidden-import app.agent.cmd_terminal --hidden-import app.agent.claude_code --hidden-import app.agent.cmd_chat --hidden-import app.agent.cmd_prefs --hidden-import winpty --collect-all winpty --collect-submodules uvicorn --collect-submodules app --collect-submodules mcp.server --collect-submodules mcp.shared --collect-submodules mcp_types --collect-submodules httpx --collect-submodules keyring --collect-all PyOpenColorIO %FORMSURFACE_CONSOLE% "%~dp0backend\formsurface_engine.py" || (popd & exit /b 1)
+dist-engine\formsurface-engine\formsurface-engine.exe --selfcheck || (popd & exit /b 1)
 if not exist "%~dp0src-tauri\binaries" mkdir "%~dp0src-tauri\binaries"
-copy /y dist-engine\formsurface-engine.exe "%~dp0src-tauri\binaries\formsurface-engine-%TRIPLE%.exe" || (popd & exit /b 1)
+copy /y dist-engine\formsurface-engine\formsurface-engine.exe "%~dp0src-tauri\binaries\formsurface-engine-%TRIPLE%.exe" || (popd & exit /b 1)
+if exist "%~dp0src-tauri\binaries\formsurface-engine-files" rmdir /s /q "%~dp0src-tauri\binaries\formsurface-engine-files"
+xcopy /e /i /q /y dist-engine\formsurface-engine\formsurface-engine-files "%~dp0src-tauri\binaries\formsurface-engine-files" || (popd & exit /b 1)
 popd
 goto :eof
 :desktop
@@ -123,7 +128,10 @@ if not exist frontend\node_modules\.bin\tauri.cmd (echo [formsurface] error: the
 set TRIPLE=
 for /f "tokens=2" %%t in ('rustc -vV ^| findstr host') do set TRIPLE=%%t
 if not defined TRIPLE (echo [formsurface] error: rustc not found, run formsurface.bat install-desktop 1>&2 & exit /b 1)
-if not exist "src-tauri\binaries\formsurface-engine-%TRIPLE%.exe" (call :freeze & if errorlevel 1 exit /b 1)
+set "FROZEN=1"
+if not exist "src-tauri\binaries\formsurface-engine-%TRIPLE%.exe" set "FROZEN="
+if not exist src-tauri\binaries\formsurface-engine-files set "FROZEN="
+if not defined FROZEN (call :freeze & if errorlevel 1 exit /b 1)
 call frontend\node_modules\.bin\tauri.cmd dev %3 %4 %5 %6 %7 %8 %9
 goto :eof
 :help
@@ -135,7 +143,7 @@ echo   backend         boot the service only
 echo   frontend        boot the editor only
 echo   build           build the engine and the editor into frontend\dist
 echo   serve           serve the built editor from the service on 8766
-echo   mcp             the MCP server over stdio
+echo   run mcp         the MCP server over stdio ^(mcp is the same^); --check prints its name, version and tool count
 echo   batch FILE      run a JSON batch script of formsurface_* tool calls against the linked editor
 echo                   (--wait, --out, --pause, --keep-going, --headless [--size N]; nine words at most)
 echo   script FILE     run a Python script that imports formsurface_api against the linked editor

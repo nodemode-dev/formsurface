@@ -4,7 +4,7 @@ An agent paints in the editor the person has open. Nothing reaches the editor un
 
 ## Transport
 
-FormSurface's MCP server is stdio only. `./formsurface mcp` (`mcp/launch`) starts the service on 127.0.0.1:8766 when it is down and then runs `mcp/server.py`, which talks to the editor through the service. The installed desktop app answers `formsurface mcp` the same way, with no window. There is no HTTP MCP endpoint, so nothing outside this computer can reach the tools, and the Android app has no MCP server.
+FormSurface's MCP server is stdio only. `./formsurface run mcp` (`mcp/launch`; `mcp` alone is the same) starts the service on 127.0.0.1:8766 when it is down and then runs `mcp/server.py`, which talks to the editor through the service. The installed desktop app answers `formsurface run mcp` the same way, with no window, and so does its engine, `formsurface-engine run mcp`. Adding `--check` prints the server's name, version, tool count and transports as one line of JSON and ends. There is no HTTP MCP endpoint, so nothing outside this computer can reach the tools, and the Android app has no MCP server.
 
 ## Connecting each client
 
