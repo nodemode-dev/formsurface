@@ -1,6 +1,6 @@
 [package]
 name = "formsurface"
-version = "0.72.1"
+version = "0.73.0"
 description = "FormSurface desktop shell"
 authors = ["nodemode-ai"]
 license = "Apache-2.0"
