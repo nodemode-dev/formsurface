@@ -2,6 +2,14 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.73.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and FormSurface's own right-click menu on a project works as before.
+
 ## 0.73.0 · 2026-12-21
 
 One command for agents in every install, a safer start on Windows, and a new Preferences window.
