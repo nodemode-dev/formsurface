@@ -24,6 +24,7 @@ import { fontLabel, loadFont, textImage } from './ui/text';
 import { startLanguage, startPageTranslator, t } from './i18n';
 import { mountAndroid, onAndroid } from './shell/android';
 import { startShell } from './shell/app-shell';
+import { hideBrowserMenu } from './shell/browser-menu';
 import { DEMOS } from './shell/demos';
 import { Dialog } from './shell/dialog';
 import { el, setText } from './shell/dom';
@@ -33,6 +34,7 @@ import { toast } from './shell/toast';
 import { bootScale } from './shell/ui-scale';
 
 bootScale();
+hideBrowserMenu();
 await startLanguage();
 const shell = startShell();
 let currentProject: { id: string; title: string } | null = null;

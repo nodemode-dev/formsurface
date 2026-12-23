@@ -2,6 +2,13 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.1 (2026-12-23): right-click no longer opens the browser's menu (`src/shell/browser-menu.ts`, `src/main.ts`, `public/splash.html`)
+
+- The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print). `browser-menu.ts` is the family's file, the same in every Form app; `main.ts` calls `hideBrowserMenu()` right after `bootScale()`. The splash has one line of its own in its script.
+- The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are named and left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste.
+- Android is skipped: a long press there selects text and no browser menu exists.
+- The listener sits on `document` in the bubble phase, so Home's own menu on a project card runs first and is not affected. The canvas keeps its own listener.
+
 ## 0.73.0 (2026-12-21): Preferences as a window and a wired rail (`src/shell/settings-window.ts`, `preferences.ts`, `desktop-entry.ts`, `select-list.ts`, `app-shell.ts`, `src/styles/settings-window.css`, `select-list.css`, `index.html`)
 
 - `settings-window.ts` is the family's two-panel frame with FormSurface's names: a rail of tabs, a wire drawn in SVG from the current tab to a port on the window's edge, folding sections, a scroll spy, drag by the head, a focus trap, and arrow keys, Home and End on the rail. It is built once, at the first open, and hidden after that, so opening it again rebuilds nothing.
