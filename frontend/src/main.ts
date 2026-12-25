@@ -1170,6 +1170,7 @@ async function boot(): Promise<void> {
     resize();
     engine?.free();
     engine = undefined;
+    stopExternalEdits();
     await init();
     engine = tracked(await create_engine(canvas, Number($<HTMLSelectElement>('tex-size').value)));
     lostSeen = false;
@@ -1691,6 +1692,11 @@ function applyExternal(e: Engine, fillId: number, w: number, h: number, rgba: Ui
   e.mask_from_image(fillId, w, h, mask);
 }
 
+function stopExternalEdits(): void {
+  for (const watch of externalEdits.values()) window.clearInterval(watch.timer);
+  externalEdits.clear();
+}
+
 async function editExternally(): Promise<string> {
   const e = requireEngine();
   if (!(await api.alive())) throw new Error('Editing in another app needs the FormSurface service; start it with ./formsurface');
@@ -1711,8 +1717,14 @@ async function editExternally(): Promise<string> {
   e.update_layer(JSON.stringify({ ...source, visible: false }));
   refreshLayers();
   const watch = { name, mtime: reply.mtime ?? 0, timer: 0 };
+  const onSet = e.active_texture_set();
   watch.timer = window.setInterval(async () => {
-    if (!engine || !layers().some((l) => l.id === fillId)) { window.clearInterval(watch.timer); externalEdits.delete(fillId); return; }
+    if (!engine || !layers().some((l) => l.id === fillId)) {
+      if (engine && engine.active_texture_set() !== onSet) return;
+      window.clearInterval(watch.timer);
+      externalEdits.delete(fillId);
+      return;
+    }
     try {
       const s = await fetch(`/api/external/${encodeURIComponent(name)}`);
       if (!s.ok) return;
@@ -2947,6 +2959,7 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
     if (stored?.ok) storedMeshes.add(meshKey(name, file));
   }
   const e = requireEngine();
+  stopExternalEdits();
   let count = 0;
   for (const set of header.sets) {
     selectTextureSet(set.index);
@@ -3005,6 +3018,7 @@ function closeDocument(): void {
   documentOpen = false;
   currentProject = null;
   meshSource = null;
+  stopExternalEdits();
   savedRevision = revision;
   syncHomeDocument();
   home.documentClosed();
