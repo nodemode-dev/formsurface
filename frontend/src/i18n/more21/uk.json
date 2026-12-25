@@ -1,4 +1,6 @@
 {
+  "This GPU's largest texture is {0} px": "Найбільша текстура цього GPU: {0} пікс.",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "Карту {0} було б збережено як {1}, а такого імені служба не записує: не більше 80 латинських літер, цифр, пробілів, крапок, дефісів і підкреслень. Скоротіть шаблон імені файлу, ім'я матеріалу або ім'я меша",
   "GPU Device Lost": "Пристрій GPU втрачено",
   "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "Пристрій GPU було втрачено, і рушій запущено знову. Шари та запечені карти всіх наборів текстур очищено; знову відкрити можна лише те, що було збережено в проєкті."
 }

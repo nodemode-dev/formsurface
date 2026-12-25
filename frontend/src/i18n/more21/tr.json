@@ -1,4 +1,6 @@
 {
+  "This GPU's largest texture is {0} px": "Bu GPU'nun en büyük dokusu {0} px",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "{0} haritası {1} olarak kaydedilirdi, ancak hizmet bu adı yazmaz: en fazla 80 harf, rakam, boşluk, nokta, tire ve alt çizgi. Dosya adı şablonunu, malzeme adını veya mesh adını kısaltın",
   "GPU Device Lost": "GPU aygıtı kayboldu",
   "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU aygıtı kayboldu ve motor yeniden başlatıldı. Tüm doku kümelerinin katmanları ve bake sonuçları temizlendi; yalnızca bir projeye kaydedilenler yeniden açılabilir."
 }

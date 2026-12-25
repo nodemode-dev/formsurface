@@ -1,4 +1,6 @@
 {
+  "This GPU's largest texture is {0} px": "この GPU の最大テクスチャは {0} px です",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "マップ {0} の保存名は {1} になりますが、サービスはこの名前を書き込めません。使えるのは英字、数字、スペース、ドット、ハイフン、アンダースコアで 80 文字までです。ファイル名テンプレート、マテリアル名、またはメッシュ名を短くしてください",
   "GPU Device Lost": "GPU デバイスが失われました",
   "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU デバイスが失われ、エンジンを再起動しました。すべてのテクスチャセットのレイヤーとベイクは消去されました。再び開けるのはプロジェクトに保存した内容だけです。"
 }

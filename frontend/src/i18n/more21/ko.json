@@ -1,4 +1,6 @@
 {
+  "This GPU's largest texture is {0} px": "이 GPU의 최대 텍스처는 {0} px입니다",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "맵 {0}의 저장 이름은 {1}이(가) 되는데, 서비스는 이 이름을 쓸 수 없습니다. 영문자, 숫자, 공백, 점, 하이픈, 밑줄로 최대 80자까지 가능합니다. 파일 이름 템플릿, 머티리얼 이름 또는 메시 이름을 줄이세요",
   "GPU Device Lost": "GPU 장치 손실",
   "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU 장치가 손실되어 엔진을 다시 시작했습니다. 모든 텍스처 세트의 레이어와 베이크가 지워졌습니다. 프로젝트에 저장한 내용만 다시 열 수 있습니다."
 }
