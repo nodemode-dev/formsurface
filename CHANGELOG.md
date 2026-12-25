@@ -2,7 +2,19 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
-## 0.73.1 · 2026-12-23
+## 0.73.2 · 2026-12-25
+
+### Fixed
+
+- An agent can no longer save over a different saved project by using its name. After loading an updated mesh, it can still save into the project that was open.
+- A file name template with characters such as # or brackets no longer makes the whole map export fail; they become underscores. A map name over 80 characters is refused with a message that names it.
+- A refused map leaves the previous export as it was, not part new and part old.
+- After the GPU device is lost, a dialog says that the layers and bakes were cleared.
+- A texture set size above what the GPU can make is greyed out or refused with the limit, not left blank.
+- A project saved after an agent loads a mesh keeps its own copy of the mesh.
+- Switching texture set no longer ends the link to an external editor.
+- Saving a large project no longer holds the whole file in the service's memory. A project over 8 GB is refused.
+- The agent export tool lists the file names as they are on disk.
 
 A small fix release.
 
