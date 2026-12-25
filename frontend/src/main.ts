@@ -12,7 +12,7 @@ import { transferToUv1 } from './ui/uv-transfer';
 import { sharedUvShare } from './ui/uv-overlap';
 import { checkNameTemplate, fileName } from './ui/export-names';
 import { TemplateEditor, loadTemplates, saveTemplate } from './ui/template-editor';
-import { api, safeStem } from './ui/api';
+import { api, exportedName, safeStem } from './ui/api';
 import { AgentLink } from './ui/agent-link';
 import { AssetBrowser, builtInThumb, slug, type AssetItem, type AssetKind } from './ui/asset-browser';
 import { BUILT_IN_MATERIALS, MASK_THUMBS, SMART_MASKS, generatorPart, saveMask, saveMaterial, savedMasks, savedMaterials, type SmartMaterial } from './ui/smart';
@@ -3856,7 +3856,7 @@ const agentLink = new AgentLink({
     const maps = await exclusive('export', () => renderMaps(template ? String(template) : sel('x-template'), custom ? validateMaps(custom) : undefined, choice));
     const folder = await api.saveMaps(String(name || meshName.replace(/\.[^.]+$/, '')), maps);
     emitPython('export_finished', { folder, maps: [...maps.keys()] });
-    return { folder, template: custom ? 'custom' : template ?? sel('x-template'), format: choice.format, bit_depth: choice.depth, size: choice.size || 'texture set', padding: choice.padding.mode, padding_width: choice.padding.width, uv_channel: choice.uv, file_names: choice.names || 'default', maps: [...maps.keys()] };
+    return { folder, template: custom ? 'custom' : template ?? sel('x-template'), format: choice.format, bit_depth: choice.depth, size: choice.size || 'texture set', padding: choice.padding.mode, padding_width: choice.padding.width, uv_channel: choice.uv, file_names: choice.names || 'default', maps: [...maps.keys()].map((file) => exportedName(String(name || meshName.replace(/\.[^.]+$/, '')), file)) };
   },
   export_templates: () => ({ templates: allTemplates().map((t) => ({ name: t.name, label: t.label, maps: t.maps, saved: !TEMPLATES.includes(t) })) }),
   save_export_template: async ({ name, label, maps: list }) => {
