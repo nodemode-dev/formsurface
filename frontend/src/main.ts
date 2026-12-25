@@ -2924,6 +2924,11 @@ async function projectBlob(): Promise<{ blob: Blob; sets: number; layers: number
 async function saveProjectFile(name: string): Promise<{ folder: string; file: string; bytes: number; sets: number; layers: number }> {
   if (!/^[A-Za-z0-9 ._-]{1,80}$/.test(name)) throw new Error('A project name uses letters, digits, space, dot, dash and underscore');
   return exclusive('save', async () => {
+    // never write over another project's work; names are folded as macOS and Windows fold folder names
+    const folded = (id: string) => id.toLowerCase().replace(/[. ]+$/, '');
+    if (name !== currentProject?.id && (await projects.projects()).projects.some((p) => p.saved && folded(p.id) === folded(name))) {
+      throw new Error(`A saved project ${name} already exists and is not the open one; it was not replaced. Save under a new name, or open that project first`);
+    }
     const at = revision;
     const { blob, sets, layers: count } = await projectBlob();
     const response = await fetch(`/api/projects/${encodeURIComponent(name)}/file`, { method: 'POST', body: blob });
