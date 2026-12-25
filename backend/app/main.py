@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(os.environ.get("FORMSURFACE_DATA") or ROOT / "workspace").expanduser()
 SAFE = re.compile(r"^[A-Za-z0-9 _.-]{1,80}\Z")
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+PROJECT_LIMIT = 8 << 30
+project_writes = asyncio.Lock()
 
 app = FastAPI(title="FormSurface service", version=VERSION, lifespan=agent_router.lifespan)
 app.include_router(agent_router.router)
@@ -405,16 +407,33 @@ def list_projects(detail: int = 0):
 async def save_project_file(name: str, request: Request):
     """The editor's full project file (stack and layer pixels, see projectBlob in the editor), stored as sent."""
     path = folder("projects", name)
-    data = await request.body()
-    if data[:4] != b"FSPJ":
-        raise HTTPException(400, "Not a FormSurface project file")
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > PROJECT_LIMIT:
+        raise HTTPException(400, "The project is larger than 8 GB")
     target = path / "project.fsproj"
     partial = path / "project.fsproj.part"
     if not projects.library.inside(partial):
         raise HTTPException(400, projects.library.OUTSIDE)
-    partial.write_bytes(data)
-    partial.replace(target)
-    return {"folder": str(path), "file": str(target), "bytes": len(data)}
+    # one writer at a time: two saves streaming into the same .part would mix their bytes
+    async with project_writes:
+        size, head = 0, b""
+        try:
+            with partial.open("wb") as handle:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > PROJECT_LIMIT:
+                        raise HTTPException(400, "The project is larger than 8 GB")
+                    if len(head) < 4:
+                        head += chunk[: 4 - len(head)]
+                        if not b"FSPJ".startswith(head):
+                            raise HTTPException(400, "Not a FormSurface project file")
+                    handle.write(chunk)
+            if head != b"FSPJ":
+                raise HTTPException(400, "Not a FormSurface project file")
+            partial.replace(target)
+        finally:
+            partial.unlink(missing_ok=True)
+    return {"folder": str(path), "file": str(target), "bytes": size}
 
 
 @app.get("/api/projects/{name}/file")
