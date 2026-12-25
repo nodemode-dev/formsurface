@@ -12,6 +12,15 @@ export function safeStem(name: string): string {
   return name.replace(/[^A-Za-z0-9 _.-]/g, '_').slice(0, 40).replace(/^[. ]+|[. ]+$/g, '') || 'untitled';
 }
 
+export const exportedName = (name: string, file: string): string => `${safeStem(name)}_${file}`;
+
+// the same rule the service applies to a map file name
+function sendableName(name: string, file: string): string {
+  const full = exportedName(name, file);
+  if (/^[A-Za-z0-9 _.-]{1,80}$/.test(full)) return full;
+  throw new Error(`The map ${file} would be saved as ${full}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name`);
+}
+
 export const api = {
   async alive(): Promise<boolean> {
     try {
@@ -32,7 +41,7 @@ export const api = {
   async saveMaps(name: string, maps: Map<string, Blob>): Promise<string> {
     const stem = safeStem(name);
     const form = new FormData();
-    for (const [file, blob] of maps) form.append('maps', blob, `${stem}_${file}`);
+    for (const [file, blob] of maps) form.append('maps', blob, sendableName(name, file));
     return (await post(`/api/exports/${encodeURIComponent(stem)}`, form)).folder;
   },
 
