@@ -1173,6 +1173,9 @@ async function boot(): Promise<void> {
     await init();
     engine = tracked(await create_engine(canvas, Number($<HTMLSelectElement>('tex-size').value)));
     lostSeen = false;
+    const limit = engine.max_texture_size();
+    for (const id of ['tex-size', 'ts-size']) for (const option of $<HTMLSelectElement>(id).options) option.disabled = Number(option.value) > limit;
+    if (Number(sel('tex-size')) > limit) $<HTMLSelectElement>('tex-size').value = String(limit);
     texSize = $<HTMLSelectElement>('tex-size').value;
     $('gpu-info').textContent = `${engine.backend()} · ${engine.texture_size()} px`;
     // WebGL 2 has no storage buffers: the path tracer and the ray-traced bake stay off there, with the reason on hover.
@@ -2931,6 +2934,8 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
     sets: { index: number; size: number; extra_channel: string; extra_name?: string; user_channels: { slot: number; name: string }[]; document: unknown; pixels: { id: number; offset: number; length: number }[]; fill_images?: { id: number; tile: boolean; width: number; height: number; offset: number; length: number }[] }[];
   };
   const body = data.subarray(8 + length);
+  const limit = requireEngine().max_texture_size();
+  if (header.sets.some((set) => set.size > limit)) throw new Error(`This GPU's largest texture is ${limit} px`);
   if (!/\.[^.]+$/.test(header.mesh)) applyMesh(sampleMesh(header.mesh), header.mesh);
   else {
     const stored = await fetch(projects.meshUrl(name)).catch(() => null);
