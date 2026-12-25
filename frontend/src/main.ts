@@ -3387,7 +3387,9 @@ const agentLink = new AgentLink({
     if (reproject !== undefined && reproject !== null) setControl('m-reproject', Boolean(reproject), 'change');
     const response = await fetch(`/api/meshes/${encodeURIComponent(name)}`);
     if (!response.ok) throw new Error(`${name} is not in the workspace meshes folder`);
-    applyMesh(await loadMeshFile(new File([await response.arrayBuffer()], name)), name);
+    const loaded = new File([await response.arrayBuffer()], name);
+    applyMesh(await loadMeshFile(loaded), name);
+    meshSource = { name, file: loaded };
     return snapshotState();
   },
   load_sample: ({ kind }) => { applyMesh(sampleMesh(String(kind)), String(kind)); return snapshotState(); },
