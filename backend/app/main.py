@@ -68,18 +68,29 @@ MAP_SIGNATURES = {
 
 
 async def write_maps(path: Path, maps: list[UploadFile]) -> list[str]:
-    written = []
+    checked = []
     for upload in maps:
         name = Path(upload.filename or "").name
         signatures = MAP_SIGNATURES.get(Path(name).suffix.lower())
         if signatures is None or not SAFE.match(name):
             raise HTTPException(400, f"Unexpected map file {name!r}")
-        data = await upload.read()
-        if not data.startswith(signatures):
+        if not (await upload.read(16)).startswith(signatures):
             raise HTTPException(400, f"{name} does not match its {Path(name).suffix} format")
-        (path / name).write_bytes(data)
-        written.append(name)
-    return written
+        await upload.seek(0)
+        checked.append((name, upload))
+    staged: dict[str, Path] = {}
+    try:
+        for name, upload in checked:
+            partial = staged[name] = path / f"{name}.part"
+            # a link left at this name must not be written through
+            partial.unlink(missing_ok=True)
+            partial.write_bytes(await upload.read())
+        for name, partial in staged.items():
+            partial.replace(path / name)
+    finally:
+        for partial in staged.values():
+            partial.unlink(missing_ok=True)
+    return [name for name, _ in checked]
 
 
 class Relay:
@@ -191,8 +202,9 @@ async def save_project(name: str, document: str = Form(...), maps: list[UploadFi
         raise HTTPException(400, f"Project document is not JSON: {error}") from error
     if not all(projects.library.inside(path / Path(item).name) for item in ["project.json", *(upload.filename or "" for upload in maps)]):
         raise HTTPException(400, projects.library.OUTSIDE)
+    files = await write_maps(path, maps)
     (path / "project.json").write_text(json.dumps({"formsurface": VERSION, **parsed}, indent=2))
-    return {"folder": str(path), "files": await write_maps(path, maps)}
+    return {"folder": str(path), "files": files}
 
 
 @app.get("/api/library")
