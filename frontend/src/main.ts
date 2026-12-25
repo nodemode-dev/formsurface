@@ -3420,12 +3420,7 @@ const agentLink = new AgentLink({
     meshSource = { name, file: loaded };
     return snapshotState();
   },
-  load_sample: ({ kind }) => {
-    const open = currentProject?.id ?? updatedProject;
-    applyMesh(sampleMesh(String(kind)), String(kind));
-    updatedProject = open;
-    return snapshotState();
-  },
+  load_sample: ({ kind }) => { applyMesh(sampleMesh(String(kind)), String(kind)); return snapshotState(); },
   camera: ({ yaw, pitch, zoom }) => { requireEngine().set_orbit((Number(yaw) * Math.PI) / 180, (Number(pitch) * Math.PI) / 180, Number(zoom ?? 1)); return JSON.parse(requireEngine().camera_json()); },
   brush: (args) => {
     if (args.eraser !== undefined) setTool(args.eraser ? 'erase' : 'paint');
