@@ -2,6 +2,14 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.2 (2026-12-25): saving a project and a map set (`app/main.py`)
+
+- `save_project_file` streams the body into `project.fsproj.part` and replaces the project file at the end, as the mesh route does. The first four bytes are checked as they arrive, also when they come in two chunks. A save that is cancelled, refused or not a project file leaves the old project and no `.part` file.
+- The limit is 8 GB. The mesh route's 1 GB is too small for a project with many 4096 px layers.
+- `project_writes` lets one save run at a time. Two saves of one project would write into the same `.part` file.
+- `write_maps` checks every map first (name, suffix and signature, reading 16 bytes), then writes each one to a `.part` file, then moves them all into place. A refused map leaves the folder as it was. `project.json` is written after its maps pass.
+- The moves are one after the other, so a file that another program holds open on Windows can still stop a set part of the way. Keeping copies of the old set to undo that was left out: it would double the space an export needs.
+
 ## 0.73.0 (2026-12-21): the engine's first step, and one command for MCP (`engine_start.py`, `formsurface_engine.py`; `../mcp/server.py`, `../setup/agents.py`, `../formsurface`, `../formsurface.bat`)
 
 - The pipe from the window (2026-12-21): `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
