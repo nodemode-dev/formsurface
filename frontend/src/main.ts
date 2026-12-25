@@ -2845,9 +2845,9 @@ async function renderPath(width: number, height: number, samples: number, name =
     surface.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer as ArrayBuffer, bytes.byteOffset, bytes.byteLength), Math.round(width), Math.round(height)), 0, 0);
     const blob = await surface.convertToBlob({ type: 'image/png' });
     const file = `render_${Math.round(width)}x${Math.round(height)}_${done}spp.png`;
-    if (await api.alive()) return { folder: await api.saveMaps(name, new Map([[file, blob]])), file, samples: done };
+    if (await api.alive()) return { folder: await api.saveMaps(name, new Map([[file, blob]])), file: exportedName(name, file), samples: done };
     downloadBlob(blob, `${name}_${file}`);
-    return { folder: 'your downloads', file, samples: done };
+    return { folder: 'your downloads', file: `${name}_${file}`, samples: done };
   } finally {
     e.path_render_end();
     rendering = false;

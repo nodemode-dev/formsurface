@@ -496,7 +496,7 @@ def formsurface_path_render(
     samples: Annotated[int, Field(ge=1, le=4096)] = 256,
     name: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")] | None = None,
 ) -> dict:
-    """Path trace the current camera view at width by height with that many samples and save it as a PNG in the workspace exports folder (named render_WxH_Nspp.png), using the path tracer's bounces, denoise and lens settings. Turn path tracing on first with formsurface_path_trace. The viewport shows the raster view while it renders."""
+    """Path trace the current camera view at width by height with that many samples and save it as a PNG in the workspace exports folder (named after the mesh or the given name, then render_WxH_Nspp.png), using the path tracer's bounces, denoise and lens settings. Turn path tracing on first with formsurface_path_trace. The viewport shows the raster view while it renders."""
     return call("path_render", drop_none(width=width, height=height, samples=samples, name=name), timeout=3600)
 
 
