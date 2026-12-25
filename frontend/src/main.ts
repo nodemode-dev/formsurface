@@ -38,6 +38,7 @@ hideBrowserMenu();
 await startLanguage();
 const shell = startShell();
 let currentProject: { id: string; title: string } | null = null;
+let updatedProject: string | null = null;
 let documentOpen = false;
 let revision = 0;
 let savedRevision = 0;
@@ -2926,7 +2927,7 @@ async function saveProjectFile(name: string): Promise<{ folder: string; file: st
   return exclusive('save', async () => {
     // never write over another project's work; names are folded as macOS and Windows fold folder names
     const folded = (id: string) => id.toLowerCase().replace(/[. ]+$/, '');
-    if (name !== currentProject?.id && (await projects.projects()).projects.some((p) => p.saved && folded(p.id) === folded(name))) {
+    if (name !== currentProject?.id && name !== updatedProject && (await projects.projects()).projects.some((p) => p.saved && folded(p.id) === folded(name))) {
       throw new Error(`A saved project ${name} already exists and is not the open one; it was not replaced. Save under a new name, or open that project first`);
     }
     const at = revision;
@@ -3006,6 +3007,7 @@ function noteDocument(clean: boolean): void {
   if (quietMesh) return;
   documentOpen = true;
   currentProject = null;
+  updatedProject = null;
   if (clean) savedRevision = revision;
   syncHomeDocument();
   home.documentOpened();
@@ -3013,6 +3015,7 @@ function noteDocument(clean: boolean): void {
 
 function adoptProject(id: string, title?: string): void {
   currentProject = { id, title: title || (currentProject?.id === id ? currentProject.title : id) };
+  updatedProject = null;
   documentOpen = true;
   syncHomeDocument();
 }
@@ -3022,6 +3025,7 @@ function closeDocument(): void {
   try { applyMesh(sampleMesh('sphere'), 'sphere'); } finally { quietMesh = false; }
   documentOpen = false;
   currentProject = null;
+  updatedProject = null;
   meshSource = null;
   stopExternalEdits();
   savedRevision = revision;
@@ -3317,6 +3321,7 @@ function engineLost(): void {
   const reason = engine?.device_lost_reason();
   if (reason) console.warn(`FormSurface: ${reason}`);
   if (currentProject) { currentProject = null; syncHomeDocument(); }
+  updatedProject = null;
   if (engine && engine.backend() !== 'Gl') void boot();
 }
 
@@ -3407,11 +3412,19 @@ const agentLink = new AgentLink({
     const response = await fetch(`/api/meshes/${encodeURIComponent(name)}`);
     if (!response.ok) throw new Error(`${name} is not in the workspace meshes folder`);
     const loaded = new File([await response.arrayBuffer()], name);
-    applyMesh(await loadMeshFile(loaded), name);
+    const next = await loadMeshFile(loaded);
+    const open = currentProject?.id ?? updatedProject;
+    applyMesh(next, name);
+    updatedProject = open;
     meshSource = { name, file: loaded };
     return snapshotState();
   },
-  load_sample: ({ kind }) => { applyMesh(sampleMesh(String(kind)), String(kind)); return snapshotState(); },
+  load_sample: ({ kind }) => {
+    const open = currentProject?.id ?? updatedProject;
+    applyMesh(sampleMesh(String(kind)), String(kind));
+    updatedProject = open;
+    return snapshotState();
+  },
   camera: ({ yaw, pitch, zoom }) => { requireEngine().set_orbit((Number(yaw) * Math.PI) / 180, (Number(pitch) * Math.PI) / 180, Number(zoom ?? 1)); return JSON.parse(requireEngine().camera_json()); },
   brush: (args) => {
     if (args.eraser !== undefined) setTool(args.eraser ? 'erase' : 'paint');
