@@ -1733,6 +1733,7 @@ async function editExternally(): Promise<string> {
       if (mtime === watch.mtime) return;
       watch.mtime = mtime;
       const img = await decodePng(await (await fetch(`/api/external/${encodeURIComponent(name)}/image`)).blob());
+      if (!layers().some((l) => l.id === fillId)) { watch.mtime = 0; return; }
       applyExternal(engine, fillId, img.w, img.h, img.rgba);
       refreshLayers();
       status(`Updated ${source.name} (external) from the saved file`);
