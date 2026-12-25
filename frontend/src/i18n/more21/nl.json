@@ -1,0 +1,4 @@
+{
+  "GPU Device Lost": "GPU-apparaat verloren",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "Het GPU-apparaat ging verloren en de engine is opnieuw gestart. De lagen en bakes van alle textuursets zijn gewist; alleen wat in een project was opgeslagen kan weer worden geopend."
+}

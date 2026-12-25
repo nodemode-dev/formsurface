@@ -13,7 +13,7 @@ Real failure modes, taken from `CHANGELOG.md`, the HASHOUT logs and the Android 
 | An agent's call to open a project waits, then is refused | The open document has unsaved changes and nobody answered the Discard Changes dialog within `answer_within_seconds` (120 by default) | Answer the dialog in the window, or save first |
 | The service suite fails on versions | A version site disagrees with the others | Bump every site in [[Releasing]] in one commit |
 | The path tracer or the ray-traced bake is greyed out | The browser has no WebGPU, so the engine runs on WebGL 2 | Use a browser with WebGPU (Chrome, Edge, Safari 26, Firefox on Windows or macOS) |
-| The engine stops after a GPU reset | The GPU device was lost | Since v0.62.0 the engine reports it and the editor starts the engine again |
+| The engine stops after a GPU reset | The GPU device was lost | Since v0.62.0 the engine reports it and the editor starts the engine again. The layers and bakes of every texture set are cleared and the editor says so; open the saved project to get back what was saved |
 
 ## Desktop app
 

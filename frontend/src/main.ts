@@ -1153,6 +1153,16 @@ function applyMesh(next: FlatMesh, name: string): void {
   noteDocument(clean);
 }
 
+function reportLostLayers(): void {
+  const said = 'The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.';
+  status(said, true);
+  const d = new Dialog('GPU Device Lost');
+  d.body.appendChild(el('<div class="fs-form"><p></p></div>'));
+  setText(d.body.querySelector('p')!, t(said));
+  d.action('Close', () => d.close(), true);
+  d.open();
+}
+
 async function boot(): Promise<void> {
   if (booting) return;
   booting = true;
@@ -1186,6 +1196,7 @@ async function boot(): Promise<void> {
     try { applyMesh(mesh ?? sampleMesh('sphere'), mesh ? meshName : 'sphere'); } finally { quietMesh = false; }
     refreshLayers();
     notice.hidden = true;
+    if (lostCleared) { lostCleared = false; reportLostLayers(); }
     if (new URLSearchParams(location.search).get('agent') === '1' && $('agent-link').getAttribute('aria-pressed') !== 'true') agentLink.toggle();
   } catch (error) {
     notice.hidden = false;
@@ -3239,6 +3250,7 @@ const AGENT_READS = new Set(['status', 'list_commands', 'texture_sets', 'resourc
 let busy: Busy | null = null;
 let busyPaints = false;
 let lostSeen = false;
+let lostCleared = false;
 let texSize = $<HTMLSelectElement>('tex-size').value;
 
 function refuseWhileBusy(): void {
@@ -3274,6 +3286,7 @@ async function exclusive<T>(kind: Busy, run: () => Promise<T>, paints = false): 
 function engineLost(): void {
   if (lostSeen) return;
   lostSeen = true;
+  lostCleared = true;
   notice.textContent = 'The GPU engine is not running';
   notice.hidden = false;
   status('GPU engine unavailable', true);

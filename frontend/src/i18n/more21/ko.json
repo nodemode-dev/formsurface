@@ -1,0 +1,4 @@
+{
+  "GPU Device Lost": "GPU 장치 손실",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU 장치가 손실되어 엔진을 다시 시작했습니다. 모든 텍스처 세트의 레이어와 베이크가 지워졌습니다. 프로젝트에 저장한 내용만 다시 열 수 있습니다."
+}

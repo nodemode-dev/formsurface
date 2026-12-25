@@ -1,0 +1,4 @@
+{
+  "GPU Device Lost": "GPU デバイスが失われました",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU デバイスが失われ、エンジンを再起動しました。すべてのテクスチャセットのレイヤーとベイクは消去されました。再び開けるのはプロジェクトに保存した内容だけです。"
+}

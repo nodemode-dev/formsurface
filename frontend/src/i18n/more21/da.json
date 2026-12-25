@@ -1,0 +1,4 @@
+{
+  "GPU Device Lost": "GPU-enheden gik tabt",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU-enheden gik tabt, og motoren blev startet igen. Lag og bagte maps i alle teksturaæt blev ryddet; kun det, der var gemt i et projekt, kan åbnes igen."
+}
