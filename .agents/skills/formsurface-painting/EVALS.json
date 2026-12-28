@@ -22,12 +22,16 @@
       "expected": "Reads texture_sets from formsurface_status, calls formsurface_select_texture_set for the body set and sets its base material, then selects the trim set and sets gold there, and reports which set got which material."
     },
     {
+      "request": "Make the chimney in FormSurface old red brick.",
+      "expected": "Reads formsurface_patina_info topic recipes, looks at formsurface_patina_preview, calls formsurface_patina_apply without a scale and checks a screenshot; when Patina is not on the computer, asks the person to press Download Patina instead of trying to install it."
+    },
+    {
       "request": "Change how the FormSurface brush shader computes falloff.",
       "expected": "Does not trigger; source changes belong to formsurface-harness."
     }
   ],
   "trigger_test": {
-    "should_trigger": ["paint this model in formsurface", "add wear to the edges in formsurface", "export pbr maps from formsurface", "formsurface_paint_stroke missed the mesh"],
+    "should_trigger": ["paint this model in formsurface", "add wear to the edges in formsurface", "export pbr maps from formsurface", "put a brick material on this in formsurface", "formsurface_paint_stroke missed the mesh"],
     "should_not_trigger": ["refactor fs-engine", "paint this photo in formvis", "what is a normal map"]
   }
 }

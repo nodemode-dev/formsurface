@@ -1,6 +1,6 @@
 # Agents and MCP
 
-An agent paints in the editor the person has open. Nothing reaches the editor until the person presses Agent link in the top bar; it is off by default. `agents/manifest.json` is the generated summary of what FormSurface offers agents: 68 MCP tools (6 that only read, 62 held behind Agent link), one transport (stdio), the two skills (`formsurface-painting` and `formsurface-harness`) and the agent dock. There is no extension host.
+An agent paints in the editor the person has open. Nothing reaches the editor until the person presses Agent link in the top bar; it is off by default. `agents/manifest.json` is the generated summary of what FormSurface offers agents: 71 MCP tools (8 that only read, 63 held behind Agent link), one transport (stdio), the two skills (`formsurface-painting` and `formsurface-harness`) and the agent dock. There is no extension host.
 
 ## Transport
 
@@ -25,7 +25,7 @@ The agent dock (`frontend/src/dock/`, the family's shared module, adapted by `fr
 
 | Where | What lives there |
 | --- | --- |
-| `mcp/server.py` | the MCP server: 68 `formsurface_*` tools over stdio |
+| `mcp/server.py` | the MCP server: 71 `formsurface_*` tools over stdio |
 | `mcp/launch` | what `./formsurface mcp` runs: starts the service on 127.0.0.1:8766 when it is down, then the server |
 | `mcp/batch.py`, `mcp/headless.py` | the JSON batch runner and the headless run (service, editor and a windowless browser) |
 | `mcp/formsurface_api`, `mcp/run_script.py` | the Python API and `./formsurface script` |
@@ -44,6 +44,10 @@ To use an agent outside this folder, `./formsurface agents install` registers th
 ## The flow
 
 `formsurface_status` first: it reports the texture sets, layers, brush and camera, or says that no editor is linked. Then one idea per layer: set the base material, add a layer or a fill layer, bake the mesh maps once and drive wear with generators, take a screenshot, paint strokes with viewport points, check from a second angle, save the project, export the maps. The skill's tool reference, `.claude/skills/formsurface-painting/references/tools.md`, lists every tool with its arguments.
+
+## Patina materials
+
+`formsurface_patina_info` reads what Patina has (its recipes, guide and nodes), `formsurface_patina_preview` draws a recipe and answers the picture, and `formsurface_patina_apply` puts one on the model as a fill layer or into a fill layer that is there. An agent may write a recipe of its own: the preview answers mistakes with their line, and an id that `formsurface_patina_apply` takes. Only the person can download Patina, from the window; until then the tools say so. The service answers the first two itself (`backend/app/patina.py`), so they work before a mesh is open.
 
 ## Unsaved painting
 

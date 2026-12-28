@@ -2,6 +2,18 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.74.0 (2026-12-28): Patina, a separate program for materials (`app/form_patina.py`, `app/form_patina_routes.py`, `app/patina.py`, `app/main.py`, `app/relay_args.py`, `app/outside_agents.py`; `../mcp/server.py`)
+
+- `form_patina.py` and `form_patina_routes.py` are family files: the same bytes in FormSurface, FormSculpt, FormShot and FormCraft. The routes file imports its sibling through `__package__`, so both sit in one package, wherever the app puts it.
+- Why a separate program: Patina needs its own Python 3.13 with numpy, scipy and wgpu, about 330 MB. Bundling it would more than double four installers for something not everyone uses. `install()` fetches pinned files only: uv by SHA-256, Patina's source at commit 57d4a62 by a digest over the files kept, the packages by the hashes in Patina's `uv.lock`. It ends by drawing a 64 pixel probe, so an install that cannot draw says so then and not at first use.
+- One copy for the family, in the cache folder (`~/Library/Caches/FormAI/patina`, `%LOCALAPPDATA%\FormAI\patina`, `~/.cache/formai/patina`), because every app pins the same version. The person's recipes are apart from it, in the application data folder, so Remove Patina never deletes them. `FORM_PATINA_HOME` and `FORM_PATINA_LIBRARY` move them.
+- Apps of different ages share that copy, so each writes its own runner beside it (`run-` and a digest of `RUNNER`) instead of replacing one `run.py`.
+- macOS: Patina says it does not support macOS, because it asks wgpu for Vulkan only. The runner asks for Metal there. This has not been run on a Mac; the probe is what will tell.
+- Left out of the copy on disk: the Blender worker (GPL-3.0-or-later), the game-engine `.asset` files, tests and docs that are not read. `scan(...)` in a recipe is refused, since it reads scanned surfaces from any folder. Shape files are Python programs, so only the four that come with Patina can be built.
+- A drawing ends when nobody waits for it. The child holds the reading end of a pipe and ends when the app is gone (`follow`); `_spawn` looks once a second whether the interpreter is closing; `_long` in the routes stops it when the window that asked goes away. `request.is_disconnected()` never says yes behind an `@app.middleware("http")`, so `_gone` waits on `receive()` instead.
+- An agent's text becomes a `draft/...` id in the preview's answer, because the agent link refuses arguments over 2,000 characters. `patina.py` answers `patina_info` and `patina_preview` in the service, before the relay, so they need no editor state. Installing is not offered to agents.
+- Run here on Linux with a software Vulkan driver: install from nothing (9 s on this network, 330 MB), draw, render, stop, a client that leaves, the app killed, and remove. Not run on Windows, on a Mac or on a graphics card.
+
 ## 0.73.2 (2026-12-25): saving a project and a map set (`app/main.py`)
 
 - `save_project_file` streams the body into `project.fsproj.part` and replaces the project file at the end, as the mesh route does. The first four bytes are checked as they arrive, also when they come in two chunks. A save that is cancelled, refused or not a project file leaves the old project and no `.part` file.

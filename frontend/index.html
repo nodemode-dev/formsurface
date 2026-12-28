@@ -357,7 +357,7 @@ print(project.status()["mesh"])</textarea>
     </section>
     <section class="section" id="fill-section">
       <h2>Fill layer
-        <span><button class="icon-btn" id="f-image-load" title="Load an image for the fill pattern"><svg><use href="#i-open"/></svg></button></span>
+        <span><button class="icon-btn" data-cmd="layer.patina" title="Patina Materials..."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h17v13h-17zM3.5 10h17M3.5 14.5h17M12 5.5V10M8 10v4.5M16 10v4.5M12 14.5v4"/></svg></button><button class="icon-btn" id="f-image-load" title="Load an image for the fill pattern"><svg><use href="#i-open"/></svg></button></span>
       </h2>
       <div class="row"><label for="f-proj">Projection</label><select id="f-proj">
         <option value="uv">UV</option><option value="triplanar">Tri-planar</option><option value="planar">Planar</option><option value="spherical">Spherical</option><option value="cylindrical">Cylindrical</option><option value="warp">Warp</option><option value="tile_match">Fill (match per UV tile)</option>
@@ -371,6 +371,8 @@ print(project.status()["mesh"])</textarea>
         <option value="solid">Solid</option><option value="checker">Checker</option><option value="stripes">Stripes</option><option value="noise">Noise</option><option value="image" disabled>Image</option>
       </select><output></output></div>
       <label class="check"><input type="checkbox" id="f-imgcolor">Use image color</label>
+      <label class="check" title="Roughness, metallic, height and ambient occlusion follow the layer's own pictures, such as a Patina material's"><input type="checkbox" id="f-imgmaps">Use image maps</label>
+      <div class="row"><label for="f-relief">Image relief</label><input id="f-relief" type="range" min="0" max="4" step="0.05" value="1"><output for="f-relief">1.00</output></div>
       <div class="row"><label for="f-scale">Scale</label><input id="f-scale" type="range" min="0.25" max="64" step="0.25" value="8"><output for="f-scale">8.00</output></div>
       <div class="row"><label for="f-rot">Rotation</label><input id="f-rot" type="range" min="-180" max="180" step="1" value="0"><output for="f-rot">0</output></div>
       <div class="row"><label for="f-ox">Offset U</label><input id="f-ox" type="range" min="-1" max="1" step="0.01" value="0"><output for="f-ox">0.00</output></div>

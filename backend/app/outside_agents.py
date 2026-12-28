@@ -21,7 +21,7 @@ ASK_SECONDS = 90.0
 OFFERS = ["deny", "once", "always"]
 FREE_TEXT = frozenset({"run_command"})
 HEADLESS_ENV = "FORMSURFACE_AGENTS_HEADLESS"
-READS = frozenset({"status", "list_commands", "texture_sets", "resources", "export_templates", "smart_list", "screenshot"})
+READS = frozenset({"status", "list_commands", "texture_sets", "resources", "export_templates", "smart_list", "screenshot", "patina_info", "patina_preview"})
 NEEDS_KEY = ("FormSurface refused this call: it carries no agent key. Connect through ./formsurface mcp, which reads the key the running "
              "service writes for outside agents.")
 DECLINED = "The person declined this request in the FormSurface window. Do not retry unless they ask you to."

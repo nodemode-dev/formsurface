@@ -20,6 +20,7 @@ import { parseHdr, type HdrImage } from './ui/hdr';
 import { clearOverlay, drawPath, filledCover, pathSamples, ribbonCover, type Vec3 } from './ui/path';
 import { newEffect, renderEffects, type MaskEffectSpec } from './ui/mask-effects';
 import { PYTHON_UNSUPPORTED, clickPythonButton, emitPython, pythonLoaded, pythonSupported, runPython, setPythonOutput } from './ui/python';
+import { applyPatina, askPatina, patinaWindow, renderPatina, type PatinaDeps } from './ui/patina';
 import { fontLabel, loadFont, textImage } from './ui/text';
 import { startLanguage, startPageTranslator, t } from './i18n';
 import { mountAndroid, onAndroid } from './shell/android';
@@ -681,7 +682,7 @@ function syncParentOptions(all: LayerInfo[], layer: LayerInfo): void {
 }
 
 const FILL_FIELDS: [string, string][] = [
-  ['f-proj', 'projection'], ['f-uvset', 'uv_set'], ['f-axis', 'axis'], ['f-pattern', 'pattern'], ['f-imgcolor', 'image_color'], ['f-scale', 'scale'], ['f-rot', 'rotation'],
+  ['f-proj', 'projection'], ['f-uvset', 'uv_set'], ['f-axis', 'axis'], ['f-pattern', 'pattern'], ['f-imgcolor', 'image_color'], ['f-imgmaps', 'image_maps'], ['f-relief', 'image_relief'], ['f-scale', 'scale'], ['f-rot', 'rotation'],
   ['f-ox', 'offset_x'], ['f-oy', 'offset_y'], ['f-sharp', 'sharpness'], ['f-rough', 'roughness'], ['f-metal', 'metallic'], ['f-height', 'height'],
   ['f-use-color', 'use_color'], ['f-use-rough', 'use_roughness'], ['f-use-metal', 'use_metallic'], ['f-use-height', 'use_height'], ['f-opacity', 'opacity'],
   ['f-extra', 'extra'], ['f-use-extra', 'use_extra'], ['f-extra2', 'extra2'], ['f-use-extra2', 'use_extra2'], ['f-extra3', 'extra3'], ['f-use-extra3', 'use_extra3'],
@@ -2889,12 +2890,14 @@ async function projectBlob(): Promise<{ blob: Blob; sets: number; layers: number
   let offset = 0;
   let count = 0;
   const sharedImages = new Set<number>();
+  const sharedMaps = new Set<number>();
   try {
     for (const s of textureSets()) {
       if (s.index !== e.active_texture_set()) selectTextureSet(s.index);
       const document = JSON.parse(e.set_document_json()) as { layers: { id: number }[] };
       const pixels: { id: number; offset: number; length: number }[] = [];
       const fill_images: { id: number; tile: boolean; width: number; height: number; offset: number; length: number }[] = [];
+      const fill_maps: { id: number; width: number; height: number; offset: number; length: number }[] = [];
       for (const layer of document.layers) {
         const packed = await gzip(await (e.read_layer_raw(layer.id) as Promise<Uint8Array>), 'gzip-in');
         pixels.push({ id: layer.id, offset, length: packed.length });
@@ -2910,8 +2913,16 @@ async function projectBlob(): Promise<{ blob: Blob; sets: number; layers: number
           blocks.push(image);
           offset += image.length;
         }
+        const [mapsWidth, mapsHeight] = e.fill_maps_size(layer.id);
+        if (mapsWidth && !sharedMaps.has(layer.id)) {
+          sharedMaps.add(layer.id);
+          const image = await gzip(await (e.fill_maps(layer.id) as Promise<Uint8Array>), 'gzip-in');
+          fill_maps.push({ id: layer.id, width: mapsWidth, height: mapsHeight, offset, length: image.length });
+          blocks.push(image);
+          offset += image.length;
+        }
       }
-      sets.push({ index: s.index, name: s.name, size: s.size, extra_channel: s.extra_channel, extra_name: s.extra_name, user_channels: s.user_channels, document, pixels, fill_images });
+      sets.push({ index: s.index, name: s.name, size: s.size, extra_channel: s.extra_channel, extra_name: s.extra_name, user_channels: s.user_channels, document, pixels, fill_images, fill_maps });
     }
   } finally {
     if (e.active_texture_set() !== start) selectTextureSet(start);
@@ -2950,7 +2961,7 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
   const length = new DataView(data.buffer, data.byteOffset).getUint32(4, true);
   const header = JSON.parse(new TextDecoder().decode(data.subarray(8, 8 + length))) as {
     mesh: string; active_set: number;
-    sets: { index: number; size: number; extra_channel: string; extra_name?: string; user_channels: { slot: number; name: string }[]; document: unknown; pixels: { id: number; offset: number; length: number }[]; fill_images?: { id: number; tile: boolean; width: number; height: number; offset: number; length: number }[] }[];
+    sets: { index: number; size: number; extra_channel: string; extra_name?: string; user_channels: { slot: number; name: string }[]; document: unknown; pixels: { id: number; offset: number; length: number }[]; fill_images?: { id: number; tile: boolean; width: number; height: number; offset: number; length: number }[]; fill_maps?: { id: number; width: number; height: number; offset: number; length: number }[] }[];
   };
   const body = data.subarray(8 + length);
   const limit = requireEngine().max_texture_size();
@@ -2981,9 +2992,10 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
     }
   }
   for (const set of header.sets) {
-    if (!set.fill_images?.length) continue;
+    if (!set.fill_images?.length && !set.fill_maps?.length) continue;
     const udim = selectTextureSet(set.index).udim;
-    for (const image of set.fill_images) {
+    for (const maps of set.fill_maps ?? []) e.set_fill_maps(maps.id, maps.width, maps.height, await gzip(body.subarray(maps.offset, maps.offset + maps.length), 'gzip-out'));
+    for (const image of set.fill_images ?? []) {
       const rgba = await gzip(body.subarray(image.offset, image.offset + image.length), 'gzip-out');
       if (image.tile) e.set_fill_image_tile(image.id, udim, image.width, image.height, rgba);
       else e.set_fill_image(image.id, image.width, image.height, rgba);
@@ -3152,7 +3164,7 @@ const READS = new Set([
   'free', 'active_layer', 'active_texture_set', 'backend', 'base_json', 'camera_json', 'clear_cage', 'clear_display_lut', 'clear_environment',
   'clear_high_mesh', 'clear_hover', 'clear_match_names', 'clone_layer', 'cross_sets', 'device_lost', 'device_lost_reason', 'environment_json',
   'export_channel', 'export_channel_wide', 'export_layer', 'export_layer_mask', 'export_size_begin', 'export_size_end', 'extra_channel', 'fill_image',
-  'fill_image_size', 'fill_settings', 'filter_settings', 'frame', 'frame_mesh', 'gpu_idle', 'has_cage', 'has_clone_source', 'has_polygons', 'has_uv1',
+  'fill_image_size', 'fill_maps', 'fill_maps_size', 'fill_settings', 'filter_settings', 'mesh_radius', 'frame', 'frame_mesh', 'gpu_idle', 'has_cage', 'has_clone_source', 'has_polygons', 'has_uv1',
   'hidden_triangles', 'hide_part', 'hide_steps', 'hover', 'id_color_at', 'is_baked', 'is_high_baked', 'is_instance_copy', 'layer_coverage_at',
   'layers_json', 'mask_effects', 'mask_generator_settings', 'max_texture_size', 'mesh_obj', 'mesh_obj_with', 'orbit', 'page_out_finish', 'page_out_set',
   'paint_target_is_mask', 'pan', 'path_render_begin', 'path_render_end', 'path_render_read', 'path_trace_json', 'path_trace_run', 'post_json',
@@ -3371,6 +3383,9 @@ async function blobBase64(blob: Blob): Promise<string> {
   return btoa(text);
 }
 
+const patinaDeps: PatinaDeps = { engine: requireEngine, layers, refresh: refreshLayers };
+canvas.addEventListener('fs-patina', patinaWindow(patinaDeps));
+
 const agentLink = new AgentLink({
   status: () => snapshotState(),
   list_commands: () => ({
@@ -3379,7 +3394,7 @@ const agentLink = new AgentLink({
   run_command: async ({ id }) => {
     const cmd = shell.commands.get(String(id));
     if (!cmd) throw new Error(`Unknown command ${String(id)}; formsurface_list_commands gives the ids`);
-    if (/^(file\.open|file\.preferences|bake\.loadHigh|edit\.|help\.|agent\.|view\.(terminal|newTerminal))/.test(cmd.id)) throw new Error(`${cmd.id} opens a window for the person and is not run by agents`);
+    if (/^(file\.open|file\.preferences|layer\.patina|bake\.loadHigh|edit\.|help\.|agent\.|view\.(terminal|newTerminal))/.test(cmd.id)) throw new Error(`${cmd.id} opens a window for the person and is not run by agents`);
     const { ran } = await shell.commands.call(cmd.id);
     if (!ran) throw new Error(`${cmd.id} is not available right now`);
     return { ran: cmd.id, checked: cmd.checked ? cmd.checked() : undefined };
@@ -3496,6 +3511,17 @@ const agentLink = new AgentLink({
     }
     setControl('d-env-rot', rotation_degrees); setControl('d-env-blur', blur); setControl('d-env-bg', background, 'change'); setControl('d-exposure', exposure);
     return { ...(JSON.parse(e.environment_json()) as Record<string, unknown>), view_transform: e.view_transform() };
+  },
+  patina_info: (args) => askPatina('patina_info', args),
+  patina_preview: (args) => askPatina('patina_preview', args),
+  patina_apply: async ({ id, size, projection, scale, layer_id, name }) => {
+    requireEngine();
+    const made = await renderPatina({ id: String(id ?? ''), size: Number(size ?? 2048), ...(name ? { name: String(name) } : {}) });
+    const done = await applyPatina(patinaDeps, made, {
+      ...(layer_id === undefined || layer_id === null ? {} : { layer_id: requireLayer(layer_id).id }),
+      ...(projection ? { projection: String(projection) } : {}), ...(scale ? { scale: Number(scale) } : {}),
+    });
+    return { ...done, recipe: made.recipe, size_m: made.size_m, layers: layers() };
   },
   smart_apply: async ({ name }) => { await refreshLibrary(); return { layer_ids: applySmartMaterial(String(name)), baked: requireEngine().is_baked(), layers: layers() }; },
   smart_mask: ({ id, name }) => ({ settings: applySmartMask(Number(id), String(name)) }),

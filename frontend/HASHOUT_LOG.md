@@ -2,6 +2,27 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.74.0 (2026-12-28): Patina materials (`src/patina/`, `src/ui/patina.ts`, `src/ui/png-gray.ts`, `src/ui/image-formats.ts`, `src/main.ts`, `src/shell/app-shell.ts`, `index.html`, `src/i18n/more22`)
+
+- `src/patina/` is the family's window, the same bytes in four apps. It knows no app: the host gives the overlay, a request function, `t`, and the actions its buttons run. Everything in it is built once; rows, pictures and texts are patched in place, pictures are decoded before they are shown, and places that come and go keep their room. While it is open a key pressed outside it goes to it, because a button that is switched off loses the focus to the page.
+- `ui/patina.ts` turns maps into a fill layer. Height is 16 bits and a canvas gives 8, which terraced the relief, so `png-gray.ts` reads gray PNGs at their own depth. Roughness, metallic, height and AO go to the engine as one half-float picture beside the layer's colour picture.
+- `repeats()`: on a mesh in metres the material starts at its real size; on a mesh far too small or large to be in metres it repeats twice. Relief is the material's depth over its width, turned into the engine's 0.5-centred height.
+- Projects keep the maps as `fill_maps` beside the fill picture, so a project opens without Patina. Saved, reopened and drawn again here: the same picture to the pixel.
+- `strings.json` in the folder is the list of the window's English texts, for the apps' translation tables. 47 new strings in all 25 tables of `more22`, which the loader reads after `more21`; es-MX and fr-CA carry full copies. Translations are mine; no native speaker has read them.
+- Layout was looked at in headless Chrome at normal speed, not under CPU and network throttling.
+
+## 0.74.0 (2026-12-28): the window's Python reaches its tools again (`src/python/{httpx,api_init,mcpserver}.py`)
+
+- `mcp/server.py` reads the outside agents' key with `httpx.get` before each call, and passes it as `headers`. The page's stand-in for httpx had neither, so every tool call from the Export tab's Python failed with "module 'httpx' has no attribute 'HTTPError'". Python in the page is the person's own and calls the editor directly, so `api_init.py` gives the server an `agent_headers` that answers nothing.
+- A tool that answers a picture and a line (`patina_preview`) gives the picture's bytes, as `./formsurface script` does.
+- `patina_info` and `patina_preview` have handlers in the window for the same reason: for agents the service answers them, for the page's Python the window asks `/api/patina/ask/`.
+- Run here: `patina_materials`, `patina_preview`, `apply_patina` and a recipe with a mistake, from the Python panel.
+
+## 0.74.0 (2026-12-28): fill layers with their own maps (`../native/fs-core/src/document.rs`, `../native/fs-engine/src/{gpu,lib,shaders}.rs`)
+
+- `FillSettings` gains `image_maps` and `image_relief`, both with defaults, so older projects open as they were. The fill uniform grows from 76 to 80 floats; `FillUniform` names the type so the length is written once.
+- The maps are sampled in the same place as the colour picture, per projection, and blended by the same weights, so relief and colour cannot part. AO is written to the extra channel only when the texture set's extra channel is ambient occlusion.
+
 ## 0.73.2 (2026-12-28): the window test waits long enough for the debug engine (`tests/window/test_window.py`)
 
 - The check builds the engine in debug mode, 22.4 MB, and the test loads it at 1.6 Mbit/s. That alone takes 112 of the 120 seconds it had, so it passed or failed by chance, on main as well. It has 300 seconds now. The line speed, the slowed processor and what the test asks for are unchanged; how long the load takes was never one of them.

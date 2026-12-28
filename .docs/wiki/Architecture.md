@@ -27,6 +27,8 @@ formsurface is five parts: a Rust engine that owns the GPU, a TypeScript editor 
 | `frontend/src/main.ts` | the editor: canvas, pointer handling, panels, document state |
 | `frontend/src/shell` | commands, menus, palette, Home, dialogs, the dock adapter, Chat, themes, icons |
 | `frontend/src/dock` | the Form family's shared agent dock module 2.3.1, copied unchanged from FormVis (hashes in `MANIFEST.json`) |
+| `frontend/src/patina`, `backend/app/form_patina.py`, `backend/app/form_patina_routes.py` | Patina's window, installer, runner and routes: family files, the same bytes in FormSurface, FormSculpt, FormShot and FormCraft |
+| `frontend/src/ui/patina.ts`, `backend/app/patina.py` | what FormSurface does with a Patina material: the fill layer and the agent tools |
 | `frontend/src/i18n` | English source strings and the language tables |
 | `backend/app/main.py` | the FastAPI service: projects, maps, meshes, exports, version |
 | `backend/app/project_library.py`, `backend/app/projects.py` | the project library behind Home |
