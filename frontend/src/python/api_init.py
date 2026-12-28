@@ -9,6 +9,9 @@ import server as _server
 __all__ = ["FormSurfaceError", "tool", "tools", "project", "textureset", "layerstack", "baking", "export", "resource", "display", "event", "ui"]
 
 
+_server.agent_headers = dict
+
+
 class FormSurfaceError(RuntimeError):
     pass
 

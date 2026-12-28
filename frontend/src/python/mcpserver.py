@@ -49,6 +49,7 @@ class MCPServer:
             elif param.default is inspect.Parameter.empty:
                 raise ToolError(f"{name}: {key} is required")
         result = fn(**clean)
-        if isinstance(result, Image):
-            return bytes(result.data)
+        first = result[0] if isinstance(result, list) and result else result
+        if isinstance(first, Image):
+            return bytes(first.data)
         return result
