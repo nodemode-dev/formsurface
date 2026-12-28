@@ -7,7 +7,7 @@ pub mod sets;
 pub mod uvmap;
 
 pub use bvh::{Bvh, Hit};
-pub use document::{ancestors, descendants, tree_order, Alignment, BlendMode, BrushSettings, ChannelValues, ExtraRole, FillSettings, FilterSettings, Generator, LayerInfo, MaskBlend, MaskEffect, MaskEffectKind, LayerKind, Pattern, Projection, SizeSpace, StrokeMode, Symmetry, Tip};
+pub use document::{ancestors, descendants, tree_order, Alignment, BlendMode, BrushSettings, ChannelValues, ExtraRole, FillSettings, FillUniform, FilterSettings, Generator, LayerInfo, MaskBlend, MaskEffect, MaskEffectKind, LayerKind, Pattern, Projection, SizeSpace, StrokeMode, Symmetry, Tip};
 pub use mesh::Mesh;
 
 pub type Vec3 = [f32; 3];

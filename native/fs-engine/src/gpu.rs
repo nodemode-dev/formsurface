@@ -27,13 +27,13 @@ struct LayerTex {
     /// the mask). With no mask effects such a layer adds nothing on this texture set, so its fill and composite are skipped.
     blank: bool,
     /// The fill uniform not yet rendered because the mask was blank; rendered as soon as the mask is touched.
-    pending_fill: Option<[f32; 76]>,
+    pending_fill: Option<fs_core::FillUniform>,
 }
 
 #[derive(Clone)]
 pub struct Effect {
     pub params: [f32; 8],
-    pub fill: Option<[f32; 76]>,
+    pub fill: Option<fs_core::FillUniform>,
     pub source: u32,
     pub spec: fs_core::MaskEffect,
 }
@@ -177,6 +177,8 @@ pub struct Gpu {
     geometry: Option<(wgpu::Texture, wgpu::Texture)>,
     patterns: std::collections::HashMap<u32, wgpu::Texture>,
     tile_patterns: std::collections::HashMap<(usize, u32), wgpu::Texture>,
+    /// A fill layer's image maps: roughness, metallic, height and ambient occlusion in red, green, blue and alpha.
+    fill_maps: std::collections::HashMap<u32, wgpu::Texture>,
     lost: std::sync::Arc<std::sync::Mutex<Option<String>>>,
     context_lost: Option<(web_sys::HtmlCanvasElement, Closure<dyn FnMut()>)>,
     white: wgpu::Texture,
@@ -310,6 +312,9 @@ fn half_bits(value: f32) -> u16 {
     }
     ((exp as u32) << 10 | (mant >> 13)) as u16
 }
+
+/// The extra channel's role number for ambient occlusion (`Engine::extra_channel` lists them in order).
+const ROLE_AO: f32 = 3.0;
 
 fn half_texture(device: &wgpu::Device, queue: &wgpu::Queue, width: u32, height: u32, rgb: &[f32]) -> wgpu::Texture {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
@@ -805,7 +810,7 @@ impl Gpu {
             }),
             camera: uniform("camera", 128),
             stamp_buffer: uniform("stamps", 64 + 32 * 64),
-            fill_uniform: uniform("fill", 304),
+            fill_uniform: uniform("fill", std::mem::size_of::<fs_core::FillUniform>() as u64),
             bake: texture(&device, size, LAYER_FORMAT, "baked maps"),
             baked: false,
             baked_normal: rgba_texture(&device, &queue, 1, 1, &[128, 128, 255, 255]),
@@ -849,6 +854,7 @@ impl Gpu {
             geometry: None,
             patterns: std::collections::HashMap::new(),
             tile_patterns: std::collections::HashMap::new(),
+            fill_maps: std::collections::HashMap::new(),
             lost,
             context_lost,
             white: white_texture(&device, &queue),
@@ -1522,7 +1528,7 @@ impl Gpu {
         self.layers.iter().filter(|l| l.blank && l.effects.is_empty()).count()
     }
 
-    pub fn fill_layer_content(&mut self, index: usize, uniform: &[f32; 76]) {
+    pub fn fill_layer_content(&mut self, index: usize, uniform: &fs_core::FillUniform) {
         if let Some(layer) = self.layers.get_mut(index) {
             if layer.blank && layer.effects.is_empty() {
                 layer.pending_fill = Some(*uniform);
@@ -1533,7 +1539,7 @@ impl Gpu {
         self.fill_into(self.layers[index].id, &self.layers[index].set, uniform);
     }
 
-    fn fill_into(&self, id: u32, set: &Set, uniform: &[f32; 76]) {
+    fn fill_into(&self, id: u32, set: &Set, uniform: &fs_core::FillUniform) {
         let mut working = *uniform;
         let c = self.working_color([uniform[0], uniform[1], uniform[2]]);
         working[..3].copy_from_slice(&c);
@@ -1545,10 +1551,11 @@ impl Gpu {
         if self.aux_roles[1] < 0.5 {
             working[75] = 0.0;
         }
+        working[78] = if self.extra_role == ROLE_AO { 1.0 } else { 0.0 };
         self.fill_target(id, set, &working);
     }
 
-    pub fn mask_from_fill(&mut self, index: usize, uniform: &[f32; 76]) {
+    pub fn mask_from_fill(&mut self, index: usize, uniform: &fs_core::FillUniform) {
         self.touched(index);
         self.fill_target(self.layers[index].id, &self.scratch, uniform);
         let extent = wgpu::Extent3d { width: self.size, height: self.size, depth_or_array_layers: 1 };
@@ -1856,11 +1863,14 @@ impl Gpu {
         }
     }
 
-    fn fill_target(&self, id: u32, set: &Set, uniform: &[f32; 76]) {
+    fn fill_target(&self, id: u32, set: &Set, uniform: &fs_core::FillUniform) {
         let Some(geometry) = &self.geometry else { return };
         let mut uniform = *uniform;
         if !self.uv1_maps.contains_key(&self.current) {
             uniform[71] = 0.0;
+        }
+        if !self.fill_maps.contains_key(&id) {
+            uniform[76] = 0.0;
         }
         self.queue.write_buffer(&self.fill_uniform, 0, bytemuck::cast_slice(&uniform));
         let (pv, nv) = (view_of(&geometry.0), view_of(&geometry.1));
@@ -1868,6 +1878,7 @@ impl Gpu {
         let pattern = view_of(tile.or(self.patterns.get(&id)).unwrap_or(&self.white));
         let bake = view_of(&self.bake);
         let uv1 = view_of(self.uv1_maps.get(&self.current).unwrap_or(&geometry.0));
+        let maps = view_of(self.fill_maps.get(&id).unwrap_or(&self.white));
         let group = bind(&self.device, &self.fill_pipe, &[
             self.fill_uniform.as_entire_binding(),
             wgpu::BindingResource::TextureView(&pv),
@@ -1876,6 +1887,7 @@ impl Gpu {
             wgpu::BindingResource::Sampler(&self.sampler),
             wgpu::BindingResource::TextureView(&bake),
             wgpu::BindingResource::TextureView(&uv1),
+            wgpu::BindingResource::TextureView(&maps),
         ]);
         let (c, v, k, x) = (view_of(&set.color), view_of(&set.val), view_of(&set.cov), view_of(&set.aux));
         let mut encoder = self.device.create_command_encoder(&Default::default());
@@ -2388,6 +2400,47 @@ impl Gpu {
         Some(read_rgba(buffer, width, height, row, false, true))
     }
 
+    /// `halves`: RGBA half floats, little endian, rows top to bottom (roughness, metallic, height, ambient occlusion).
+    pub fn set_fill_maps(&mut self, id: u32, width: u32, height: u32, halves: &[u8]) -> Result<(), String> {
+        if width == 0 || height == 0 || width > 4096 || height > 4096 || halves.len() != width as usize * height as usize * 8 {
+            return Err("Fill image maps must be RGBA half floats, 1 to 4096 pixels per side".into());
+        }
+        let extent = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
+        let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("fill image maps"),
+            size: extent,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: LAYER_FORMAT,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        self.queue.write_texture(texture.as_image_copy(), halves, wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(width * 8), rows_per_image: Some(height) }, extent);
+        self.fill_maps.insert(id, texture);
+        Ok(())
+    }
+
+    pub fn fill_maps_size(&self, id: u32) -> Option<(u32, u32)> {
+        self.fill_maps.get(&id).map(|t| (t.width(), t.height()))
+    }
+
+    /// Project save: a fill layer's image maps as `set_fill_maps` received them.
+    pub fn read_fill_maps(&self, id: u32) -> Option<js_sys::Promise> {
+        let texture = self.fill_maps.get(&id)?;
+        let (width, height) = (texture.width(), texture.height());
+        let row = (width * 8).next_multiple_of(256);
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor { label: Some("fill image maps readback"), size: row as u64 * height as u64, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo { buffer: &buffer, layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(height) } },
+            wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+        );
+        self.queue.submit([encoder.finish()]);
+        Some(read_rgba(buffer, width * 2, height, row, false, true))
+    }
+
     pub fn set_tile_pattern(&mut self, id: u32, width: u32, height: u32, rgba: &[u8]) -> Result<(), String> {
         let shared = self.patterns.remove(&id);
         let result = self.set_pattern(id, width, height, rgba);
@@ -2425,6 +2478,7 @@ impl Gpu {
     pub fn remove_layer(&mut self, index: usize, id: u32) {
         let layer = self.layers.remove(index);
         self.patterns.remove(&id);
+        self.fill_maps.remove(&id);
         self.tile_patterns.remove(&(self.current, id));
         self.pool.push(layer.set);
         let (keep_u, drop_u): (Vec<_>, Vec<_>) = std::mem::take(&mut self.undo_stack).into_iter().partition(|s| s.layer != id);
@@ -3028,7 +3082,7 @@ impl Gpu {
         ]
     }
 
-    fn scaled_mask(&self, index: usize, mask_on: bool, gens: &std::collections::HashMap<u32, [f32; 76]>, target: &wgpu::Texture, fx: &[wgpu::Texture; 2]) {
+    fn scaled_mask(&self, index: usize, mask_on: bool, gens: &std::collections::HashMap<u32, fs_core::FillUniform>, target: &wgpu::Texture, fx: &[wgpu::Texture; 2]) {
         let layer = &self.layers[index];
         self.resample_one(&layer.set.mask, target);
         if let Some(uniform) = gens.get(&layer.id) {
@@ -3054,7 +3108,7 @@ impl Gpu {
         (info.mask && blank(info.id)) || chain.iter().any(|&a| infos[a].mask && blank(infos[a].id))
     }
 
-    pub fn composite_scaled(&mut self, infos: &[LayerInfo], filters: &std::collections::HashMap<u32, FilterSettings>, fills: &std::collections::HashMap<u32, [f32; 76]>, gens: &std::collections::HashMap<u32, [f32; 76]>) {
+    pub fn composite_scaled(&mut self, infos: &[LayerInfo], filters: &std::collections::HashMap<u32, FilterSettings>, fills: &std::collections::HashMap<u32, fs_core::FillUniform>, gens: &std::collections::HashMap<u32, fs_core::FillUniform>) {
         if self.export_scale.is_none() {
             return;
         }

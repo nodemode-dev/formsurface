@@ -466,7 +466,14 @@ pub struct FillSettings {
     pub use_extra3: bool,
     /// UV projection reads the first UV channel (0) or the mesh's second one (1, lightmap or trim UVs).
     pub uv_set: u32,
+    /// The layer's image maps (roughness, metallic, height, ambient occlusion) take the place of its plain values.
+    pub image_maps: bool,
+    /// How much of the image height's distance from level (0.5) shows.
+    pub image_relief: f32,
 }
+
+/// `FillSettings::uniform`: the fill shader's `Fill` block, twenty vec4s.
+pub type FillUniform = [f32; 80];
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -663,12 +670,14 @@ impl Default for FillSettings {
             extra3: 1.0,
             use_extra3: false,
             uv_set: 0,
+            image_maps: false,
+            image_relief: 1.0,
         }
     }
 }
 
 impl FillSettings {
-    pub fn uniform(&self, center: [f32; 3], radius: f32) -> [f32; 76] {
+    pub fn uniform(&self, center: [f32; 3], radius: f32) -> FillUniform {
         let generator = match self.generator {
             Generator::None => 0.0,
             Generator::Cavity => 1.0,
@@ -713,7 +722,7 @@ impl FillSettings {
             self.builder_ao.clamp(0.0, 1.0), self.builder_curvature.clamp(0.0, 1.0), self.builder_noise.clamp(0.0, 1.0), self.noise_scale.clamp(0.1, 64.0),
             d[0] / len, d[1] / len, d[2] / len, self.generator_noise.clamp(0.0, 1.0),
         ];
-        let mut out = [0.0; 76];
+        let mut out = [0.0; 80];
         out[..36].copy_from_slice(&head);
         for (o, w) in out[36..68].iter_mut().zip(self.warp.iter()) {
             *o = if w.is_finite() { w.clamp(-2.0, 3.0) } else { 0.0 };
@@ -725,6 +734,8 @@ impl FillSettings {
         out[73] = flag(self.use_extra2);
         out[74] = self.extra3.clamp(0.0, 1.0);
         out[75] = flag(self.use_extra3);
+        out[76] = flag(self.image_maps && self.pattern == Pattern::Image);
+        out[77] = self.image_relief.clamp(0.0, 4.0);
         out
     }
 }

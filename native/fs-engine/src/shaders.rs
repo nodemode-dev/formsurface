@@ -1092,6 +1092,7 @@ struct Fill {
     warp: array<vec4<f32>, 8>,
     extra: vec4<f32>,
     aux: vec4<f32>,
+    maps: vec4<f32>,
 };
 @group(0) @binding(0) var<uniform> fill: Fill;
 
@@ -1220,10 +1221,21 @@ fn vnoise(p: vec2<f32>) -> f32 {
     return mix(mix(hash(i), hash(i + vec2<f32>(1.0, 0.0)), u.x), mix(hash(i + vec2<f32>(0.0, 1.0)), hash(i + vec2<f32>(1.0, 1.0)), u.x), u.y);
 }
 
-fn pattern(c0: vec2<f32>) -> vec4<f32> {
+fn place(c0: vec2<f32>) -> vec2<f32> {
     let a = fill.proj.w;
     let rot = vec2<f32>(c0.x * cos(a) - c0.y * sin(a), c0.x * sin(a) + c0.y * cos(a));
-    let c = rot * fill.proj.z + fill.proj2.xy;
+    return rot * fill.proj.z + fill.proj2.xy;
+}
+
+@group(0) @binding(7) var maps_tex: texture_2d<f32>;
+
+// The image maps where the pattern reads its image: roughness, metallic, height, ambient occlusion.
+fn maps_at(c0: vec2<f32>) -> vec4<f32> {
+    return textureSampleLevel(maps_tex, repeat_samp, place(c0), 0.0);
+}
+
+fn pattern(c0: vec2<f32>) -> vec4<f32> {
+    let c = place(c0);
     let kind = fill.proj.y;
     if (kind < 0.5) { return vec4<f32>(1.0); }
     if (kind < 1.5) {
@@ -1270,24 +1282,39 @@ fn fs(@builtin(position) frag: vec4<f32>) -> Out {
     let local = (wp.xyz - fill.mesh.xyz) / max(fill.mesh.w, 1e-6);
     let mode = fill.proj.x;
     var s = vec4<f32>(1.0);
+    let mapped = fill.maps.x > 0.5;
+    var m = vec4<f32>(fill.values.xyz, fill.extra.x);
     if (mode < 0.5) {
-        if (fill.extra.w > 0.5) { s = pattern(uv1_at(uv)); } else { s = pattern(uv); }
+        var q = uv;
+        if (fill.extra.w > 0.5) { q = uv1_at(uv); }
+        s = pattern(q);
+        if (mapped) { m = maps_at(q); }
     } else if (mode < 1.5) {
         var w = pow(abs(n), vec3<f32>(fill.proj2.z));
         w = w / max(w.x + w.y + w.z, 1e-6);
         s = pattern(local.zy * 0.5) * w.x + pattern(local.xz * 0.5) * w.y + pattern(local.xy * 0.5) * w.z;
+        if (mapped) { m = maps_at(local.zy * 0.5) * w.x + maps_at(local.xz * 0.5) * w.y + maps_at(local.xy * 0.5) * w.z; }
     } else if (mode < 2.5) {
-        s = pattern(axis_coords(local, fill.proj2.w) * vec2<f32>(0.5, -0.5) + 0.5);
+        let q = axis_coords(local, fill.proj2.w) * vec2<f32>(0.5, -0.5) + 0.5;
+        s = pattern(q);
+        if (mapped) { m = maps_at(q); }
     } else if (mode < 3.5) {
         let d = normalize(local + vec3<f32>(1e-6));
-        s = pattern(vec2<f32>(atan2(d.z, d.x) / 6.2831853 + 0.5, acos(clamp(d.y, -1.0, 1.0)) / 3.1415927));
+        let q = vec2<f32>(atan2(d.z, d.x) / 6.2831853 + 0.5, acos(clamp(d.y, -1.0, 1.0)) / 3.1415927);
+        s = pattern(q);
+        if (mapped) { m = maps_at(q); }
     } else if (mode < 4.5) {
-        s = pattern(vec2<f32>(atan2(local.z, local.x) / 6.2831853 + 0.5, local.y * 0.5 + 0.5));
+        let q = vec2<f32>(atan2(local.z, local.x) / 6.2831853 + 0.5, local.y * 0.5 + 0.5);
+        s = pattern(q);
+        if (mapped) { m = maps_at(q); }
     } else if (mode < 5.5) {
-        s = pattern(unwarp(axis_coords(local, fill.proj2.w) * vec2<f32>(0.5, -0.5) + 0.5));
+        let q = unwarp(axis_coords(local, fill.proj2.w) * vec2<f32>(0.5, -0.5) + 0.5);
+        s = pattern(q);
+        if (mapped) { m = maps_at(q); }
     } else if (fill.proj.y > 3.5) {
         let image = textureSampleLevel(pattern_tex, repeat_samp, uv, 0.0);
         s = vec4<f32>(decode_image(image.rgb), image.a);
+        if (mapped) { m = textureSampleLevel(maps_tex, repeat_samp, uv, 0.0); }
     } else {
         s = pattern(uv);
     }
@@ -1331,7 +1358,11 @@ fn fs(@builtin(position) frag: vec4<f32>) -> Out {
     o.color = vec4<f32>(base * ac, ac);
     let am = a * fill.flags.yzw;
     let ae = a * fill.extra.y;
-    o.val = vec4<f32>(fill.values.xyz * am, fill.extra.x * ae);
+    if (mapped) {
+        m.z = clamp(0.5 + (m.z - 0.5) * fill.maps.y, 0.0, 1.0);
+        m.w = select(fill.extra.x, m.w, fill.maps.z > 0.5);
+    }
+    o.val = vec4<f32>(m.xyz * am, m.w * ae);
     o.cov = vec4<f32>(am, ae);
     let a2 = a * fill.aux.y;
     let a3 = a * fill.aux.w;
