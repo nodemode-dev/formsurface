@@ -11,7 +11,7 @@
     },
     {
       "request": "Ship this FormSurface turn.",
-      "expected": "Loads release; commits as nodemode-ai with mackin@nodemode.ai, bumps every version site in a last commit, produces formsurface_vX.Y.Z.zip with .git and the planning sidecar zip with the same version, and reports what was verified and what was not."
+      "expected": "Loads release; commits nodemode-ai's own work as nodemode-ai with mackin@nodemode.ai (a contributor's work under the contributor's own name and GitHub email), bumps every version site in a last commit, produces formsurface_vX.Y.Z.zip with .git and the planning sidecar zip with the same version, and reports what was verified and what was not."
     },
     {
       "request": "Use FormSurface to paint a gold rim on the open model.",

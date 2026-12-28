@@ -696,6 +696,7 @@ impl Gpu {
             .request_device(&wgpu::DeviceDescriptor { label: Some("formsurface"), required_limits: adapter.limits(), ..Default::default() })
             .await
             .map_err(|e| format!("The GPU device could not be opened: {e}"))?;
+        let size = size.min(device.limits().max_texture_dimension_2d);
         let lost = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
         let quiet = lost.clone();
         device.on_uncaptured_error(std::sync::Arc::new(move |error| {

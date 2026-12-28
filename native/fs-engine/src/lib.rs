@@ -2348,6 +2348,10 @@ impl Engine {
         if !matches!(size, 128 | 256 | 512 | 1024 | 2048 | 4096) {
             return Err(JsValue::from_str("A texture set size is 128, 256, 512, 1024, 2048 or 4096"));
         }
+        let limit = self.gpu.max_texture_size();
+        if size > limit {
+            return Err(JsValue::from_str(&format!("This GPU's largest texture is {limit} px")));
+        }
         let original = self.set_index;
         self.switch_set(index);
         self.gpu.resize_current(size);

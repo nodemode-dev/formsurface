@@ -124,7 +124,7 @@ def formsurface_load_mesh(file: str, reproject: bool | None = None) -> dict:
 
 @server.tool(title="Save the project", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
 def formsurface_save_project(name: str | None = None) -> dict:
-    """Save the whole document as a project in the workspace projects folder (with no name: the open project, or a new project named after the mesh): every texture set's size, channel roles and full layer stack (paint, fill, filter and folder layers with their settings, masks, mask generators and effects, the base material) with every layer's pixels. Save often during long work: the document otherwise lives only in the open editor. Reopen with formsurface_open_project."""
+    """Save the whole document as a project in the workspace projects folder (with no name: the open project, or a new project named after the mesh): every texture set's size, channel roles and full layer stack (paint, fill, filter and folder layers with their settings, masks, mask generators and effects, the base material) with every layer's pixels. A name that belongs to another saved project, not the open one, is refused and that project is left as it is; after formsurface_load_mesh the project that was open can still be saved by giving its own name. Save often during long work: the document otherwise lives only in the open editor. Reopen with formsurface_open_project."""
     return call("save_project", drop_none(name=name), timeout=900)
 
 
@@ -496,7 +496,7 @@ def formsurface_path_render(
     samples: Annotated[int, Field(ge=1, le=4096)] = 256,
     name: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")] | None = None,
 ) -> dict:
-    """Path trace the current camera view at width by height with that many samples and save it as a PNG in the workspace exports folder (named render_WxH_Nspp.png), using the path tracer's bounces, denoise and lens settings. Turn path tracing on first with formsurface_path_trace. The viewport shows the raster view while it renders."""
+    """Path trace the current camera view at width by height with that many samples and save it as a PNG in the workspace exports folder (named after the mesh or the given name, then render_WxH_Nspp.png), using the path tracer's bounces, denoise and lens settings. Turn path tracing on first with formsurface_path_trace. The viewport shows the raster view while it renders."""
     return call("path_render", drop_none(width=width, height=height, samples=samples, name=name), timeout=3600)
 
 

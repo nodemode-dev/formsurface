@@ -13,7 +13,9 @@ Real failure modes, taken from `CHANGELOG.md`, the HASHOUT logs and the Android 
 | An agent's call to open a project waits, then is refused | The open document has unsaved changes and nobody answered the Discard Changes dialog within `answer_within_seconds` (120 by default) | Answer the dialog in the window, or save first |
 | The service suite fails on versions | A version site disagrees with the others | Bump every site in [[Releasing]] in one commit |
 | The path tracer or the ray-traced bake is greyed out | The browser has no WebGPU, so the engine runs on WebGL 2 | Use a browser with WebGPU (Chrome, Edge, Safari 26, Firefox on Windows or macOS) |
-| The engine stops after a GPU reset | The GPU device was lost | Since v0.62.0 the engine reports it and the editor starts the engine again |
+| The engine stops after a GPU reset | The GPU device was lost | Since v0.62.0 the engine reports it and the editor starts the engine again. The layers and bakes of every texture set are cleared, and since v0.73.2 a dialog says so; open the saved project to get back what was saved |
+| Exporting texture maps failed with "Unexpected map file" | The file name template held a character such as `#`, or the finished name was longer than 80 characters | Since v0.73.2 such characters become underscores and a name that is too long is named in the message; shorten the template, the material name or the mesh name |
+| An agent's call to save a project is refused because the name already exists | Another saved project has that name | Since v0.73.2 an agent cannot save over a project that is not open; have it save under a new name, or open that project first |
 
 ## Desktop app
 

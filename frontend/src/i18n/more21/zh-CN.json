@@ -1,0 +1,6 @@
+{
+  "This GPU's largest texture is {0} px": "此 GPU 的最大纹理为 {0} 像素",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "贴图 {0} 将保存为 {1}，但服务不写入这样的名称：最多 80 个字符，只能使用英文字母、数字、空格、点、连字符和下划线。请缩短文件名模板、材质名称或网格名称",
+  "GPU Device Lost": "GPU 设备丢失",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU 设备已丢失，引擎已重新启动。所有纹理集的图层和烘焙结果已清除；只有保存在项目中的内容可以重新打开。"
+}

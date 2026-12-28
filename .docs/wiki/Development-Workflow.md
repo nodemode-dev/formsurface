@@ -47,7 +47,7 @@ The service suite includes the version check: every version site listed in `back
 
 ## Commits and pull requests
 
-Conventional Commits with the version in the summary, `type(scope): summary (x.y.z)`, and a body, by `nodemode-ai <mackin@nodemode.ai>`. The version bump is the last commit of a release and changes every version site at once ([[Releasing]]). Pull requests merge into `main` with a merge commit through the owner's `fpush` or `formpr`, never squashed. The full model is in `.docs/BRANCHING.md`.
+Conventional Commits with the version in the summary, `type(scope): summary (x.y.z)`, and a body. nodemode-ai's own work is committed as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. The version bump is the last commit of a release and changes every version site at once ([[Releasing]]). Pull requests merge into `main` with a merge commit through the owner's `fpush` or `formpr`, never squashed. The full model is in `.docs/BRANCHING.md`.
 
 ## Docs
 

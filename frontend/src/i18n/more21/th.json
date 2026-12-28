@@ -1,0 +1,6 @@
+{
+  "This GPU's largest texture is {0} px": "เท็กซ์เจอร์ที่ใหญ่ที่สุดของ GPU นี้คือ {0} px",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "แมป {0} จะถูกบันทึกเป็น {1} ซึ่งเป็นชื่อที่บริการไม่เขียน: ใช้ได้ไม่เกิน 80 อักขระ เฉพาะตัวอักษรอังกฤษ ตัวเลข ช่องว่าง จุด ขีดกลาง และขีดล่าง โปรดย่อเทมเพลตชื่อไฟล์ ชื่อวัสดุ หรือชื่อเมช",
+  "GPU Device Lost": "อุปกรณ์ GPU ขาดหาย",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "อุปกรณ์ GPU ขาดหายและเอนจินเริ่มทำงานใหม่แล้ว เลเยอร์และผลการเบคของชุดเท็กซ์เจอร์ทั้งหมดถูกล้าง เปิดได้อีกครั้งเฉพาะสิ่งที่บันทึกไว้ในโปรเจกต์เท่านั้น"
+}

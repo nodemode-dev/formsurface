@@ -1246,5 +1246,9 @@
 "Expand tabs",
 "More looks",
 "Drag to resize, double-click to reset",
-"Search"
+"Search",
+"GPU Device Lost",
+"The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.",
+"This GPU's largest texture is {0} px",
+"The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name"
 ]

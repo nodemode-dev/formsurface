@@ -1,0 +1,6 @@
+{
+  "This GPU's largest texture is {0} px": "Tämän GPU:n suurin tekstuuri on {0} px",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "Kartta {0} tallentuisi nimellä {1}, jota palvelu ei kirjoita: enintään 80 kirjainta, numeroa, välilyöntiä, pistettä, yhdysmerkkiä ja alaviivaa. Lyhennä tiedostonimen mallia, materiaalin nimeä tai meshin nimeä",
+  "GPU Device Lost": "GPU-laite menetettiin",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "GPU-laite menetettiin ja moottori käynnistettiin uudelleen. Kaikkien tekstuurijoukkojen tasot ja leivotut kartat tyhjennettiin; vain projektiin tallennettu voidaan avata uudelleen."
+}

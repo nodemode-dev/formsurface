@@ -45,5 +45,5 @@ export function fileName(template: string, p: NameParts): string {
   let out = template;
   for (const tag of tags) out = out.split(tag).join(values[tag]);
   if (p.tiled && !/\$udim|\$u|\$v/.test(template)) out += `.${p.udim}`;
-  return out;
+  return out.replace(/[^A-Za-z0-9 _.-]/g, '_');
 }

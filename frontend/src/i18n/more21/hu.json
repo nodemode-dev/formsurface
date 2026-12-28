@@ -1,0 +1,6 @@
+{
+  "This GPU's largest texture is {0} px": "Ennek a GPU-nak a legnagyobb textúrája {0} px",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "A(z) {0} térkép {1} néven mentődne, ilyen nevet azonban a szolgáltatás nem ír: legfeljebb 80 betű, számjegy, szóköz, pont, kötőjel és aláhúzás lehet. Rövidítse a fájlnévsablont, az anyag nevét vagy a mesh nevét",
+  "GPU Device Lost": "A GPU-eszköz elveszett",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "A GPU-eszköz elveszett, és a motor újraindult. Minden textúrakészlet rétegei és sütött térképei törlődtek; csak az nyitható meg újra, amit projektbe mentettek."
+}

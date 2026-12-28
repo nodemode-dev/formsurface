@@ -12,7 +12,7 @@ import { transferToUv1 } from './ui/uv-transfer';
 import { sharedUvShare } from './ui/uv-overlap';
 import { checkNameTemplate, fileName } from './ui/export-names';
 import { TemplateEditor, loadTemplates, saveTemplate } from './ui/template-editor';
-import { api, safeStem } from './ui/api';
+import { api, exportedName, safeStem } from './ui/api';
 import { AgentLink } from './ui/agent-link';
 import { AssetBrowser, builtInThumb, slug, type AssetItem, type AssetKind } from './ui/asset-browser';
 import { BUILT_IN_MATERIALS, MASK_THUMBS, SMART_MASKS, generatorPart, saveMask, saveMaterial, savedMasks, savedMaterials, type SmartMaterial } from './ui/smart';
@@ -38,6 +38,7 @@ hideBrowserMenu();
 await startLanguage();
 const shell = startShell();
 let currentProject: { id: string; title: string } | null = null;
+let updatedProject: string | null = null;
 let documentOpen = false;
 let revision = 0;
 let savedRevision = 0;
@@ -1153,6 +1154,16 @@ function applyMesh(next: FlatMesh, name: string): void {
   noteDocument(clean);
 }
 
+function reportLostLayers(): void {
+  const said = 'The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.';
+  status(said, true);
+  const d = new Dialog('GPU Device Lost');
+  d.body.appendChild(el('<div class="fs-form"><p></p></div>'));
+  setText(d.body.querySelector('p')!, t(said));
+  d.action('Close', () => d.close(), true);
+  d.open();
+}
+
 async function boot(): Promise<void> {
   if (booting) return;
   booting = true;
@@ -1160,9 +1171,13 @@ async function boot(): Promise<void> {
     resize();
     engine?.free();
     engine = undefined;
+    stopExternalEdits();
     await init();
     engine = tracked(await create_engine(canvas, Number($<HTMLSelectElement>('tex-size').value)));
     lostSeen = false;
+    const limit = engine.max_texture_size();
+    for (const id of ['tex-size', 'ts-size']) for (const option of $<HTMLSelectElement>(id).options) option.disabled = Number(option.value) > limit;
+    if (Number(sel('tex-size')) > limit) $<HTMLSelectElement>('tex-size').value = String(limit);
     texSize = $<HTMLSelectElement>('tex-size').value;
     $('gpu-info').textContent = `${engine.backend()} · ${engine.texture_size()} px`;
     // WebGL 2 has no storage buffers: the path tracer and the ray-traced bake stay off there, with the reason on hover.
@@ -1186,6 +1201,7 @@ async function boot(): Promise<void> {
     try { applyMesh(mesh ?? sampleMesh('sphere'), mesh ? meshName : 'sphere'); } finally { quietMesh = false; }
     refreshLayers();
     notice.hidden = true;
+    if (lostCleared) { lostCleared = false; reportLostLayers(); }
     if (new URLSearchParams(location.search).get('agent') === '1' && $('agent-link').getAttribute('aria-pressed') !== 'true') agentLink.toggle();
   } catch (error) {
     notice.hidden = false;
@@ -1677,6 +1693,11 @@ function applyExternal(e: Engine, fillId: number, w: number, h: number, rgba: Ui
   e.mask_from_image(fillId, w, h, mask);
 }
 
+function stopExternalEdits(): void {
+  for (const watch of externalEdits.values()) window.clearInterval(watch.timer);
+  externalEdits.clear();
+}
+
 async function editExternally(): Promise<string> {
   const e = requireEngine();
   if (!(await api.alive())) throw new Error('Editing in another app needs the FormSurface service; start it with ./formsurface');
@@ -1697,8 +1718,14 @@ async function editExternally(): Promise<string> {
   e.update_layer(JSON.stringify({ ...source, visible: false }));
   refreshLayers();
   const watch = { name, mtime: reply.mtime ?? 0, timer: 0 };
+  const onSet = e.active_texture_set();
   watch.timer = window.setInterval(async () => {
-    if (!engine || !layers().some((l) => l.id === fillId)) { window.clearInterval(watch.timer); externalEdits.delete(fillId); return; }
+    if (!engine || !layers().some((l) => l.id === fillId)) {
+      if (engine && engine.active_texture_set() !== onSet) return;
+      window.clearInterval(watch.timer);
+      externalEdits.delete(fillId);
+      return;
+    }
     try {
       const s = await fetch(`/api/external/${encodeURIComponent(name)}`);
       if (!s.ok) return;
@@ -1706,6 +1733,7 @@ async function editExternally(): Promise<string> {
       if (mtime === watch.mtime) return;
       watch.mtime = mtime;
       const img = await decodePng(await (await fetch(`/api/external/${encodeURIComponent(name)}/image`)).blob());
+      if (!layers().some((l) => l.id === fillId)) { watch.mtime = 0; return; }
       applyExternal(engine, fillId, img.w, img.h, img.rgba);
       refreshLayers();
       status(`Updated ${source.name} (external) from the saved file`);
@@ -2817,9 +2845,9 @@ async function renderPath(width: number, height: number, samples: number, name =
     surface.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer as ArrayBuffer, bytes.byteOffset, bytes.byteLength), Math.round(width), Math.round(height)), 0, 0);
     const blob = await surface.convertToBlob({ type: 'image/png' });
     const file = `render_${Math.round(width)}x${Math.round(height)}_${done}spp.png`;
-    if (await api.alive()) return { folder: await api.saveMaps(name, new Map([[file, blob]])), file, samples: done };
+    if (await api.alive()) return { folder: await api.saveMaps(name, new Map([[file, blob]])), file: exportedName(name, file), samples: done };
     downloadBlob(blob, `${name}_${file}`);
-    return { folder: 'your downloads', file, samples: done };
+    return { folder: 'your downloads', file: `${name}_${file}`, samples: done };
   } finally {
     e.path_render_end();
     rendering = false;
@@ -2898,6 +2926,11 @@ async function projectBlob(): Promise<{ blob: Blob; sets: number; layers: number
 async function saveProjectFile(name: string): Promise<{ folder: string; file: string; bytes: number; sets: number; layers: number }> {
   if (!/^[A-Za-z0-9 ._-]{1,80}$/.test(name)) throw new Error('A project name uses letters, digits, space, dot, dash and underscore');
   return exclusive('save', async () => {
+    // never write over another project's work; names are folded as macOS and Windows fold folder names
+    const folded = (id: string) => id.toLowerCase().replace(/[. ]+$/, '');
+    if (name !== currentProject?.id && name !== updatedProject && (await projects.projects()).projects.some((p) => p.saved && folded(p.id) === folded(name))) {
+      throw new Error(`A saved project ${name} already exists and is not the open one; it was not replaced. Save under a new name, or open that project first`);
+    }
     const at = revision;
     const { blob, sets, layers: count } = await projectBlob();
     const response = await fetch(`/api/projects/${encodeURIComponent(name)}/file`, { method: 'POST', body: blob });
@@ -2920,6 +2953,8 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
     sets: { index: number; size: number; extra_channel: string; extra_name?: string; user_channels: { slot: number; name: string }[]; document: unknown; pixels: { id: number; offset: number; length: number }[]; fill_images?: { id: number; tile: boolean; width: number; height: number; offset: number; length: number }[] }[];
   };
   const body = data.subarray(8 + length);
+  const limit = requireEngine().max_texture_size();
+  if (header.sets.some((set) => set.size > limit)) throw new Error(`This GPU's largest texture is ${limit} px`);
   if (!/\.[^.]+$/.test(header.mesh)) applyMesh(sampleMesh(header.mesh), header.mesh);
   else {
     const stored = await fetch(projects.meshUrl(name)).catch(() => null);
@@ -2931,6 +2966,7 @@ async function openProjectFile(name: string): Promise<{ mesh: string; sets: numb
     if (stored?.ok) storedMeshes.add(meshKey(name, file));
   }
   const e = requireEngine();
+  stopExternalEdits();
   let count = 0;
   for (const set of header.sets) {
     selectTextureSet(set.index);
@@ -2972,6 +3008,7 @@ function noteDocument(clean: boolean): void {
   if (quietMesh) return;
   documentOpen = true;
   currentProject = null;
+  updatedProject = null;
   if (clean) savedRevision = revision;
   syncHomeDocument();
   home.documentOpened();
@@ -2979,6 +3016,7 @@ function noteDocument(clean: boolean): void {
 
 function adoptProject(id: string, title?: string): void {
   currentProject = { id, title: title || (currentProject?.id === id ? currentProject.title : id) };
+  updatedProject = null;
   documentOpen = true;
   syncHomeDocument();
 }
@@ -2988,7 +3026,9 @@ function closeDocument(): void {
   try { applyMesh(sampleMesh('sphere'), 'sphere'); } finally { quietMesh = false; }
   documentOpen = false;
   currentProject = null;
+  updatedProject = null;
   meshSource = null;
+  stopExternalEdits();
   savedRevision = revision;
   syncHomeDocument();
   home.documentClosed();
@@ -3239,6 +3279,7 @@ const AGENT_READS = new Set(['status', 'list_commands', 'texture_sets', 'resourc
 let busy: Busy | null = null;
 let busyPaints = false;
 let lostSeen = false;
+let lostCleared = false;
 let texSize = $<HTMLSelectElement>('tex-size').value;
 
 function refuseWhileBusy(): void {
@@ -3274,12 +3315,14 @@ async function exclusive<T>(kind: Busy, run: () => Promise<T>, paints = false): 
 function engineLost(): void {
   if (lostSeen) return;
   lostSeen = true;
+  lostCleared = true;
   notice.textContent = 'The GPU engine is not running';
   notice.hidden = false;
   status('GPU engine unavailable', true);
   const reason = engine?.device_lost_reason();
   if (reason) console.warn(`FormSurface: ${reason}`);
   if (currentProject) { currentProject = null; syncHomeDocument(); }
+  updatedProject = null;
   if (engine && engine.backend() !== 'Gl') void boot();
 }
 
@@ -3369,7 +3412,12 @@ const agentLink = new AgentLink({
     if (reproject !== undefined && reproject !== null) setControl('m-reproject', Boolean(reproject), 'change');
     const response = await fetch(`/api/meshes/${encodeURIComponent(name)}`);
     if (!response.ok) throw new Error(`${name} is not in the workspace meshes folder`);
-    applyMesh(await loadMeshFile(new File([await response.arrayBuffer()], name)), name);
+    const loaded = new File([await response.arrayBuffer()], name);
+    const next = await loadMeshFile(loaded);
+    const open = currentProject?.id ?? updatedProject;
+    applyMesh(next, name);
+    updatedProject = open;
+    meshSource = { name, file: loaded };
     return snapshotState();
   },
   load_sample: ({ kind }) => { applyMesh(sampleMesh(String(kind)), String(kind)); return snapshotState(); },
@@ -3817,7 +3865,7 @@ const agentLink = new AgentLink({
     const maps = await exclusive('export', () => renderMaps(template ? String(template) : sel('x-template'), custom ? validateMaps(custom) : undefined, choice));
     const folder = await api.saveMaps(String(name || meshName.replace(/\.[^.]+$/, '')), maps);
     emitPython('export_finished', { folder, maps: [...maps.keys()] });
-    return { folder, template: custom ? 'custom' : template ?? sel('x-template'), format: choice.format, bit_depth: choice.depth, size: choice.size || 'texture set', padding: choice.padding.mode, padding_width: choice.padding.width, uv_channel: choice.uv, file_names: choice.names || 'default', maps: [...maps.keys()] };
+    return { folder, template: custom ? 'custom' : template ?? sel('x-template'), format: choice.format, bit_depth: choice.depth, size: choice.size || 'texture set', padding: choice.padding.mode, padding_width: choice.padding.width, uv_channel: choice.uv, file_names: choice.names || 'default', maps: [...maps.keys()].map((file) => exportedName(String(name || meshName.replace(/\.[^.]+$/, '')), file)) };
   },
   export_templates: () => ({ templates: allTemplates().map((t) => ({ name: t.name, label: t.label, maps: t.maps, saved: !TEMPLATES.includes(t) })) }),
   save_export_template: async ({ name, label, maps: list }) => {

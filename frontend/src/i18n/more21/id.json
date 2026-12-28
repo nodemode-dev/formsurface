@@ -1,0 +1,6 @@
+{
+  "This GPU's largest texture is {0} px": "Tekstur terbesar GPU ini adalah {0} px",
+  "The map {0} would be saved as {1}, which is not a name the service writes: at most 80 letters, digits, spaces, dots, dashes and underscores. Shorten the file name template, the material name or the mesh name": "Peta {0} akan disimpan sebagai {1}, nama yang tidak ditulis oleh layanan: maksimal 80 huruf, angka, spasi, titik, tanda hubung, dan garis bawah. Persingkat templat nama file, nama material, atau nama mesh",
+  "GPU Device Lost": "Perangkat GPU hilang",
+  "The GPU device was lost and the engine was started again. The layers and bakes of every texture set were cleared; only what was saved in a project can be opened again.": "Perangkat GPU hilang dan mesin dimulai ulang. Lapisan dan hasil bake semua set tekstur telah dikosongkan; hanya yang tersimpan dalam proyek yang dapat dibuka lagi."
+}

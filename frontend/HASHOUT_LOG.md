@@ -2,6 +2,42 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.2 (2026-12-28): the window test waits long enough for the debug engine (`tests/window/test_window.py`)
+
+- The check builds the engine in debug mode, 22.4 MB, and the test loads it at 1.6 Mbit/s. That alone takes 112 of the 120 seconds it had, so it passed or failed by chance, on main as well. It has 300 seconds now. The line speed, the slowed processor and what the test asks for are unchanged; how long the load takes was never one of them.
+
+## 0.73.2 (2026-12-28): Vite 8.3.8 (`package.json`, `package-lock.json`)
+
+- GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite, its bundler and PostCSS.
+
+## 0.73.2 (2026-12-25): a save cannot land on another saved project (`src/main.ts`, `../mcp/server.py`)
+
+- The guard is in `saveProjectFile`, not only in the `save_project` agent command, so a later caller cannot skip it. File, Save Project and a new project from a template are not affected: they save the open project or an id that `projects.create` has just made. The service's route still writes what it is given, because it has to replace the open project's own file.
+- Names are compared in lower case and without dots or spaces at the end, because on macOS and Windows `Hero` and `hero.` can be the same folder.
+- There is no override and no new question. A call that is refused loses nothing, and the message says what to do: a new name, or open that project first.
+- `applyMesh` ends the link between the document and its project, so after `load_mesh` the mesh update step of a batch could not save its own project. `updatedProject` keeps the id that was open when an agent loaded the mesh, and that one name is still accepted. `load_sample` does not set it: a built-in sample is not a new version of a project's mesh.
+- `load_mesh` now sets `meshSource`, as Open Mesh does, so the project keeps a copy of the mesh file.
+
+## 0.73.2 (2026-12-25): the external editor link survives a change of texture set (`src/main.ts`)
+
+- `layers()` lists the active set only, so the watcher took "not in this set" for "deleted" and stopped. It now remembers the set it started in, and stops only when that set is active and the layer is not in it. The engine cannot say whether a parked set holds a layer; comparing the set's index needs no engine change.
+- The set can change while the new picture is being read. The picture is then dropped and the remembered time cleared, so the next look at that set reads it again instead of taking it as seen.
+- All watchers stop when a project opens, a project closes or the engine starts again, because a layer id then means a layer of another document.
+
+## 0.73.2 (2026-12-25): a lost GPU says what was cleared, and sizes follow the GPU (`src/main.ts`, `../native/fs-engine/src/lib.rs`, `gpu.rs`)
+
+- `boot()` hides the notice as its last step, which hid the only warning. The sentence is now a dialog with a Close button, because the notice covers the viewport and would leave the restarted engine unusable behind it. The status line keeps the same sentence.
+- `set_texture_set_size` refuses a size above `max_texture_size()`, as `export_size_begin` already did, and the engine starts at that limit when the wanted size is larger. The window greys out the larger entries of both size lists after each engine start. A project that needs a larger set is refused before the open document is touched.
+
+## 0.73.2 (2026-12-25): map names (`src/ui/export-names.ts`, `src/ui/api.ts`, `src/main.ts`)
+
+- The template's own text goes through the same rule as the service's names, so `#` becomes `_`. The length is checked in `saveMaps`, the one place that knows the whole name; it runs after the maps are rendered. The service's rule was not widened, since it is what keeps a map inside its folder.
+- `exportedName` is the one place that joins the mesh name to a file name. The export tool, the render tool and the Render to File message use it, so they name the files that are on disk. The `export_finished` event for Python scripts still gives the short map names, because scripts may look maps up by them.
+
+## 0.73.2 (2026-12-25): translations (`src/i18n/more21`)
+
+- Four new strings in `strings.json` and in all 25 tables of `more21`, which the loader reads after `more20`; es-MX and fr-CA carry full copies. No native speaker has read them. The refusal of a save by an agent stays English, like the other messages only an agent gets.
+
 ## 0.73.1 (2026-12-23): right-click no longer opens the browser's menu (`src/shell/browser-menu.ts`, `src/main.ts`, `public/splash.html`)
 
 - The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print). `browser-menu.ts` is the family's file, the same in every Form app; `main.ts` calls `hideBrowserMenu()` right after `bootScale()`. The splash has one line of its own in its script.
