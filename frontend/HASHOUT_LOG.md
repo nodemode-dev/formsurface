@@ -2,6 +2,10 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.2 (2026-12-28): Vite 8.3.8 (`package.json`, `package-lock.json`)
+
+- GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite, its bundler and PostCSS.
+
 ## 0.73.2 (2026-12-25): a save cannot land on another saved project (`src/main.ts`, `../mcp/server.py`)
 
 - The guard is in `saveProjectFile`, not only in the `save_project` agent command, so a later caller cannot skip it. File, Save Project and a new project from a template are not affected: they save the open project or an id that `projects.create` has just made. The service's route still writes what it is given, because it has to replace the open project's own file.
