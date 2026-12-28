@@ -2,6 +2,10 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.73.2 (2026-12-28): the window test waits long enough for the debug engine (`tests/window/test_window.py`)
+
+- The check builds the engine in debug mode, 22.4 MB, and the test loads it at 1.6 Mbit/s. That alone takes 112 of the 120 seconds it had, so it passed or failed by chance, on main as well. It has 300 seconds now. The line speed, the slowed processor and what the test asks for are unchanged; how long the load takes was never one of them.
+
 ## 0.73.2 (2026-12-28): Vite 8.3.8 (`package.json`, `package-lock.json`)
 
 - GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite, its bundler and PostCSS.

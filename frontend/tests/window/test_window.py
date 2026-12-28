@@ -122,7 +122,7 @@ def test_window_loads_throttled_without_shift_errors_or_refusals(engine, path):
         page.on("requestfailed", lambda r: failed.append(f"{r.url} {r.failure}") if not ignored(r.url) else None)
         page.on("response", lambda r: failed.append(f"{r.url} {r.status}") if r.status >= 400 and not ignored(r.url) else None)
         page.goto(engine + path, wait_until="load", timeout=120_000)
-        page.wait_for_load_state("networkidle", timeout=120_000)
+        page.wait_for_load_state("networkidle", timeout=300_000)
         page.wait_for_timeout(SETTLE_MS)
         cls = page.evaluate("window.__cls")
         shifts = page.evaluate("window.__shifts")
