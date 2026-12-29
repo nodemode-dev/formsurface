@@ -5,7 +5,7 @@ Decisions, reasons and anything left out, newest first. Code carries no comments
 ## 0.76.0 (2026-12-29): 3,000 presets (`app/form_presets/`, `app/form_patina.py`; `../mcp/server.py`)
 
 - 1,987 more presets, so the window lists 3,000 with Patina's 22. A colour is one slider away, so a recolour does not count as a preset: each was compared with all the others by the shape in its picture, at any shift, and by its look. 256 of the first 991 were another one in a different colour or nearly so; each has a build of its own and keeps its id. What the comparison still names are 16 pairs of different things with the same simple ground, such as bamboo poles and striped cotton.
-- `index.json` holds shelf, id and line of every preset; `_ours` read 3,000 recipe files each time the window opened to get the same lines. The pictures are 41.7 MB in all, 11.7 before.
+- `index.json` holds shelf, id and line of every preset; `_ours` read 3,000 recipe files each time the window opened to get the same lines. Every picture is 400 px wide at quality 32, which looked the same as 50 side by side; presets and pictures are 28.4 MB in all.
 - `told("recipes")` answers full lines up to 60 found, ids up to 400, and the shelves with their numbers above that.
 - Every new and rebuilt preset drawn at 512 px, exported and its join compared with the inside of the tile, and every slider drawn at both ends, on a software Vulkan driver. The join test names 25 where a joint of the pattern lies on the tile's edge; those were looked at and have no seam. The slider ends were drawn without error but mostly not looked at. Not run: Windows, macOS, a graphics card, the frozen service.
 
