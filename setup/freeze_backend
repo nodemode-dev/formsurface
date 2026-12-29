@@ -19,6 +19,7 @@ pyinstaller --noconfirm --clean "${form[@]}" --name formsurface-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller --paths "$FORMSURFACE_ROOT/backend" \
   --add-data "$FORMSURFACE_ROOT/frontend/dist${sep}frontend_dist" \
   --add-data "$FORMSURFACE_ROOT/mcp${sep}mcp" \
+  --add-data "$FORMSURFACE_ROOT/backend/app/form_presets${sep}app/form_presets" \
   --add-data "$FORMSURFACE_ROOT/THIRD-PARTY-NOTICES.txt${sep}." \
   --add-data "$FORMSURFACE_ROOT/VERSION${sep}." \
   --hidden-import app.agent.router --hidden-import app.agent.cmd_terminal --hidden-import app.agent.claude_code \
