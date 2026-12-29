@@ -87,7 +87,7 @@ def apply_smart_material(name: str) -> dict:
 
 
 def formmaterials(words: str | None = None) -> dict:
-    """The presets of FormMaterials by shelf, or with words (oak floor) the ones that match, each with what it is."""
+    """The shelves of FormMaterials with their numbers, or with words (oak floor) the presets that have them."""
     return tool("formmaterials_info", topic="recipes", **({"name": words} if words else {}))
 
 

@@ -55,7 +55,7 @@ Saved materials and masks that adapt to each mesh. Filter by All, Materials or M
 
 ## FormMaterials
 
-Layer > FormMaterials... (or the brick button beside Fill layer) opens 1,013 seamless material presets on 19 shelves: tiles, stone, wood, brick, plaster, streets, ground, plants, cloth, knitwear, leather, metal, paint, plastic, food, art, sci-fi and more.
+Layer > FormMaterials... (or the brick button beside Fill layer) opens 3,000 seamless material presets on 25 shelves: tiles, stone, minerals, wood, brick, plaster, roofs, streets, ground, planets, plants, animals, cloth, prints, knitwear, basketry, leather, metal, paint, glass, plastic, food, art, sci-fi and more.
 
 1. The first time, press **Download FormMaterials** (about 170 MB). It is a separate program that every Form app on the computer shares, and it runs on your graphics card. Remove FormMaterials at the bottom of the window takes it away again; your presets stay.
 2. Choose a shelf or search, then choose a preset.

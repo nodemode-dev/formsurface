@@ -2,6 +2,11 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.76.0 (2026-12-29): 3,000 presets in the window (`src/patina/patina-window.ts`)
+
+- Each shelf in the select box shows how many presets it has. The list is the same plain one: rows off screen are not laid out, and their pictures are not asked for.
+- Run here in Chrome: 3,000 rows, a search, and a new preset as a fill layer. The same window was measured in FormShot with the CPU slowed four times. Not run: a slowed network, the installed app, macOS, Windows.
+
 ## 0.75.0 (2026-12-29): FormMaterials and own presets (`src/patina/`, `src/ui/patina.ts`, `src/main.ts`, `src/shell/app-shell.ts`, `index.html`, `src/i18n/more23`)
 
 - `src/patina/maker.ts`: the recipe's text stays the one truth. Lines such as `rust = 0.3  # how much rust` become sliders, hex colours become swatches, and hue, strength, lightness, depth, width and shuffle are changes to the same text. So any recipe gets controls, also one a person wrote, and what is saved opens in every Form app. A control redraws when it is let go, and one drawing waits at most: the last one wanted.

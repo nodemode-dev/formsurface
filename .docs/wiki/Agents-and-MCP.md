@@ -47,7 +47,7 @@ To use an agent outside this folder, `./formsurface agents install` registers th
 
 ## FormMaterials
 
-`formsurface_formmaterials_info` reads what FormMaterials has (its 1,013 presets by shelf or by words, guide and nodes), `formsurface_formmaterials_preview` draws a preset and answers the picture, and `formsurface_formmaterials_apply` puts one on the model as a fill layer or into a fill layer that is there. An agent may change a preset or write a recipe of its own: the preview answers mistakes with their line, and an id that `formsurface_formmaterials_apply` takes; with `name` it is saved on the person's shelf My presets. Only the person can download FormMaterials, from the window; until then the tools say so. The service answers the first two itself (`backend/app/patina.py`), so they work before a mesh is open.
+`formsurface_formmaterials_info` reads what FormMaterials has (the shelves of its 3,000 presets, the presets that have given words, guide and nodes), `formsurface_formmaterials_preview` draws a preset and answers the picture, and `formsurface_formmaterials_apply` puts one on the model as a fill layer or into a fill layer that is there. An agent may change a preset or write a recipe of its own: the preview answers mistakes with their line, and an id that `formsurface_formmaterials_apply` takes; with `name` it is saved on the person's shelf My presets. Only the person can download FormMaterials, from the window; until then the tools say so. The service answers the first two itself (`backend/app/patina.py`), so they work before a mesh is open.
 
 ## Unsaved painting
 
