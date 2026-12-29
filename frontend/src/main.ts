@@ -3384,7 +3384,9 @@ async function blobBase64(blob: Blob): Promise<string> {
 }
 
 const patinaDeps: PatinaDeps = { engine: requireEngine, layers, refresh: refreshLayers };
-canvas.addEventListener('fs-patina', patinaWindow(patinaDeps));
+const openPatina = patinaWindow(patinaDeps);
+canvas.addEventListener('fs-patina', () => openPatina());
+canvas.addEventListener('fs-presets', () => openPatina(true));
 
 const agentLink = new AgentLink({
   status: () => snapshotState(),
@@ -3394,7 +3396,7 @@ const agentLink = new AgentLink({
   run_command: async ({ id }) => {
     const cmd = shell.commands.get(String(id));
     if (!cmd) throw new Error(`Unknown command ${String(id)}; formsurface_list_commands gives the ids`);
-    if (/^(file\.open|file\.preferences|layer\.patina|bake\.loadHigh|edit\.|help\.|agent\.|view\.(terminal|newTerminal))/.test(cmd.id)) throw new Error(`${cmd.id} opens a window for the person and is not run by agents`);
+    if (/^(file\.open|file\.preferences|layer\.patina|layer\.presets|bake\.loadHigh|edit\.|help\.|agent\.|view\.(terminal|newTerminal))/.test(cmd.id)) throw new Error(`${cmd.id} opens a window for the person and is not run by agents`);
     const { ran } = await shell.commands.call(cmd.id);
     if (!ran) throw new Error(`${cmd.id} is not available right now`);
     return { ran: cmd.id, checked: cmd.checked ? cmd.checked() : undefined };
@@ -3512,9 +3514,9 @@ const agentLink = new AgentLink({
     setControl('d-env-rot', rotation_degrees); setControl('d-env-blur', blur); setControl('d-env-bg', background, 'change'); setControl('d-exposure', exposure);
     return { ...(JSON.parse(e.environment_json()) as Record<string, unknown>), view_transform: e.view_transform() };
   },
-  patina_info: (args) => askPatina('patina_info', args),
-  patina_preview: (args) => askPatina('patina_preview', args),
-  patina_apply: async ({ id, size, projection, scale, layer_id, name }) => {
+  formmaterials_info: (args) => askPatina('formmaterials_info', args),
+  formmaterials_preview: (args) => askPatina('formmaterials_preview', args),
+  formmaterials_apply: async ({ id, size, projection, scale, layer_id, name }) => {
     requireEngine();
     const made = await renderPatina({ id: String(id ?? ''), size: Number(size ?? 2048), ...(name ? { name: String(name) } : {}) });
     const done = await applyPatina(patinaDeps, made, {

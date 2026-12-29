@@ -47,7 +47,7 @@ The service is frozen with PyInstaller `--onefile` (`setup/freeze_backend`). The
 
 ## Downloaded only when asked
 
-Nothing here is in the app or its installers. When the person presses Download Patina, `backend/app/form_patina.py` fetches these from their own publishers into the Form apps' shared cache folder and runs Patina as a separate program. Remove Patina deletes them.
+Nothing here is in the app or its installers. When the person presses Download FormMaterials, `backend/app/form_patina.py` fetches these from their own publishers into the Form apps' shared cache folder and runs Patina, which draws the materials of FormMaterials, as a separate program. Remove FormMaterials deletes them.
 
 | What | Licence | Where from, and how it is checked |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Nothing here is in the app or its installers. When the person presses Download P
 | CPython 3.13 (python-build-standalone) | PSF-2.0 | fetched and checked by uv |
 | Patina's Python packages: numpy, scipy, pillow, wgpu (with wgpu-native), rendercanvas, xatlas, pydantic, pydantic-core, annotated-types, typing-extensions, typing-inspection, cffi, pycparser | BSD-3-Clause (numpy, scipy, pycparser), MIT-CMU (pillow), BSD-2-Clause (wgpu, rendercanvas), PSF-2.0 (typing-extensions), MIT-0 (cffi), MIT (the others); each package's licence file is installed with it | PyPI, checked by uv against the hashes in Patina's `uv.lock` |
 
-Patina's recipes and the four example models come with it under its licence. FormSurface's own code for it copies nothing from Patina.
+Patina's recipes and the four example models come with it under its licence. FormSurface's own code for it, and the 991 presets in `backend/app/form_presets/`, copy nothing from Patina: the presets are recipes written for the Form apps (Apache-2.0) in Patina's recipe language. A preset a person makes from one of Patina's own 22 names it and its licence in its first lines.
 
 ## Desktop shell: crates under other licences
 

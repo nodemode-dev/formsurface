@@ -41,7 +41,7 @@ Each layer has a **Blend** mode (Normal, Multiply, Screen, Overlay, Linear dodge
 A fill layer covers its mask with a material.
 - **Projection:** UV, Tri-planar, Planar, Spherical, Cylindrical, Warp (with Edit warp grid and Reset grid) or Fill (match per UV tile). UV set: UV0 or UV1. Tile images takes one image per UDIM tile, named with its tile (`wood.1001.png`).
 - **Pattern:** Solid, Checker, Stripes, Noise or Image (Use image color), with Scale, Rotation, Offset U and V, and Blend sharpness.
-- **Use image maps:** roughness, metallic, height and ambient occlusion follow the layer's own pictures too, as a Patina material brings them; **Image relief** sets how deep the height goes.
+- **Use image maps:** roughness, metallic, height and ambient occlusion follow the layer's own pictures too, as a FormMaterials preset brings them; **Image relief** sets how deep the height goes.
 - **Material:** Base color, Roughness, Metallic, Height, the extra and user channels, and Fill amount.
 - **Generator:** None, Cavity dirt (AO), Edge wear (curvature), Thin areas (thickness), From top (position), Light (from a direction), Position gradient, Noise (3D), Mask builder, Dirt, Metal edge wear; with Level, Softness, Invert generator, Noise breakup, Noise scale, Direction yaw and pitch.
 
@@ -53,18 +53,28 @@ A filter layer changes everything below it: Brightness, Contrast, Hue, Saturatio
 
 Saved materials and masks that adapt to each mesh. Filter by All, Materials or Masks; Apply puts one on the active layer; Save keeps the current material or mask; Share and Import move them between computers as files.
 
-## Patina materials
+## FormMaterials
 
-Layer > Patina Materials... (or the brick button beside Fill layer) opens [Patina](https://github.com/Kim2091/patina-toolset), a material maker by Kim2091 under the Apache License 2.0. It draws seamless materials from short text recipes.
+Layer > FormMaterials... (or the brick button beside Fill layer) opens 1,013 seamless material presets on 19 shelves: tiles, stone, wood, brick, plaster, streets, ground, plants, cloth, knitwear, leather, metal, paint, plastic, food, art, sci-fi and more.
 
-1. The first time, press **Download Patina** (about 170 MB). It is a separate program that every Form app on the computer shares, and it runs on your graphics card. Remove Patina at the bottom of the window takes it away again; your recipes stay.
-2. Choose a material. **Edit recipe** opens its text: Check finds mistakes, Preview draws it, and Save keeps it among your own.
-3. **From a picture** measures the colours and layout of a photo or an old texture and writes a recipe that starts from them.
+1. The first time, press **Download FormMaterials** (about 170 MB). It is a separate program that every Form app on the computer shares, and it runs on your graphics card. Remove FormMaterials at the bottom of the window takes it away again; your presets stay.
+2. Choose a shelf or search, then choose a preset.
+3. Change it if you like: see Your own presets below.
 4. Choose a size, then **Add as a fill layer**, or **Put into the active fill layer** to keep that layer's mask and place in the stack.
 
-The layer is an ordinary fill layer: mask it, change its projection, scale, rotation and relief, or give it a generator. On a mesh in metres it starts at the material's real size. Its pictures are saved in the project, so the project opens without Patina.
+The layer is an ordinary fill layer: mask it, change its projection, scale, rotation and relief, or give it a generator. On a mesh in metres it starts at the material's real size. Its pictures are saved in the project, so the project opens without FormMaterials.
 
-Patina needs macOS, Windows or Linux; Windows and Linux need a Vulkan driver. It is not on Android.
+FormMaterials needs macOS, Windows or Linux; Windows and Linux need a Vulkan driver. It is not on Android. The program that draws is [Patina](https://github.com/Kim2091/patina-toolset) by Kim2091, under the Apache License 2.0; the 22 presets on the shelf Classics are its own.
+
+## Your own presets
+
+Layer > My Presets... opens the shelf of the presets you saved.
+
+1. Choose any preset. Its controls stand under the picture: the sliders the preset has (such as rust, moss or the depth of the joints), a swatch for every colour, Hue, Colour strength, Lighter or darker, Depth, Width in metres and **Shuffle the pattern**. Let a control go and the picture is drawn again. **Undo all changes** goes back.
+2. Give it a name and press **Save as my preset**. It goes on the shelf **My presets**, which every Form app on this computer shares.
+3. Choose a preset of your own to change and save it again, to rename or delete it, or to **Share** it: that saves one `.formpreset` file. **Add a file** takes such a file from someone else.
+
+**Edit recipe** opens the text behind a preset: Check finds mistakes and Preview draws it. **From a picture** measures the colours and layout of a photo or an old texture and writes a preset that starts from them.
 
 ## Related
 

@@ -2,6 +2,15 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.75.0 (2026-12-29): FormMaterials, 991 presets and the person's own (`app/form_patina.py`, `app/form_patina_routes.py`, `app/form_presets/`, `app/patina.py`, `app/relay_args.py`, `app/outside_agents.py`; `../mcp/server.py`, `../mcp/formsurface_api/layerstack.py`, `../setup/freeze_backend`, `../formsurface.bat`)
+
+- The owner's name for it is FormMaterials, so every text, message, menu, tool, relay command and Python function says that. The program that draws is still Patina by Kim2091 under Apache-2.0, and its licence asks that the credit stays: one line at the bottom of the window, the download page, `NOTICE` and the first lines of a preset made from one of its own (`_credited`). File names, routes, recipe ids (`patina/...`) and the `FORM_PATINA_*` variables keep the old word, because libraries already hold the ids. The agent tools changed name before any release carried them.
+- `form_presets/` holds 991 recipes written for the Form apps, none a copy of Patina's 22; with those the window lists 1,013. A 448 px picture of each comes along (11.7 MB in all), because drawing a thousand on the person's computer would take most of an hour. They are listed only once the program is installed, since nothing can draw them before.
+- `told("recipes")` answers ids by shelf above 60 and full lines only for words given in `name`: a thousand lines would fill an agent's context.
+- A shared preset is one JSON file (`.formpreset`); `take_recipe` also reads the plain text of a recipe, checks both like any text and gives a taken name a number.
+- `preview` now writes the picture of a saved preset when the drawing was in the cache too: a preset saved after its last preview had none.
+- Every preset drawn at 512 px, exported and its join compared with the inside of the tile, and every slider drawn at both ends, on a software Vulkan driver: no failures, no seams. Not run: Windows, macOS, a graphics card, the frozen service.
+
 ## 0.74.0 (2026-12-28): Patina, a separate program for materials (`app/form_patina.py`, `app/form_patina_routes.py`, `app/patina.py`, `app/main.py`, `app/relay_args.py`, `app/outside_agents.py`; `../mcp/server.py`)
 
 - `form_patina.py` and `form_patina_routes.py` are family files: the same bytes in FormSurface, FormSculpt, FormShot and FormCraft. The routes file imports its sibling through `__package__`, so both sit in one package, wherever the app puts it.

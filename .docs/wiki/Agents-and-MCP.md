@@ -45,9 +45,9 @@ To use an agent outside this folder, `./formsurface agents install` registers th
 
 `formsurface_status` first: it reports the texture sets, layers, brush and camera, or says that no editor is linked. Then one idea per layer: set the base material, add a layer or a fill layer, bake the mesh maps once and drive wear with generators, take a screenshot, paint strokes with viewport points, check from a second angle, save the project, export the maps. The skill's tool reference, `.claude/skills/formsurface-painting/references/tools.md`, lists every tool with its arguments.
 
-## Patina materials
+## FormMaterials
 
-`formsurface_patina_info` reads what Patina has (its recipes, guide and nodes), `formsurface_patina_preview` draws a recipe and answers the picture, and `formsurface_patina_apply` puts one on the model as a fill layer or into a fill layer that is there. An agent may write a recipe of its own: the preview answers mistakes with their line, and an id that `formsurface_patina_apply` takes. Only the person can download Patina, from the window; until then the tools say so. The service answers the first two itself (`backend/app/patina.py`), so they work before a mesh is open.
+`formsurface_formmaterials_info` reads what FormMaterials has (its 1,013 presets by shelf or by words, guide and nodes), `formsurface_formmaterials_preview` draws a preset and answers the picture, and `formsurface_formmaterials_apply` puts one on the model as a fill layer or into a fill layer that is there. An agent may change a preset or write a recipe of its own: the preview answers mistakes with their line, and an id that `formsurface_formmaterials_apply` takes; with `name` it is saved on the person's shelf My presets. Only the person can download FormMaterials, from the window; until then the tools say so. The service answers the first two itself (`backend/app/patina.py`), so they work before a mesh is open.
 
 ## Unsaved painting
 

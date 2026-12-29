@@ -56,7 +56,7 @@ export function repeats(across: number, radius: number): number {
 export async function applyPatina(deps: PatinaDeps, made: PatinaMaps, place: PatinaPlace = {}): Promise<{ id: number; name: string; settings: Record<string, unknown> }> {
   if (place.projection !== undefined && !PROJECTIONS.includes(place.projection)) throw new Error(`projection is one of ${PROJECTIONS.join(', ')}`);
   const albedo = await map(made, made.maps.albedo);
-  if (!albedo) throw new Error('Patina wrote no colour map');
+  if (!albedo) throw new Error('FormMaterials wrote no colour map');
   const { w, h, rgba } = await colour(albedo);
   const halves = await packed(made, w, h);
   const e = deps.engine();
@@ -93,16 +93,17 @@ async function post<T>(path: string, body: Record<string, unknown>): Promise<T> 
 
 export const renderPatina = (body: Record<string, unknown>): Promise<PatinaMaps> => post('render', body);
 
-export const askPatina = (command: 'patina_info' | 'patina_preview', args: Record<string, unknown>): Promise<Record<string, unknown>> => post(`ask/${command}`, args);
+export const askPatina = (command: 'formmaterials_info' | 'formmaterials_preview', args: Record<string, unknown>): Promise<Record<string, unknown>> => post(`ask/${command}`, args);
 
-export function patinaWindow(deps: PatinaDeps): () => void {
+/** Opens the one FormMaterials window; `mine` shows the person's own presets. */
+export function patinaWindow(deps: PatinaDeps): (mine?: boolean) => void {
   let win: PatinaWindow | null = null;
   const fill = (): number | undefined => {
     const e = deps.engine();
     const layer = deps.layers().find((l) => l.id === e.active_layer());
     return layer?.kind === 'fill' ? layer.id : undefined;
   };
-  return () => {
+  return (mine = false) => {
     win ??= new PatinaWindow({
       overlay: () => document.getElementById('overlay-root')!,
       request: (path, init) => fetch(path, init),
@@ -125,6 +126,6 @@ export function patinaWindow(deps: PatinaDeps): () => void {
       ],
       shapes: [],
     });
-    void win.open('materials');
+    void win.open('materials', mine);
   };
 }

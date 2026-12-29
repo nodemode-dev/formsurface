@@ -35,7 +35,7 @@ The Android app is **in testing**: it is built from the same code as the desktop
 - The terminal, Claude Code, Chat and the other desktop agent programs are not in the app. The dock has the **Assistant** (with a provider from Preferences, Providers), a **Termux** tab that starts Claude Code, Codex, OpenCode or Grok Build inside Termux, and **Ollama by Address**.
 - For Termux: give FormSurface Termux's Run commands permission and add `allow-external-apps=true` to `~/.termux/termux.properties`; the tab shows whichever step is missing.
 - OpenColorIO configs and Edit Layer in External App... are not available; commands that cannot run say "Not available on Android" with the reason.
-- Patina materials cannot be made on Android: Layer > Patina Materials... says so. A project that already has them opens and paints as it does on a computer.
+- FormMaterials cannot draw on Android: Layer > FormMaterials... says so. A project that already has them opens and paints as it does on a computer.
 - Outside agents cannot connect over MCP on Android.
 
 ## Related
