@@ -1,4 +1,4 @@
-"""Patina in FormSurface: the family's routes, and the two agent commands the service answers without the window."""
+"""FormMaterials in FormSurface: the family's routes, and the two agent commands the service answers without the window."""
 
 import base64
 from pathlib import Path
@@ -10,8 +10,8 @@ from starlette.concurrency import run_in_threadpool
 from app import form_patina, form_patina_routes, window_key
 from app.agent import config, events
 
-ANDROID = "Patina is not available in FormSurface for Android: Android does not let an app run a program it downloads."
-ANSWERS = frozenset({"patina_info", "patina_preview"})
+ANDROID = "FormMaterials is not available in FormSurface for Android: Android does not let an app run a program it downloads."
+ANSWERS = frozenset({"formmaterials_info", "formmaterials_preview"})
 
 
 def unavailable() -> str:
@@ -35,13 +35,13 @@ async def answer(command: str, args: dict) -> dict:
     if unavailable():
         raise HTTPException(409, ANDROID)
     try:
-        return await run_in_threadpool(_info if command == "patina_info" else _preview, args)
+        return await run_in_threadpool(_info if command == "formmaterials_info" else _preview, args)
     except form_patina.PatinaError as error:
         hint = next((d["hint"] for d in error.diagnostics if d["severity"] == "error" and d.get("hint")), "")
         raise HTTPException(error.code, f"{error} {hint}".strip()) from None
 
 
 @router.post("/ask/{command}")
-async def ask(command: Literal["patina_info", "patina_preview"], args: Annotated[dict, Body()]) -> dict:
+async def ask(command: Literal["formmaterials_info", "formmaterials_preview"], args: Annotated[dict, Body()]) -> dict:
     """The same two commands for the window's own Python, which has no agent key."""
     return await answer(command, args)

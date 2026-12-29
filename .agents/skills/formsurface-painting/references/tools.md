@@ -1,4 +1,4 @@
-# FormSurface MCP tools (server 0.74.0)
+# FormSurface MCP tools (server 0.76.0)
 
 When this table and the server disagree, the server wins and this file is stale.
 
@@ -27,9 +27,9 @@ When this table and the server disagree, the server wins and this file is stale.
 | `formsurface_list_smart_materials` | none | materials with layer names and whether they have a thumbnail, intelligent mask names, saved intelligent mask names |
 | `formsurface_apply_smart_material` | name | new layer ids, baked flag |
 | `formsurface_save_smart_material` | name | saved file |
-| `formsurface_patina_info` | topic (status, recipes, recipe, guide, nodes, node, kinds), name (a recipe id, a guide page: layers, materials or checks, or a node) | the text; reads only |
-| `formsurface_patina_preview` | id (from recipes, or a draft/... id) or text (a recipe you wrote), sheet (every map) | a picture, the id to give patina_apply, warnings; a mistake in the text answers with its line and a hint; reads only |
-| `formsurface_patina_apply` | id, size (512, 1024, 2048, 4096; default 2048), projection (uv, triplanar, planar, spherical, cylindrical; default triplanar), scale (repeats; left out it follows the material's real size), layer_id (an existing fill layer, whose mask and place stay), name (keeps a draft among the person's recipes) | layer id, name and fill settings |
+| `formsurface_formmaterials_info` | topic (status, recipes, recipe, guide, nodes, node, kinds), name (words to find presets by, a recipe id, a guide page: layers, materials or checks, or a node) | the text; reads only |
+| `formsurface_formmaterials_preview` | id (from recipes, or a draft/... id) or text (a recipe you wrote), sheet (every map) | a picture, the id to give formmaterials_apply, warnings; a mistake in the text answers with its line and a hint; reads only |
+| `formsurface_formmaterials_apply` | id, size (512, 1024, 2048, 4096; default 2048), projection (uv, triplanar, planar, spherical, cylindrical; default triplanar), scale (repeats; left out it follows the material's real size), layer_id (an existing fill layer, whose mask and place stay), name (keeps a draft among the person's recipes) | layer id, name and fill settings |
 | `formsurface_apply_smart_mask` | layer_id, name (Edge wear, Cavity dirt, Dust from top, Thin parts, Protect edges, Grunge dirt, Metal edge wear, Sun bleached or a saved name) | applied_as (fill generator or layer mask) and settings |
 | `formsurface_save_smart_mask` | layer_id, name | file and the saved generator settings |
 | `formsurface_set_generator` | layer_id, generator (none, cavity, edges, thin, top, light, position, noise, mask_builder, dirt, metal_edge_wear), level, softness, invert, noise, noise_scale, direction [x, y, z], builder_ao, builder_curvature, builder_noise | fill settings |

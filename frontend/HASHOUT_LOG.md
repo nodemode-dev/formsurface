@@ -2,6 +2,19 @@
 
 Decisions, reasons and anything left out, newest first. Code carries no comments; the context lives here. Started in 0.64.0; earlier history is not backfilled.
 
+## 0.76.0 (2026-12-29): 3,000 presets in the window (`src/patina/patina-window.ts`)
+
+- Each shelf in the select box shows how many presets it has. The list is the same plain one: rows off screen are not laid out, and their pictures are not asked for.
+- Run here in Chrome: 3,000 rows, a search, and a new preset as a fill layer. The same window was measured in FormShot with the CPU slowed four times. Not run: a slowed network, the installed app, macOS, Windows.
+
+## 0.75.0 (2026-12-29): FormMaterials and own presets (`src/patina/`, `src/ui/patina.ts`, `src/main.ts`, `src/shell/app-shell.ts`, `index.html`, `src/i18n/more23`)
+
+- `src/patina/maker.ts`: the recipe's text stays the one truth. Lines such as `rust = 0.3  # how much rust` become sliders, hex colours become swatches, and hue, strength, lightness, depth, width and shuffle are changes to the same text. So any recipe gets controls, also one a person wrote, and what is saved opens in every Form app. A control redraws when it is let go, and one drawing waits at most: the last one wanted.
+- A list of a thousand: shelves in a select box, search over name, line and shelf, rows of a fixed height with `content-visibility: auto`, pictures loaded as they come into view. A small picture is the middle of the lit ball: the raking view is nearly black for dark glazes and metals.
+- `layer.presets` (My Presets...) opens a window for the person, so agents may not run it, like `layer.patina`.
+- `more23` holds all of the window's words, with FormMaterials in place of Patina; `more22` is gone. The translations are ours; no native speaker has read them. The presets' own names and lines are English.
+- Run here in Chrome with a software Vulkan driver: search, sliders, colours, shuffle, save, share, add a file, rename, delete, use as a fill layer. Not run: CPU and network throttling, the installed app, macOS, Windows.
+
 ## 0.74.0 (2026-12-28): Patina materials (`src/patina/`, `src/ui/patina.ts`, `src/ui/png-gray.ts`, `src/ui/image-formats.ts`, `src/main.ts`, `src/shell/app-shell.ts`, `index.html`, `src/i18n/more22`)
 
 - `src/patina/` is the family's window, the same bytes in four apps. It knows no app: the host gives the overlay, a request function, `t`, and the actions its buttons run. Everything in it is built once; rows, pictures and texts are patched in place, pictures are decoded before they are shown, and places that come and go keep their room. While it is open a key pressed outside it goes to it, because a button that is switched off loses the focus to the page.

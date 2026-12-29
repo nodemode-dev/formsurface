@@ -23,7 +23,7 @@
     },
     {
       "request": "Make the chimney in FormSurface old red brick.",
-      "expected": "Reads formsurface_patina_info topic recipes, looks at formsurface_patina_preview, calls formsurface_patina_apply without a scale and checks a screenshot; when Patina is not on the computer, asks the person to press Download Patina instead of trying to install it."
+      "expected": "Reads formsurface_formmaterials_info topic recipes with words such as red brick, looks at formsurface_formmaterials_preview, calls formsurface_formmaterials_apply without a scale and checks a screenshot; when FormMaterials is not on the computer, asks the person to press Download FormMaterials instead of trying to install it."
     },
     {
       "request": "Change how the FormSurface brush shader computes falloff.",

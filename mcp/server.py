@@ -401,21 +401,21 @@ def formsurface_apply_smart_material(name: str) -> dict:
     return call("smart_apply", {"name": name})
 
 
-@server.tool(title="Read Patina's recipes and guide", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-def formsurface_patina_info(topic: Literal["status", "recipes", "recipe", "guide", "nodes", "node", "kinds"], name: Annotated[str | None, Field(max_length=120)] = None) -> dict:
-    """Read what Patina knows. topic status: whether it is on this computer; recipes: every material, its id and what it is; recipe: one recipe's text (name is its id); guide: how to write a recipe, on one page (name layers, materials or checks for the longer pages); nodes: every tool a recipe can use; node: one of them in full; kinds: the starting materials the person can measure a picture with. Works with no editor linked. Only the person can download Patina: when status says it is not installed, ask them to open Layer, Patina Materials and press Download."""
-    return call("patina_info", drop_none(topic=topic, name=name), timeout=120)
+@server.tool(title="Read the FormMaterials presets and guide", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+def formsurface_formmaterials_info(topic: Literal["status", "recipes", "recipe", "guide", "nodes", "node", "kinds"], name: Annotated[str | None, Field(max_length=120)] = None) -> dict:
+    """Read what FormMaterials knows. topic status: whether it is on this computer; recipes: the shelves and how many presets each has, or with words in name (oak floor, a shelf) the presets that have them; recipe: one recipe's text (name is its id); guide: how to write a recipe, on one page (name layers, materials or checks for the longer pages); nodes: every tool a recipe can use; node: one of them in full; kinds: the starting materials the person can measure a picture with. Works with no editor linked. Only the person can download FormMaterials: when status says it is not installed, ask them to open Layer, FormMaterials and press Download."""
+    return call("formmaterials_info", drop_none(topic=topic, name=name), timeout=120)
 
 
-@server.tool(title="Preview a Patina material", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-def formsurface_patina_preview(id: Annotated[str | None, Field(max_length=120)] = None, text: Annotated[str | None, Field(max_length=400000)] = None, sheet: bool = False) -> list:
-    """Draw a Patina material and answer the picture: a lit ball and the surface in low light, or with sheet true every map. Give id (from formsurface_patina_info recipes) or text, a recipe you wrote or changed. A mistake in the text comes back with its line and a hint. Nothing in the document changes. The answer's id is what formsurface_patina_apply takes, also for a text. Look at the picture before you use a material."""
-    result = call("patina_preview", drop_none(id=id, text=text, sheet=sheet), timeout=900)
+@server.tool(title="Preview a FormMaterials preset", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+def formsurface_formmaterials_preview(id: Annotated[str | None, Field(max_length=120)] = None, text: Annotated[str | None, Field(max_length=400000)] = None, sheet: bool = False) -> list:
+    """Draw a FormMaterials preset and answer the picture: a lit ball and the surface in low light, or with sheet true every map. Give id (from formsurface_formmaterials_info recipes) or text, a recipe you wrote or changed. A mistake in the text comes back with its line and a hint. Nothing in the document changes. The answer's id is what formsurface_formmaterials_apply takes, also for a text. Look at the picture before you use a material."""
+    result = call("formmaterials_preview", drop_none(id=id, text=text, sheet=sheet), timeout=900)
     return [Image(data=base64.b64decode(result["png_base64"]), format="png"), f"id: {result['id']}; warnings: {result['warnings'] or 'none'}"]
 
 
-@server.tool(title="Add a Patina material as a fill layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
-def formsurface_patina_apply(
+@server.tool(title="Add a FormMaterials preset as a fill layer", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
+def formsurface_formmaterials_apply(
     id: Annotated[str, Field(max_length=120)],
     size: Literal[512, 1024, 2048, 4096] = 2048,
     projection: Literal["uv", "triplanar", "planar", "spherical", "cylindrical"] | None = None,
@@ -423,8 +423,8 @@ def formsurface_patina_apply(
     layer_id: int | None = None,
     name: Annotated[str | None, Field(max_length=80)] = None,
 ) -> dict:
-    """Make a Patina material's maps and add them as one fill layer above the active layer: base color, roughness, metallic and height (and ambient occlusion where the texture set has that channel), each following its picture. id comes from formsurface_patina_info recipes or from a preview. With layer_id the maps go into that fill layer instead and its mask, generator and place in the stack stay. scale is how often the material repeats; left out, it follows the material's real size on a mesh in metres. name keeps a draft among the person's own recipes. Mask it like any fill layer. The first use of a material takes a few seconds on a graphics card and up to a few minutes without one."""
-    return call("patina_apply", drop_none(id=id, size=size, projection=projection, scale=scale, layer_id=layer_id, name=name), timeout=1200)
+    """Make a FormMaterials preset's maps and add them as one fill layer above the active layer: base color, roughness, metallic and height (and ambient occlusion where the texture set has that channel), each following its picture. id comes from formsurface_formmaterials_info recipes or from a preview. With layer_id the maps go into that fill layer instead and its mask, generator and place in the stack stay. scale is how often the material repeats; left out, it follows the material's real size on a mesh in metres. name keeps a draft among the person's own recipes. Mask it like any fill layer. The first use of a material takes a few seconds on a graphics card and up to a few minutes without one."""
+    return call("formmaterials_apply", drop_none(id=id, size=size, projection=projection, scale=scale, layer_id=layer_id, name=name), timeout=1200)
 
 
 @server.tool(title="Save an intelligent material", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
