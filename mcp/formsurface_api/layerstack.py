@@ -86,6 +86,15 @@ def apply_smart_material(name: str) -> dict:
     return tool("apply_smart_material", name=name)
 
 
+def patina_materials() -> dict:
+    return tool("patina_info", topic="recipes")
+
+
+def apply_patina(id: str, **options) -> dict:
+    """size, projection, scale, layer_id and name; id comes from patina_materials."""
+    return tool("patina_apply", id=id, **options)
+
+
 def apply_smart_mask(layer_id: int, name: str) -> dict:
     return tool("apply_smart_mask", layer_id=layer_id, name=name)
 

@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.73.2" src="https://img.shields.io/badge/version-v0.73.2-eef0f4?style=flat-square">
+  <img alt="version 0.74.0" src="https://img.shields.io/badge/version-v0.74.0-eef0f4?style=flat-square">
   <img alt="Rust and wgpu" src="https://img.shields.io/badge/engine-Rust%20%2B%20wgpu-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/editor-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.73.2" src="https://img.shields.io/badge/status-Live%20--%20v0.73.2-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.74.0" src="https://img.shields.io/badge/status-Live%20--%20v0.74.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -101,6 +101,7 @@
 
 - **Brush and tools:** Paint · Eraser · Polygon fill · Clone · Path · Mirror and radial symmetry · Stencil · Quick mask · Lasso fill · 2D UV view
 - **Layers and materials:** Paint, fill and filter layers · Folders · Masks and mask effects · Generators · Intelligent materials and masks · Layer instances
+- **Patina materials:** brick, boards, cloth, stone, rust and more as fill layers with every map, drawn from recipes you can change or start from a photo. [Patina](https://github.com/Kim2091/patina-toolset) by Kim2091 (Apache-2.0) is a separate program that FormSurface downloads when you press its button; every Form app shares the one copy. Not on Android
 - **Formats:** opens glTF, GLB, OBJ, FBX, USD, PLY, Collada (meshes need UVs) · saves PNG, TIFF, EXR, HDR, JPEG, PSD
 - **Home and projects:** Home with recent projects and their previews · seven starting templates · a project library with duplicate, Trash and restore · projects keep their mesh
 
@@ -124,7 +125,7 @@ FormSurface runs on Android 14 and newer (arm64): the same window and engine, in
 
 ## Built for agents
 
-An MCP server with 68 `formsurface_*` tools drives the editor you have open; a JSON batch runner and a Python API reach the same tools.
+An MCP server with 71 `formsurface_*` tools drives the editor you have open; a JSON batch runner and a Python API reach the same tools.
 
 ```sh
 ./formsurface batch job.json                 # run a list of tool calls against the linked editor

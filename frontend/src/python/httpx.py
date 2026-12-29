@@ -22,7 +22,7 @@ class Response:
         return json.loads(self.text)
 
 
-def post(url, json=None, timeout=None, trust_env=None):
+def post(url, json=None, timeout=None, trust_env=None, headers=None):
     import json as _json
     payload = json or {}
     try:

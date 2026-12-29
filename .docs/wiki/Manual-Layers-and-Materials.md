@@ -41,6 +41,7 @@ Each layer has a **Blend** mode (Normal, Multiply, Screen, Overlay, Linear dodge
 A fill layer covers its mask with a material.
 - **Projection:** UV, Tri-planar, Planar, Spherical, Cylindrical, Warp (with Edit warp grid and Reset grid) or Fill (match per UV tile). UV set: UV0 or UV1. Tile images takes one image per UDIM tile, named with its tile (`wood.1001.png`).
 - **Pattern:** Solid, Checker, Stripes, Noise or Image (Use image color), with Scale, Rotation, Offset U and V, and Blend sharpness.
+- **Use image maps:** roughness, metallic, height and ambient occlusion follow the layer's own pictures too, as a Patina material brings them; **Image relief** sets how deep the height goes.
 - **Material:** Base color, Roughness, Metallic, Height, the extra and user channels, and Fill amount.
 - **Generator:** None, Cavity dirt (AO), Edge wear (curvature), Thin areas (thickness), From top (position), Light (from a direction), Position gradient, Noise (3D), Mask builder, Dirt, Metal edge wear; with Level, Softness, Invert generator, Noise breakup, Noise scale, Direction yaw and pitch.
 
@@ -51,6 +52,19 @@ A filter layer changes everything below it: Brightness, Contrast, Hue, Saturatio
 ## Intelligent materials
 
 Saved materials and masks that adapt to each mesh. Filter by All, Materials or Masks; Apply puts one on the active layer; Save keeps the current material or mask; Share and Import move them between computers as files.
+
+## Patina materials
+
+Layer > Patina Materials... (or the brick button beside Fill layer) opens [Patina](https://github.com/Kim2091/patina-toolset), a material maker by Kim2091 under the Apache License 2.0. It draws seamless materials from short text recipes.
+
+1. The first time, press **Download Patina** (about 170 MB). It is a separate program that every Form app on the computer shares, and it runs on your graphics card. Remove Patina at the bottom of the window takes it away again; your recipes stay.
+2. Choose a material. **Edit recipe** opens its text: Check finds mistakes, Preview draws it, and Save keeps it among your own.
+3. **From a picture** measures the colours and layout of a photo or an old texture and writes a recipe that starts from them.
+4. Choose a size, then **Add as a fill layer**, or **Put into the active fill layer** to keep that layer's mask and place in the stack.
+
+The layer is an ordinary fill layer: mask it, change its projection, scale, rotation and relief, or give it a generator. On a mesh in metres it starts at the material's real size. Its pictures are saved in the project, so the project opens without Patina.
+
+Patina needs macOS, Windows or Linux; Windows and Linux need a Vulkan driver. It is not on Android.
 
 ## Related
 

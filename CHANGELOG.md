@@ -2,6 +2,22 @@
 
 Versions follow `v*.*.*` with dots. Dates are UTC. Entries before 0.61.0 were reconstructed from the commit history.
 
+## 0.74.0 · 2026-12-28
+
+Patina materials: brick, boards, cloth, stone, rust and more, as fill layers with every map.
+
+### Added
+
+- Patina Materials... in the Layer menu, and a brick button beside Fill layer. Patina, by Kim2091 under the Apache License 2.0, draws seamless materials from short recipes. FormSurface downloads it when you press its button, about 170 MB once for every Form app on the computer.
+- Add a material as a new fill layer, or put it into the active one and keep that layer's mask. It starts at the material's real size on a mesh in metres.
+- Change a recipe, check it, draw it and keep it among your own; or start one from a photo or an old texture.
+- Fill layers can follow roughness, metallic, height and ambient occlusion pictures of their own (Use image maps), with a slider for how deep the height goes (Image relief). They are saved in the project, which opens without Patina.
+- Three tools for agents: `formsurface_patina_info`, `formsurface_patina_preview` and `formsurface_patina_apply`. An agent can write a recipe; only you can download Patina.
+
+### Fixed
+
+- Python in the Export tab reaches FormSurface's tools again. Every call had failed with "module 'httpx' has no attribute 'HTTPError'".
+
 ## 0.73.2 · 2026-12-25
 
 A fix release for saving, exporting and working with agents.

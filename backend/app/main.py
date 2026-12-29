@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
-from app import environments, notices, ocio, outside_agents, projects, window_key
+from app import environments, notices, ocio, outside_agents, patina, projects, window_key
 from app.agent import agent_programs
 from app.agent import config as agent_config
 from app.agent import router as agent_router
@@ -20,7 +20,7 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
 
-VERSION = "0.73.2"
+VERSION = "0.74.0"
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(os.environ.get("FORMSURFACE_DATA") or ROOT / "workspace").expanduser()
 SAFE = re.compile(r"^[A-Za-z0-9 _.-]{1,80}\Z")
@@ -34,6 +34,7 @@ app.include_router(projects.router)
 app.include_router(window_key.router)
 app.include_router(notices.router)
 app.include_router(outside_agents.router)
+app.include_router(patina.router)
 
 
 @app.middleware("http")
@@ -168,6 +169,8 @@ async def agent(request: Request):
         refused = await outside_agents.permit(command, args, relay.socket is not None)
         if refused:
             raise HTTPException(403, refused)
+    if command in patina.ANSWERS:
+        return {"command": command, "result": await patina.answer(command, args)}
     return {"command": command, "result": await relay.send(command, args, float(body.get("timeout", 60)))}
 
 

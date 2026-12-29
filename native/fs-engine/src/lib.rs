@@ -783,8 +783,8 @@ impl Engine {
             return Err(JsValue::from_str(&format!("This GPU's largest texture is {limit} px")));
         }
         let (center, radius) = self.mesh.as_ref().map(|m| (m.0.center, m.0.radius)).unwrap_or(([0.0; 3], 1.0));
-        let fills: std::collections::HashMap<u32, [f32; 76]> = self.fills.iter().map(|(id, s)| (*id, s.uniform(center, radius))).collect();
-        let gens: std::collections::HashMap<u32, [f32; 76]> = self
+        let fills: std::collections::HashMap<u32, fs_core::FillUniform> = self.fills.iter().map(|(id, s)| (*id, s.uniform(center, radius))).collect();
+        let gens: std::collections::HashMap<u32, fs_core::FillUniform> = self
             .mask_gens
             .iter()
             .map(|(id, s)| {
@@ -1914,6 +1914,11 @@ impl Engine {
         }
     }
 
+    /// Half the size of the mesh in its own units, 1 with no mesh: what the 3D projections call 1.
+    pub fn mesh_radius(&self) -> f32 {
+        self.mesh.as_ref().map(|m| m.0.radius).unwrap_or(1.0)
+    }
+
     pub fn camera_json(&self) -> String {
         serde_json::json!({ "yaw": self.yaw, "pitch": self.pitch, "distance": self.distance, "fov": self.fov }).to_string()
     }
@@ -2158,6 +2163,29 @@ impl Engine {
         self.gpu.set_pattern(id, width, height, rgba).map_err(|e| JsValue::from_str(&e))?;
         self.render_fill(id);
         Ok(())
+    }
+
+    /// A fill layer's image maps, RGBA half floats (little endian, `width * height * 8` bytes, rows top to bottom):
+    /// roughness, metallic, height and ambient occlusion. They show with `image_maps` on and the image pattern.
+    pub fn set_fill_maps(&mut self, id: u32, width: u32, height: u32, halves: &[u8]) -> Result<(), JsValue> {
+        self.live()?;
+        if let Some(r) = self.relay(|e| e.set_fill_maps(id, width, height, halves)) {
+            return r;
+        }
+        self.gpu.set_fill_maps(id, width, height, halves).map_err(|e| JsValue::from_str(&e))?;
+        self.render_fill(id);
+        Ok(())
+    }
+
+    /// `[width, height]` of the layer's image maps, or an empty array when it has none.
+    pub fn fill_maps_size(&self, id: u32) -> Vec<u32> {
+        self.gpu.fill_maps_size(id).map(|(w, h)| vec![w, h]).unwrap_or_default()
+    }
+
+    /// Project save: resolves with the bytes `set_fill_maps` takes.
+    pub fn fill_maps(&self, id: u32) -> Result<js_sys::Promise, JsValue> {
+        self.live()?;
+        self.gpu.read_fill_maps(id).ok_or_else(|| JsValue::from_str("That layer has no image maps"))
     }
 
     pub fn set_fill_image_tile(&mut self, id: u32, udim: u32, width: u32, height: u32, rgba: &[u8]) -> Result<String, JsValue> {

@@ -24,7 +24,7 @@ The manual is in these wiki pages; the repository has no separate manual file. `
 | File | Home, Open Mesh..., Sample Mesh, Save Project, Save Screenshot, Export Texture Maps, Export Mesh (OBJ), Close Project, Exit (desktop) |
 | Edit | Undo, Redo, Cut, Copy, Paste, Select All, Command Palette..., Keyboard Shortcuts..., Preferences... |
 | Tools | Paint, Eraser, Clone, Polygon Fill, Path, Mirror X Symmetry, Toggle Quick Mask, Lasso Fill, Rectangle Fill, Limit Strokes to Lasso, Limit Strokes to Rectangle, Increase and Decrease Brush Size, Pick Paint Color from Screen |
-| Layer | Add Paint Layer, Add Fill Layer, Add Fill Layer with Black Mask, Add Filter Layer, Add Folder, Add Black Mask, Add White Mask, Remove Mask, Select Layer Under Cursor, Merge Down, Flatten Folder, Flatten Stack, Export Layer, Export Mask, Edit Layer in External App..., Delete Layer |
+| Layer | Add Paint Layer, Add Fill Layer, Add Fill Layer with Black Mask, Add Filter Layer, Add Folder, Patina Materials..., Add Black Mask, Add White Mask, Remove Mask, Select Layer Under Cursor, Merge Down, Flatten Folder, Flatten Stack, Export Layer, Export Mask, Edit Layer in External App..., Delete Layer |
 | Bake | Bake Mesh Maps, Load High-Poly Mesh..., Bake Maps from High-Poly |
 | Agent | Terminal, New Terminal, Claude Code, Chat with Claude, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama, Agent Link, Connect an Outside Agent..., and an Install command for each program |
 | View | Frame Mesh, 2D View, Hide Part Under Cursor, Hide UV Island Under Cursor, Isolate Part Under Cursor, Show All Parts, Render to File, Zoom In, Zoom Out, Actual Size, Use the Desktop's Titlebar (Linux) |
