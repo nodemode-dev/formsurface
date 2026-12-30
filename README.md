@@ -158,6 +158,21 @@ The agent dock (Agent, Terminal, or Ctrl+J; Cmd+J on a Mac) holds a shell, Chat,
 - **Android app in Kotlin:** Chaquopy runs the same service inside the app and a WebView shows the window (`android/`).
 - **Tested:** pytest suites for the service, MCP bridge, versions and release profiles, plus window tests for the editor.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formsurface/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formsurface/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formsurface/score.svg" alt="FormSurface's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormSurface compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formsurface](https://formai.tools/benchmarks/formsurface/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
