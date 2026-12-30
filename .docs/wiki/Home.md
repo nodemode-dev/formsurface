@@ -2,7 +2,7 @@
 
 formsurface is the Form family's 3D texture painting app. The brush hits the mesh in world space and paints into the UV textures on the GPU, in a stack of paint, fill and filter layers with masks, generators and baking, and it exports PBR maps for game engines and renderers. It runs in the browser, as a Tauri desktop app, and as an Android app that is still in testing, with a local service that holds projects and maps, and an MCP server so Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity can paint in the editor you have open.
 
-**Current version:** v0.72.1 · **Stack:** Rust and wgpu compiled to WebAssembly (engine), TypeScript and Vite (editor), Python and FastAPI (service), Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (a browser with WebGPU or WebGL 2), Android (in testing)
+**Current version:** v0.76.0 · **Stack:** Rust and wgpu compiled to WebAssembly (engine), TypeScript and Vite (editor), Python and FastAPI (service), Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (a browser with WebGPU or WebGL 2), Android (in testing)
 
 ## Where to go
 
@@ -33,9 +33,10 @@ The full documents live in the repository:
 | Home, project library, menu bar | in use | in the browser and in the desktop app; the native menu bar on macOS |
 | Desktop app | released | built and bundled for macOS (Apple silicon and Intel), Windows x64 and Linux x64 by formcompiler; no Linux or Windows arm64 build |
 | Agents: MCP, batch, Python API | in use | Agent link is off by default; the MCP server is stdio only |
-| Assistant and language model providers | in use, new in v0.72.0 | off until turned on in Preferences, Providers |
-| Android (Android 14 or later, arm64) | **in testing** | built by formcompiler's experimental job; a v0.72.1 APK is in the download index, but it has not been checked on a physical device |
-| Parity with the reference painter | partial | tracked row by row in `docs/PARITY.md` |
+| Assistant and language model providers | in use, since v0.72.0 | off until turned on in Preferences, Providers |
+| FormMaterials, 3,000 material presets (v0.76.0) | in use | not run on macOS, Windows or a graphics card |
+| Android (Android 14 or later, arm64) | **in testing** | built by formcompiler's experimental job for each release and in the download index, but it has not been checked on a physical device |
+| Parity with the reference painter | partial | check by check on https://formai.tools/benchmarks/formsurface/; this project's own list is `docs/PARITY.md` |
 | Update checks in the desktop app | **not on** | the updater's public key is empty |
 
 ## Editing this wiki
